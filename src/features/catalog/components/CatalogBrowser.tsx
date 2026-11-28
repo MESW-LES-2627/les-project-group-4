@@ -10,7 +10,14 @@ import { CategoryFilter } from '@/features/catalog/components/CategoryFilter'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { catalogHref, hasFilters, parsePriceInput, tagLabel, toggleTag } from '@/features/catalog/model/catalogFilters'
+import {
+  catalogHref,
+  hasFilters,
+  parsePriceRange,
+  priceFieldText,
+  tagLabel,
+  toggleTag,
+} from '@/features/catalog/model/catalogFilters'
 import type { ListItemsQuery } from '@/features/catalog/schema'
 import { useCatalogItems } from '@/features/catalog/hooks/useCatalogItems'
 
@@ -21,16 +28,20 @@ interface CatalogBrowserProps {
 }
 
 /**
- * US-08: category links, max price and tag filters over the catalog list. The server renders
- * the first list from the URL; each filter change updates the URL (replaceState, no server
- * round trip) and reloads the list from GET /api/items, keeping only the latest response.
+ * US-08: category links, price and tag filters over the catalog list. US-08b: the price is a
+ * range (minimum and maximum, either may be empty). The server renders the first list from
+ * the URL; each filter change updates the URL (replaceState, no server round trip) and reloads
+ * the list from GET /api/items, keeping only the latest response.
  */
 export function CatalogBrowser({ initialQuery, initialItems, tagOptions }: CatalogBrowserProps) {
   const [query, setQuery] = useState(initialQuery)
-  const [priceText, setPriceText] = useState(
-    initialQuery.maxPriceCents === undefined ? '' : String(initialQuery.maxPriceCents / 100),
-  )
-  const [priceError, setPriceError] = useState<string | null>(null)
+  // US-08b AT-5: the fields start from the URL, so a reload shows the range that is applied.
+  const [minText, setMinText] = useState(priceFieldText(initialQuery.minPriceCents))
+  const [maxText, setMaxText] = useState(priceFieldText(initialQuery.maxPriceCents))
+  const [priceError, setPriceError] = useState<{
+    field: 'minPrice' | 'maxPrice'
+    message: string
+  } | null>(null)
   const { items, isLoading, error, load } = useCatalogItems(initialItems)
 
   function apply(next: ListItemsQuery) {
@@ -42,17 +53,20 @@ export function CatalogBrowser({ initialQuery, initialItems, tagOptions }: Catal
 
   function onPriceSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const cents = parsePriceInput(priceText)
-    if (cents === null) {
-      setPriceError('Enter a price in euros, e.g. 500 or 499,99.')
+    // US-08b AT-4: an invalid bound or a minimum above the maximum shows the error and sends
+    // no request.
+    const range = parsePriceRange(minText, maxText)
+    if (!range.ok) {
+      setPriceError({ field: range.field, message: range.message })
       return
     }
     setPriceError(null)
-    apply({ ...query, maxPriceCents: cents })
+    apply({ ...query, minPriceCents: range.minPriceCents, maxPriceCents: range.maxPriceCents })
   }
 
   function clear() {
-    setPriceText('')
+    setMinText('')
+    setMaxText('')
     setPriceError(null)
     apply({})
   }
@@ -64,14 +78,26 @@ export function CatalogBrowser({ initialQuery, initialItems, tagOptions }: Catal
       <div className="grid gap-4 rounded-lg border border-border p-4">
         <form className="flex flex-wrap items-end gap-2" onSubmit={onPriceSubmit} noValidate>
           <div className="grid gap-1">
+            <Label htmlFor="min-price">Minimum price (€)</Label>
+            <Input
+              id="min-price"
+              inputMode="decimal"
+              value={minText}
+              onChange={(event) => setMinText(event.target.value)}
+              aria-invalid={priceError?.field === 'minPrice'}
+              aria-describedby={priceError?.field === 'minPrice' ? 'price-error' : undefined}
+              className="w-32"
+            />
+          </div>
+          <div className="grid gap-1">
             <Label htmlFor="max-price">Maximum price (€)</Label>
             <Input
               id="max-price"
               inputMode="decimal"
-              value={priceText}
-              onChange={(event) => setPriceText(event.target.value)}
-              aria-invalid={priceError !== null}
-              aria-describedby={priceError === null ? undefined : 'max-price-error'}
+              value={maxText}
+              onChange={(event) => setMaxText(event.target.value)}
+              aria-invalid={priceError?.field === 'maxPrice'}
+              aria-describedby={priceError?.field === 'maxPrice' ? 'price-error' : undefined}
               className="w-32"
             />
           </div>
@@ -79,8 +105,8 @@ export function CatalogBrowser({ initialQuery, initialItems, tagOptions }: Catal
             Apply
           </Button>
           {priceError !== null && (
-            <p id="max-price-error" className="basis-full text-sm text-destructive">
-              {priceError}
+            <p id="price-error" className="basis-full text-sm text-destructive">
+              {priceError.message}
             </p>
           )}
         </form>

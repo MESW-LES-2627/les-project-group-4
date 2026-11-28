@@ -12,9 +12,10 @@ export const metadata: Metadata = {
 }
 
 /**
- * US-07/US-08: loads the catalog on the server, filtered by ?category=, ?maxPrice=, ?style=
- * and ?room=. An invalid filter shows not-found.tsx; loading.tsx and error.tsx cover the other
- * states. Later filter changes are handled on the client by CatalogBrowser.
+ * US-07/US-08/US-08b: loads the catalog on the server, filtered by ?category=, ?minPrice=,
+ * ?maxPrice=, ?style= and ?room=. An invalid filter shows not-found.tsx; loading.tsx and
+ * error.tsx cover the other states. Later filter changes are handled on the client by
+ * CatalogBrowser.
  * US-09: the banner and the per-card add buttons target the last room opened.
  */
 export default async function CatalogPage({
