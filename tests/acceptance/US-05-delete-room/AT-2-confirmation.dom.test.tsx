@@ -2,11 +2,14 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { saveLayoutOnPage, savedLayout } from '../save-layout'
 import {
   confirmation,
   openDeleteConfirmation,
   renderRoomDetails,
+  room,
   router,
+  sofa,
   stubDeleteApi,
   twoLayouts,
 } from './fixtures'
@@ -63,6 +66,24 @@ describe(
       await user.click(screen.getByRole('button', { name: 'Delete Cosy corner' }))
       await user.click(screen.getByRole('button', { name: 'Delete' }))
       expect(screen.queryByRole('button', { name: 'Open Cosy corner' })).not.toBeInTheDocument()
+
+      await openDeleteConfirmation(user)
+
+      expect(confirmation()).toHaveAccessibleDescription(
+        'This also deletes its saved layout. This cannot be undone.',
+      )
+    })
+
+    it('counts a layout saved on the page, before the server list reloads', async () => {
+      // The server saves the layout; the refreshed list never arrives in this test.
+      vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+        Response.json(savedLayout(room.id, 9, 'Window seat', [sofa]), { status: 201 }),
+      )
+      const user = userEvent.setup()
+      renderRoomDetails({ drafts: { [room.id]: [sofa] } })
+
+      await saveLayoutOnPage(user, 'Window seat')
+      expect(screen.getByRole('button', { name: 'Open Window seat' })).toBeInTheDocument()
 
       await openDeleteConfirmation(user)
 
