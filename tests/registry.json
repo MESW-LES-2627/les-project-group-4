@@ -554,7 +554,24 @@
     "US-08c": {
       "issue": 106,
       "title": "Catalog filter side panel with toggle chips",
-      "ats": []
+      "ats": [
+        {
+          "id": "AT-1",
+          "title": "Panel"
+        },
+        {
+          "id": "AT-2",
+          "title": "Chips"
+        },
+        {
+          "id": "AT-3",
+          "title": "Clear"
+        },
+        {
+          "id": "AT-4",
+          "title": "Invalid link"
+        }
+      ]
     },
     "US-09": {
       "issue": 31,
