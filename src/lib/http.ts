@@ -25,28 +25,43 @@ export type ApiResult<T> =
 const NETWORK_ERROR_MESSAGE =
   'Could not reach the server. Check that the app is running.'
 
+const TIMEOUT_MESSAGE = 'The server took too long to answer. Please try again.'
+
+/**
+ * A request still unanswered after this long is given up and reported as an error, so a
+ * screen waiting on it (a dialog that cannot close while saving, for example) never waits forever.
+ */
+export const REQUEST_TIMEOUT_MS = 15_000
+
 /** Sends a JSON request and turns any outcome into an ApiResult. */
 export async function request<T>(path: string, init: RequestInit): Promise<ApiResult<T>> {
   let response: Response
+  let body: unknown
   try {
     response = await fetch(path, {
       ...init,
+      signal: init.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
       },
     })
-  } catch {
-    // fetch only rejects when no HTTP response arrived at all (offline, DNS).
-    return { ok: false, error: { status: 0, message: NETWORK_ERROR_MESSAGE, fieldErrors: {} } }
+    body = await readJsonSafely(response)
+  } catch (error) {
+    // No complete HTTP response arrived: offline, DNS, or the timeout above.
+    const message = isTimeout(error) ? TIMEOUT_MESSAGE : NETWORK_ERROR_MESSAGE
+    return { ok: false, error: { status: 0, message, fieldErrors: {} } }
   }
-
-  const body = await readJsonSafely(response)
 
   if (response.ok) {
     return { ok: true, data: body as T }
   }
   return { ok: false, error: toApiError(response.status, body) }
+}
+
+/** AbortSignal.timeout() rejects fetch (or reading the body) with a "TimeoutError". */
+function isTimeout(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'name' in error && error.name === 'TimeoutError'
 }
 
 /** Reads the body as JSON; returns null for an empty or non-JSON body. */

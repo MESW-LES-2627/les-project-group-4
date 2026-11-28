@@ -6,7 +6,7 @@ import type { FormEvent } from 'react'
 import { CircleCheck, Save, TriangleAlert } from 'lucide-react'
 
 import { saveLayout } from '@/features/rooms/api'
-import type { LayoutSummary } from '@/features/rooms/types'
+import type { LayoutDetails, LayoutSummary } from '@/features/rooms/types'
 import { TextField } from '@/components/form/TextField'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -21,10 +21,12 @@ interface SaveLayoutFormProps {
   items: readonly PlacedItem[]
   /** The room's saved layouts, so the "Saved …" confirmation goes away if that layout is deleted. */
   savedLayouts: readonly LayoutSummary[]
+  /** Called with the saved layout, so the page lists it before the server list reloads. */
+  onSaved?: (layout: LayoutDetails) => void
 }
 
 /** US-13b: saves the current plan as a named layout of this room. */
-export function SaveLayoutForm({ roomId, items, savedLayouts }: SaveLayoutFormProps) {
+export function SaveLayoutForm({ roomId, items, savedLayouts, onSaved }: SaveLayoutFormProps) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
@@ -70,6 +72,7 @@ export function SaveLayoutForm({ roomId, items, savedLayouts }: SaveLayoutFormPr
         setOpen(false)
         setName('')
         setNameError(undefined)
+        onSaved?.(result.data)
         // US-14b: reloads the server-side list of saved layouts; local state here is kept.
         startRefresh(() => router.refresh())
         return

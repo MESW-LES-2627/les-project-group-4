@@ -10,7 +10,9 @@ import {
   needsReplaceConfirmation,
   savedConfirmation,
   toDraftItems,
+  toLayoutWithItems,
   visibleLayouts,
+  withSavedLayouts,
 } from '@/features/rooms/model/savedLayouts'
 
 const cosy: LayoutSummary = { id: 1, name: 'Cosy corner', itemCount: 3, updatedAt: '2026-11-12T10:00:00.000Z' }
@@ -41,6 +43,56 @@ describe('visibleLayouts', () => {
 
   it('ignores deleted ids that are not in the list', () => {
     expect(visibleLayouts([cosy], new Set([99]))).toEqual([cosy])
+  })
+})
+
+describe('toLayoutWithItems', () => {
+  it('lists a saved layout with its items and their count', () => {
+    const item = {
+      id: 5,
+      catalogItemId: 4,
+      name: 'Sofa',
+      widthCm: 200,
+      depthCm: 90,
+      priceCents: 49900,
+      xCm: 100,
+      yCm: 45,
+      rotationDeg: 0,
+    }
+    const saved: LayoutDetails = {
+      id: 9,
+      roomId: 3,
+      name: 'Window seat',
+      createdAt: '2026-11-28T10:00:00.000Z',
+      updatedAt: '2026-11-28T10:00:00.000Z',
+      items: [item],
+    }
+
+    expect(toLayoutWithItems(saved)).toEqual({
+      id: 9,
+      name: 'Window seat',
+      itemCount: 1,
+      updatedAt: '2026-11-28T10:00:00.000Z',
+      items: [item],
+    })
+  })
+})
+
+describe('withSavedLayouts', () => {
+  const nook: LayoutSummary = { id: 3, name: 'Nook', itemCount: 2, updatedAt: '2026-11-12T12:00:00.000Z' }
+
+  it('adds a layout saved on the page that the server list does not have yet, in name order', () => {
+    expect(withSavedLayouts([cosy, office], [nook])).toEqual([cosy, nook, office])
+  })
+
+  it('uses the server copy once the server list has the layout', () => {
+    const stale = { ...office, itemCount: 99 }
+
+    expect(withSavedLayouts([cosy, office], [stale])).toEqual([cosy, office])
+  })
+
+  it('returns the server list unchanged when nothing was saved on the page', () => {
+    expect(withSavedLayouts([office, cosy], [])).toEqual([office, cosy])
   })
 })
 
