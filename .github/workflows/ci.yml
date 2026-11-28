@@ -107,6 +107,55 @@ jobs:
         run: npm ci
       - name: Unit tests
         run: npm test -- --project unit
+      # CH-06: measure coverage on the unit project and publish the number. The
+      # suite runs twice because the blocking step above must report a test
+      # failure as a test failure, not as a coverage-threshold breach.
+      # continue-on-error keeps this non-blocking for the iteration: a floor
+      # breach must not turn `develop` red while the restored suites land. Flip
+      # it to false in the PR that finishes CH-06.
+      - name: Coverage
+        id: coverage
+        continue-on-error: true
+        run: npm run test:coverage
+      - name: Coverage summary
+        if: always() && steps.coverage.outcome != 'skipped'
+        run: |
+          node <<'JS'
+          const fs = require('node:fs')
+
+          const file = 'coverage/coverage-summary.json'
+          if (!fs.existsSync(file)) {
+            console.log('No coverage summary was produced.')
+            process.exit(0)
+          }
+
+          const { total } = JSON.parse(fs.readFileSync(file, 'utf8'))
+          const rows = ['lines', 'statements', 'functions', 'branches'].map(
+            (key) =>
+              `| ${key} | ${total[key].pct}% | ${total[key].covered}/${total[key].total} |`,
+          )
+
+          fs.appendFileSync(
+            process.env.GITHUB_STEP_SUMMARY,
+            [
+              '### Unit coverage',
+              '',
+              '| Metric | Coverage | Covered |',
+              '| --- | --- | --- |',
+              ...rows,
+              '',
+              'Thresholds live in `vitest.config.mts`; the full report is the `coverage` artefact.',
+              '',
+            ].join('\n'),
+          )
+          JS
+      - name: Upload the coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage/
+          if-no-files-found: ignore
 
   build:
     name: Build
