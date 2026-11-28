@@ -82,7 +82,7 @@ export function EditRoomForm({
       onSubmit={form.handleSubmit((values) => {
         const request = toUpdateRoomRequest(values)
         if (request === null) return
-        const report = findItemsOutside(placedItems, savedLayouts, request)
+        const report = findItemsOutside(placedItems, savedLayouts, room, request)
         if (hasItemsOutside(report)) {
           clearError()
           setPending({ request, lines: describeItemsOutside(report) })

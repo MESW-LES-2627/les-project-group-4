@@ -2,32 +2,39 @@ import { isInsideRoom, type Placement, type RoomSize, type Size } from '@/featur
 
 type Footprint = Size & Placement & { name: string }
 
-/** US-04 AT-4: what new dimensions would leave outside the room. Nothing is moved. */
+/** US-04 AT-4: what new dimensions would push outside the room. Nothing is moved. */
 export interface OutsideReport {
-  /** Items of the room's current (unsaved) plan that would be partly or fully outside. */
+  /** Items of the room's current (unsaved) plan that would end up partly or fully outside. */
   placed: string[]
-  /** Saved layouts with at least one item that would be outside. */
+  /** Saved layouts with at least one item that would end up outside. */
   layouts: string[]
 }
 
-function outside<T extends Footprint>(items: readonly T[], room: RoomSize): T[] {
-  return items.filter((item) => !isInsideRoom(item, item, room))
+/** The items that fit in the room now but would not with the new dimensions. */
+function pushedOutside<T extends Footprint>(
+  items: readonly T[],
+  current: RoomSize,
+  next: RoomSize,
+): T[] {
+  return items.filter((item) => isInsideRoom(item, item, current) && !isInsideRoom(item, item, next))
 }
 
 /**
- * US-04 AT-4: the placed items, in the current plan and in the saved layouts, that would end
- * up outside the room with the new dimensions. Items stay where they are; the plan then shows
- * them out of bounds (US-11b).
+ * US-04 AT-4: the placed items, in the current plan and in the saved layouts, that fit in the
+ * room now and would end up outside it with the new dimensions. Items that are already outside
+ * (after an earlier "Save anyway") are not reported again, so a rename asks nothing. Items stay
+ * where they are; the plan then shows them out of bounds (US-11b).
  */
 export function findItemsOutside(
   placed: readonly Footprint[],
   layouts: readonly { name: string; items: readonly Footprint[] }[],
-  room: RoomSize,
+  current: RoomSize,
+  next: RoomSize,
 ): OutsideReport {
   return {
-    placed: outside(placed, room).map((item) => item.name),
+    placed: pushedOutside(placed, current, next).map((item) => item.name),
     layouts: layouts
-      .filter((layout) => outside(layout.items, room).length > 0)
+      .filter((layout) => pushedOutside(layout.items, current, next).length > 0)
       .map((layout) => layout.name),
   }
 }

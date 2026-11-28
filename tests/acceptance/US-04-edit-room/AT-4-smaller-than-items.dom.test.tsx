@@ -107,6 +107,24 @@ describe(
       expect(fetchMock).toHaveBeenCalledTimes(1)
     })
 
+    it('does not warn again about an item that was already outside, for a rename', async () => {
+      const fetchMock = stubUpdateRoomApi()
+      const user = userEvent.setup()
+      // An earlier "Save anyway" made the room 150 cm wide, so the 200 cm sofa is already outside.
+      renderRoomDetails({ room: { ...room, widthCm: 150 }, placedItems: [sofa] })
+
+      await openEditForm(user)
+      await retype(user, /name/i, 'Guest room')
+      await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+      expect(screen.queryByText('Some items will not fit')).not.toBeInTheDocument()
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+      expect(JSON.parse(String(fetchMock.mock.calls[0]![1]?.body))).toMatchObject({
+        name: 'Guest room',
+        widthCm: 150,
+      })
+    })
+
     it('saves without a warning when every placed item still fits', async () => {
       const fetchMock = stubUpdateRoomApi()
       const user = userEvent.setup()

@@ -68,7 +68,6 @@ export function RoomDetails({
         </div>
       </header>
 
-
       {/* Editor: placed items | plan | catalog. On small screens the plan comes first. */}
       <div className="grid gap-6 lg:h-[30rem] lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)_16rem] xl:h-[34rem] xl:grid-cols-[18rem_minmax(0,1fr)_18rem]">
         <section
