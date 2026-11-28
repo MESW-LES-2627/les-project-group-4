@@ -84,7 +84,7 @@ export function RoomPlan({ room }: { room: Room }) {
       {hasCaption ? (
         <figcaption aria-live="polite" className="text-sm text-muted-foreground">
           {selected !== null ? (
-            <SelectedItemCaption item={selected} />
+            <SelectedItemCaption item={selected} onRotate={handleRotateItem} />
           ) : (
             'Click an item to select it.'
           )}
