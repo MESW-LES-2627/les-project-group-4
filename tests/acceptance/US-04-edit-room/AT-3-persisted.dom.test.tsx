@@ -62,5 +62,36 @@ describe(
       expect(editForm()).toBeInTheDocument()
       expect(router.refresh).not.toHaveBeenCalled()
     })
+
+    it('does not keep the dialog locked when the server never answers', async () => {
+      // The request's time limit, under the test's control.
+      const timeLimit = new AbortController()
+      const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timeLimit.signal)
+      // A PATCH that hangs until its signal gives up on it, like a stalled connection.
+      vi.spyOn(globalThis, 'fetch').mockImplementation(
+        (_url, init) =>
+          new Promise<Response>((_resolve, reject) => {
+            init?.signal?.addEventListener('abort', () => reject(init.signal?.reason))
+          }),
+      )
+      const user = userEvent.setup()
+      renderRoomDetails()
+
+      await openEditForm(user)
+      await user.click(screen.getByRole('button', { name: 'Save changes' }))
+      // While it waits, the dialog cannot be closed.
+      expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled()
+
+      timeLimit.abort(new DOMException('The operation timed out.', 'TimeoutError'))
+
+      expect(
+        await screen.findByText('The server took too long to answer. Please try again.'),
+      ).toBeInTheDocument()
+      expect(timeout).toHaveBeenCalledWith(15_000)
+      // The way out is back.
+      await user.click(screen.getByRole('button', { name: 'Cancel' }))
+      expect(editForm()).not.toBeInTheDocument()
+      expect(router.refresh).not.toHaveBeenCalled()
+    })
   },
 )
