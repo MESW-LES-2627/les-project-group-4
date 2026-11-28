@@ -1,5 +1,7 @@
 'use client'
 
+import { useState } from 'react'
+
 import type { LayoutWithItems, Room } from '@/features/rooms/types'
 import type { CatalogItem } from '@/features/catalog/types'
 import { RoomCatalog } from '@/features/catalog/components/RoomCatalog'
@@ -40,6 +42,7 @@ export function RoomDetails({
   const location = resolveRoomLocation(room)
   const { itemsFor, removeItem } = useDraftLayouts()
   const placedItems = itemsFor(room.id)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
   // The saved layouts as shown on this page, so the list, the edit and the delete warnings agree.
   const { visible: savedLayouts, markSaved, markDeleted } = useRoomLayouts(layouts)
 
@@ -85,6 +88,8 @@ export function RoomDetails({
           <div className="lg:min-h-0 lg:overflow-y-auto">
             <PlacedItemsList
               items={placedItems}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
               onRemove={(id) => removeItem(room.id, id)}
             />
           </div>
@@ -102,7 +107,7 @@ export function RoomDetails({
               Drag to pan · Scroll to zoom
             </p>
           </div>
-          <RoomPlan room={room} />
+          <RoomPlan room={room} selectedId={selectedId} onSelect={setSelectedId} />
         </section>
 
         <RoomCatalog
