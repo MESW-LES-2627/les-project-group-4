@@ -41,7 +41,7 @@ export function RoomDetails({
   const { itemsFor, removeItem } = useDraftLayouts()
   const placedItems = itemsFor(room.id)
   // The saved layouts as shown on this page, so the list, the edit and the delete warnings agree.
-  const { visible: savedLayouts, markDeleted } = useRoomLayouts(layouts)
+  const { visible: savedLayouts, markSaved, markDeleted } = useRoomLayouts(layouts)
 
   return (
     <div className="grid gap-6">
@@ -122,7 +122,12 @@ export function RoomDetails({
           layouts={savedLayouts}
           onLayoutGone={markDeleted}
         >
-          <SaveLayoutForm roomId={room.id} items={placedItems} savedLayouts={savedLayouts} />
+          <SaveLayoutForm
+            roomId={room.id}
+            items={placedItems}
+            savedLayouts={savedLayouts}
+            onSaved={markSaved}
+          />
         </SavedLayouts>
       </div>
     </div>

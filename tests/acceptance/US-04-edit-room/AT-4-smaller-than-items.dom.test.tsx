@@ -2,11 +2,13 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { saveLayoutOnPage, savedLayout } from '../save-layout'
 import {
   editForm,
   openEditForm,
   renderRoomDetails,
   retype,
+  room,
   router,
   sofa,
   stubUpdateRoomApi,
@@ -81,6 +83,28 @@ describe(
         screen.getByText('1 saved layout has items that would be outside (Cosy corner).'),
       ).toBeInTheDocument()
       expect(fetchMock).not.toHaveBeenCalled()
+    })
+
+    it('also warns about a layout saved on the page, before the server list reloads', async () => {
+      // The server saves the layout; the refreshed list never arrives in this test.
+      const fetchMock = vi
+        .spyOn(globalThis, 'fetch')
+        .mockImplementation(async () =>
+          Response.json(savedLayout(room.id, 9, 'Window seat', [sofa]), { status: 201 }),
+        )
+      const user = userEvent.setup()
+      renderRoomDetails({ placedItems: [sofa] })
+
+      await saveLayoutOnPage(user, 'Window seat')
+      await openEditForm(user)
+      await retype(user, /width/i, '150')
+      await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+      expect(
+        screen.getByText('1 saved layout has items that would be outside (Window seat).'),
+      ).toBeInTheDocument()
+      // Only the save was sent: the room is not updated until "Save anyway".
+      expect(fetchMock).toHaveBeenCalledTimes(1)
     })
 
     it('saves without a warning when every placed item still fits', async () => {
