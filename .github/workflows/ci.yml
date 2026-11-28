@@ -116,9 +116,16 @@ jobs:
       - name: Coverage
         id: coverage
         continue-on-error: true
-        run: npm run test:coverage
+        # `--reporter=default` replaces the reporters config, which in CI
+        # includes the github-actions reporter. Without it this second run
+        # writes a duplicate "Vitest Test Report" to the job summary; the
+        # blocking step above already produces the one with the test counts,
+        # and the annotations that matter come from it too.
+        run: npm run test:coverage -- --reporter=default
       - name: Coverage summary
         if: always() && steps.coverage.outcome != 'skipped'
+        env:
+          COVERAGE_OUTCOME: ${{ steps.coverage.outcome }}
         run: |
           node <<'JS'
           const fs = require('node:fs')
@@ -130,21 +137,35 @@ jobs:
           }
 
           const { total } = JSON.parse(fs.readFileSync(file, 'utf8'))
-          const rows = ['lines', 'statements', 'functions', 'branches'].map(
-            (key) =>
-              `| ${key} | ${total[key].pct}% | ${total[key].covered}/${total[key].total} |`,
+          const count = (value) => value.toLocaleString('en-US')
+          const rows = [
+            ['Lines', 'lines'],
+            ['Statements', 'statements'],
+            ['Functions', 'functions'],
+            ['Branches', 'branches'],
+          ].map(
+            ([label, key]) =>
+              `| ${label} | ${total[key].pct.toFixed(2)}% | ${count(total[key].covered)} | ${count(total[key].total)} |`,
           )
+
+          const status =
+            process.env.COVERAGE_OUTCOME === 'success'
+              ? 'Meets every configured threshold.'
+              : 'Below at least one configured threshold — non-blocking this iteration (CH-06).'
 
           fs.appendFileSync(
             process.env.GITHUB_STEP_SUMMARY,
             [
-              '### Unit coverage',
               '',
-              '| Metric | Coverage | Covered |',
-              '| --- | --- | --- |',
+              '## Unit coverage',
+              '',
+              status,
+              '',
+              '| Metric | Coverage | Covered | Total |',
+              '| --- | ---: | ---: | ---: |',
               ...rows,
               '',
-              'Thresholds live in `vitest.config.mts`; the full report is the `coverage` artefact.',
+              '<sub>Thresholds: `vitest.config.mts`, a global floor plus per-layer minima · Full report: the `coverage` artefact.</sub>',
               '',
             ].join('\n'),
           )
