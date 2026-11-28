@@ -277,7 +277,10 @@ describe('draftReducer', () => {
     })
 
     expect(next.byRoom[1]?.[0]).toBe(filled.byRoom[1]?.[0])
-    expect(next.error).toEqual({ roomId: 1, message: DOES_NOT_FIT_MESSAGE })
+    expect(next.error).toEqual({
+      roomId: 1,
+      message: `${longSofa.name} doesn't fit this room turned 90°`,
+    })
   })
 
   it('ignores an update for an item that is not in the room', () => {

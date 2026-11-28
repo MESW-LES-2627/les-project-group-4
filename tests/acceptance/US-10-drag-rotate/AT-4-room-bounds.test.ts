@@ -81,23 +81,36 @@ describe(
       })
 
       expect(next.byRoom[1]?.[0]).toBe(longSofa)
-      expect(next.error).toEqual({ roomId: 1, message: DOES_NOT_FIT_MESSAGE })
+      expect(next.error).toEqual({
+        roomId: 1,
+        message: `${longSofa.name} doesn't fit this room turned 90°`,
+      })
     })
 
-    it('centres an item larger than the room instead of inverting the clamp range', () => {
-      const largeRoom = { widthCm: 300, lengthCm: 200 }
-      const huge = { widthCm: 400, depthCm: 300 }
+    it('refuses to drop an item that is larger than the room on both axes', () => {
+      const huge: PlacedItem = {
+        id: 'huge-1',
+        catalogItemId: 99,
+        name: 'Huge wardrobe',
+        widthCm: 400,
+        depthCm: 300,
+        priceCents: 99900,
+        xCm: 150,
+        yCm: 100,
+        rotationDeg: 0,
+      }
+      const state = { ...EMPTY_DRAFT_STATE, byRoom: { 1: [huge] } }
 
-      const dragged = dragPlacement(
-        huge,
-        placement(150, 100),
-        point(500, 500),
-        { x: 0, y: 0 },
-        largeRoom,
-      )
+      const next = draftReducer(state, {
+        type: 'update-placement',
+        roomId: 1,
+        room,
+        id: huge.id,
+        placement: { xCm: 150, yCm: 100, rotationDeg: 0 },
+      })
 
-      expect(dragged.xCm).toBe(150)
-      expect(dragged.yCm).toBe(100)
+      expect(next.byRoom[1]?.[0]).toBe(huge)
+      expect(next.error).toEqual({ roomId: 1, message: DOES_NOT_FIT_MESSAGE })
     })
   },
 )

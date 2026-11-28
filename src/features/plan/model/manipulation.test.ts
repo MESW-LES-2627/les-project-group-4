@@ -81,6 +81,14 @@ describe('clampPlacementToRoom', () => {
     )
   })
 
+  it('centres an item larger than the room on both axes at the room centre', () => {
+    const huge: Size = { widthCm: 400, depthCm: 300 }
+
+    expect(clampPlacementToRoom(huge, placed(10, 10), room)).toEqual(
+      placed(150, 100),
+    )
+  })
+
   it('does not mutate the placement it is given', () => {
     const placement = placed(10, 10)
 
