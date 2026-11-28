@@ -76,8 +76,9 @@ export const listItemsQuerySchema = z
 
 /**
  * Reads the raw query for listItemsQuerySchema from URL search params.
- * category, minPrice and maxPrice take one value: a repeated one (?category=sofa&category=bed) is passed
- * as an array so the schema rejects it instead of silently using the first value.
+ * category, minPrice and maxPrice take one value: a repeated one
+ * (?category=sofa&category=bed) is passed as an array, so the schema rejects it instead of
+ * silently using the first value.
  */
 export function readListItemsQuery(params: URLSearchParams) {
   const single = (key: string) => {

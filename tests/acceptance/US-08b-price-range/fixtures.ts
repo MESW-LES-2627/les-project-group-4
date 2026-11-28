@@ -1,3 +1,4 @@
+import { listItemsQuerySchema, readListItemsQuery } from '@/features/catalog/schema'
 import type { CatalogItem } from '@/features/catalog/types'
 
 /** One catalog item at a price, in cents. Only the price matters for these ATs. */
@@ -36,3 +37,17 @@ export function keepByPrice(
 export function getRequest(query = ''): Request {
   return new Request(`http://localhost/api/items${query}`)
 }
+
+/**
+ * What /catalog reads from its URL on load or reload: src/app/catalog/page.tsx parses the
+ * search params with readListItemsQuery and listItemsQuerySchema, as GET /api/items does.
+ */
+export function queryFromUrl(url: string) {
+  return listItemsQuerySchema.parse(readListItemsQuery(new URL(url, 'http://localhost').searchParams))
+}
+
+/**
+ * A catalog whose items cost from 0 € to 1000 €, as the page passes it to the slider (the seed
+ * spans 29 € .. 499 €; a wider span keeps the issue's 300 € .. 600 € example inside it).
+ */
+export const PRICE_SPAN = { minEuros: 0, maxEuros: 1000 }

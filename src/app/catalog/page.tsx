@@ -4,8 +4,9 @@ import { notFound } from 'next/navigation'
 import { CatalogBrowser } from '@/features/catalog/components/CatalogBrowser'
 import { CurrentRoomBanner } from '@/features/catalog/components/CurrentRoomBanner'
 import { PlacementError } from '@/features/catalog/components/PlacementError'
-import { findItems, findTagOptions } from '@/features/catalog/server/items'
+import { findItems, findPriceSpan, findTagOptions } from '@/features/catalog/server/items'
 import { listItemsQuerySchema, readListItemsQuery } from '@/features/catalog/schema'
+import { toPriceSpan } from '@/features/catalog/model/catalogFilters'
 
 export const metadata: Metadata = {
   title: 'FurniMi - Catalog',
@@ -35,7 +36,11 @@ export default async function CatalogPage({
     notFound()
   }
 
-  const [items, tagOptions] = await Promise.all([findItems(parsed.data), findTagOptions()])
+  const [items, tagOptions, span] = await Promise.all([
+    findItems(parsed.data),
+    findTagOptions(),
+    findPriceSpan(),
+  ])
 
   return (
     <main className="flex flex-1 px-4 py-8 sm:px-8 sm:py-12">
@@ -67,6 +72,7 @@ export default async function CatalogPage({
           initialQuery={parsed.data}
           initialItems={items}
           tagOptions={tagOptions}
+          priceSpan={span === null ? null : toPriceSpan(span.minCents, span.maxCents)}
         />
       </section>
     </main>

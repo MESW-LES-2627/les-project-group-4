@@ -1,29 +1,41 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { CatalogBrowser } from '@/features/catalog/components/CatalogBrowser'
-import { PRICE_INPUT_ERROR, PRICE_RANGE_INPUT_ERROR } from '@/features/catalog/model/catalogFilters'
+import {
+  PRICE_INPUT_ERROR,
+  PRICE_RANGE_INPUT_ERROR,
+  type PriceSpan,
+} from '@/features/catalog/model/catalogFilters'
 import { DraftLayoutsProvider } from '@/features/plan/components/DraftLayoutsProvider'
 
-// AT-4 is about what happens when the user presses Apply, so it is checked on the rendered
-// form (CH-05 harness). AT-4-invalid-range.test.ts keeps the parser and API checks.
+import { PRICE_SPAN } from './fixtures'
+
+// AT-4 is about what happens when the user submits the range (Enter in a field, or leaving a
+// field), so it is checked on the rendered form (CH-05 harness). AT-4-invalid-range.test.ts
+// keeps the parser and API checks.
 
 /** The /catalog page body with no filter applied, inside the app's draft provider. */
-function renderCatalog() {
+function renderCatalog(priceSpan: PriceSpan | null = null) {
   render(
     <DraftLayoutsProvider>
-      <CatalogBrowser initialQuery={{}} initialItems={[]} tagOptions={{ style: [], room: [] }} />
+      <CatalogBrowser
+        initialQuery={{}}
+        initialItems={[]}
+        tagOptions={{ style: [], room: [] }}
+        priceSpan={priceSpan}
+      />
     </DraftLayoutsProvider>,
   )
 }
 
-/** Types the two bounds ('' leaves a field empty) and presses Apply. */
+/** Types the two bounds ('' leaves a field empty) and presses Enter in the last one typed. */
 async function applyRange(min: string, max: string) {
   const user = userEvent.setup()
   if (min !== '') await user.type(screen.getByLabelText('Minimum price (€)'), min)
   if (max !== '') await user.type(screen.getByLabelText('Maximum price (€)'), max)
-  await user.click(screen.getByRole('button', { name: 'Apply' }))
+  await user.keyboard('{Enter}')
 }
 
 /** Every way the form could "send a request": the API call and the URL change. */
@@ -39,7 +51,7 @@ afterEach(() => {
 })
 
 describe(
-  'AT-4 — Invalid range: on Apply the error is shown and no request is sent',
+  'AT-4 — Invalid range: on submit (Enter) the error is shown and no request is sent',
   { tags: ['acceptance', 'US-08b', 'AT-4'] },
   () => {
     it('a minimum above the maximum: error on the minimum field, no request, URL unchanged', async () => {
@@ -85,6 +97,38 @@ describe(
       expect(requests.fetch).toHaveBeenCalledTimes(1)
       expect(requests.fetch.mock.calls[0]![0]).toBe('/api/items?minPrice=300&maxPrice=600')
       expect(requests.url).toHaveBeenCalledWith(null, '', '/catalog?minPrice=300&maxPrice=600')
+    })
+
+    it('leaving a field with an invalid range also shows the error and sends nothing', async () => {
+      const requests = spyOnRequests()
+      renderCatalog()
+      const user = userEvent.setup()
+
+      await user.type(screen.getByLabelText('Minimum price (€)'), '600')
+      await user.type(screen.getByLabelText('Maximum price (€)'), '300')
+      await user.tab()
+
+      expect(screen.getByText(PRICE_RANGE_INPUT_ERROR)).toBeInTheDocument()
+      expect(requests.fetch).not.toHaveBeenCalled()
+      expect(requests.url).not.toHaveBeenCalled()
+    })
+
+    // Review of file 17: a thumb moved while the fields hold 600 / 300 made Radix swap the
+    // thumbs and send /api/items?minPrice=300&maxPrice=601, a range nobody chose.
+    it('while the minimum is above the maximum, the slider is disabled and sends nothing', async () => {
+      const requests = spyOnRequests()
+      renderCatalog(PRICE_SPAN)
+
+      await applyRange('600', '300')
+      const minThumb = screen.getByRole('slider', { name: 'Minimum price' })
+      fireEvent.keyDown(minThumb, { key: 'ArrowRight' })
+
+      for (const thumb of screen.getAllByRole('slider')) {
+        expect(thumb).toHaveAttribute('data-disabled')
+      }
+      expect(screen.getByLabelText('Minimum price (€)')).toHaveValue('600')
+      expect(screen.getByLabelText('Maximum price (€)')).toHaveValue('300')
+      expect(requests.fetch).not.toHaveBeenCalled()
     })
   },
 )

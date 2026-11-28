@@ -74,3 +74,18 @@ export async function findTagOptions(): Promise<{ style: string[]; room: string[
     room: sorted(rows.flatMap((row) => row.roomTypeTags)),
   }
 }
+
+/**
+ * US-08b: the cheapest and the dearest item of the whole catalog, for the ends of the price
+ * slider (null for an empty catalog). The whole catalog, not the filtered list, so the slider
+ * does not jump when a category or tag changes.
+ */
+export async function findPriceSpan(): Promise<{ minCents: number; maxCents: number } | null> {
+  const { _min, _max } = await getDb().item.aggregate({
+    _min: { priceCents: true },
+    _max: { priceCents: true },
+  })
+  return _min.priceCents === null || _max.priceCents === null
+    ? null
+    : { minCents: _min.priceCents, maxCents: _max.priceCents }
+}

@@ -1,15 +1,13 @@
 'use client'
 
 import { useState } from 'react'
-import type { FormEvent } from 'react'
 
 import type { CatalogItem } from '@/features/catalog/types'
 import { AddToLayoutButton } from '@/features/catalog/components/AddToLayoutButton'
 import { CatalogList } from '@/features/catalog/components/CatalogList'
 import { CategoryFilter } from '@/features/catalog/components/CategoryFilter'
+import { PriceRangeFilter } from '@/features/catalog/components/PriceRangeFilter'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import {
   catalogHref,
   hasFilters,
@@ -17,6 +15,7 @@ import {
   priceFieldText,
   tagLabel,
   toggleTag,
+  type PriceSpan,
 } from '@/features/catalog/model/catalogFilters'
 import type { ListItemsQuery } from '@/features/catalog/schema'
 import { useCatalogItems } from '@/features/catalog/hooks/useCatalogItems'
@@ -25,6 +24,8 @@ interface CatalogBrowserProps {
   initialQuery: ListItemsQuery
   initialItems: CatalogItem[]
   tagOptions: { style: string[]; room: string[] }
+  /** US-08b: the catalog's price span for the slider (null for an empty catalog). */
+  priceSpan?: PriceSpan | null
 }
 
 /**
@@ -33,7 +34,12 @@ interface CatalogBrowserProps {
  * the URL; each filter change updates the URL (replaceState, no server round trip) and reloads
  * the list from GET /api/items, keeping only the latest response.
  */
-export function CatalogBrowser({ initialQuery, initialItems, tagOptions }: CatalogBrowserProps) {
+export function CatalogBrowser({
+  initialQuery,
+  initialItems,
+  tagOptions,
+  priceSpan = null,
+}: CatalogBrowserProps) {
   const [query, setQuery] = useState(initialQuery)
   // US-08b AT-5: the fields start from the URL, so a reload shows the range that is applied.
   const [minText, setMinText] = useState(priceFieldText(initialQuery.minPriceCents))
@@ -51,16 +57,20 @@ export function CatalogBrowser({ initialQuery, initialItems, tagOptions }: Catal
     void load(next)
   }
 
-  function onPriceSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  /** US-08b: the slider was released, or a field got Enter or lost focus. */
+  function commitPrice(nextMin: string, nextMax: string) {
     // US-08b AT-4: an invalid bound or a minimum above the maximum shows the error and sends
     // no request.
-    const range = parsePriceRange(minText, maxText)
+    const range = parsePriceRange(nextMin, nextMax)
     if (!range.ok) {
       setPriceError({ field: range.field, message: range.message })
       return
     }
     setPriceError(null)
+    // Leaving a field without changing the range sends nothing.
+    const unchanged =
+      range.minPriceCents === query.minPriceCents && range.maxPriceCents === query.maxPriceCents
+    if (unchanged) return
     apply({ ...query, minPriceCents: range.minPriceCents, maxPriceCents: range.maxPriceCents })
   }
 
@@ -76,40 +86,17 @@ export function CatalogBrowser({ initialQuery, initialItems, tagOptions }: Catal
       <CategoryFilter query={query} />
 
       <div className="grid gap-4 rounded-lg border border-border p-4">
-        <form className="flex flex-wrap items-end gap-2" onSubmit={onPriceSubmit} noValidate>
-          <div className="grid gap-1">
-            <Label htmlFor="min-price">Minimum price (€)</Label>
-            <Input
-              id="min-price"
-              inputMode="decimal"
-              value={minText}
-              onChange={(event) => setMinText(event.target.value)}
-              aria-invalid={priceError?.field === 'minPrice'}
-              aria-describedby={priceError?.field === 'minPrice' ? 'price-error' : undefined}
-              className="w-32"
-            />
-          </div>
-          <div className="grid gap-1">
-            <Label htmlFor="max-price">Maximum price (€)</Label>
-            <Input
-              id="max-price"
-              inputMode="decimal"
-              value={maxText}
-              onChange={(event) => setMaxText(event.target.value)}
-              aria-invalid={priceError?.field === 'maxPrice'}
-              aria-describedby={priceError?.field === 'maxPrice' ? 'price-error' : undefined}
-              className="w-32"
-            />
-          </div>
-          <Button type="submit" variant="outline">
-            Apply
-          </Button>
-          {priceError !== null && (
-            <p id="price-error" className="basis-full text-sm text-destructive">
-              {priceError.message}
-            </p>
-          )}
-        </form>
+        <PriceRangeFilter
+          span={priceSpan}
+          minText={minText}
+          maxText={maxText}
+          onTextsChange={(nextMin, nextMax) => {
+            setMinText(nextMin)
+            setMaxText(nextMax)
+          }}
+          onCommit={commitPrice}
+          error={priceError}
+        />
 
         <TagFilter
           legend="Style"

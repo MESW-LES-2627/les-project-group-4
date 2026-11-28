@@ -3,6 +3,7 @@
 
 import { listItemsQuerySchema } from '@/features/catalog/schema'
 import type { ListItemsQuery } from '@/features/catalog/schema'
+import { formatPriceCents } from '@/lib/utils'
 
 /**
  * The query string for a catalog query, in the same format readListItemsQuery reads:
@@ -27,10 +28,10 @@ export function catalogHref(query: ListItemsQuery, basePath = '/catalog'): strin
 }
 
 /**
- * US-08: reads a price typed in the filter form (US-08b: the minimum or the maximum). Accepts "500", "499.99" and the
- * pt-PT "499,99" (prices are shown with a comma). Returns cents, undefined for an empty field
- * (no price filter), or null when the text is not a valid price. Uses the API's own schema,
- * so the form and the server agree on what a valid price is.
+ * US-08: reads a price typed in the filter form (US-08b: the minimum or the maximum).
+ * Accepts "500", "499.99" and the pt-PT "499,99" (prices are shown with a comma). Returns
+ * cents, undefined for an empty field (no price filter), or null when the text is not a valid
+ * price. Uses the API's own schema, so the form and the server agree on what a valid price is.
  */
 export function parsePriceInput(text: string): number | undefined | null {
   const euros = text.trim().replace(',', '.')
@@ -87,4 +88,49 @@ export function toggleTag(tags: string[] | undefined, tag: string): string[] | u
 export function tagLabel(tag: string): string {
   const words = tag.replaceAll('-', ' ')
   return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+/** US-08b: the cheapest and dearest price of the whole catalog, in whole euros (slider ends). */
+export interface PriceSpan {
+  minEuros: number
+  maxEuros: number
+}
+
+/** The slider's ends for the catalog's cheapest and dearest item: whole euros around them. */
+export function toPriceSpan(minCents: number, maxCents: number): PriceSpan {
+  return { minEuros: Math.floor(minCents / 100), maxEuros: Math.ceil(maxCents / 100) }
+}
+
+/**
+ * US-08b: the summary next to the price heading:
+ * "Any price", "From 300,00 €", "Up to 600,00 €" or "300,00 € – 600,00 €".
+ */
+export function priceSummary(
+  minPriceCents: number | undefined,
+  maxPriceCents: number | undefined,
+): string {
+  if (minPriceCents !== undefined && maxPriceCents !== undefined) {
+    return `${formatPriceCents(minPriceCents)} – ${formatPriceCents(maxPriceCents)}`
+  }
+  if (minPriceCents !== undefined) return `From ${formatPriceCents(minPriceCents)}`
+  if (maxPriceCents !== undefined) return `Up to ${formatPriceCents(maxPriceCents)}`
+  return 'Any price'
+}
+
+/** The two thumb positions (euros) for a range; a missing bound sits at its end of the span. */
+export function rangeToSlider(
+  minPriceCents: number | undefined,
+  maxPriceCents: number | undefined,
+  span: PriceSpan,
+): [number, number] {
+  const clamp = (euros: number) => Math.min(span.maxEuros, Math.max(span.minEuros, euros))
+  return [
+    minPriceCents === undefined ? span.minEuros : clamp(minPriceCents / 100),
+    maxPriceCents === undefined ? span.maxEuros : clamp(maxPriceCents / 100),
+  ]
+}
+
+/** The field texts for two thumb positions; a thumb at its end of the span is "no bound" (""). */
+export function sliderToFieldTexts(low: number, high: number, span: PriceSpan): [string, string] {
+  return [low <= span.minEuros ? '' : String(low), high >= span.maxEuros ? '' : String(high)]
 }
