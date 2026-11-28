@@ -1,6 +1,5 @@
 'use client'
 
-import { useState } from 'react'
 import dynamic from 'next/dynamic'
 
 import type { Room } from '@/features/rooms/types'
@@ -33,11 +32,17 @@ function PlanLoading() {
  * draft provider, so the catalog can add to this room and they survive
  * navigation.
  */
-export function RoomPlan({ room }: { room: Room }) {
-  const { itemsFor, addItemAt, updateItemPlacement } = useDraftLayouts()
+export interface RoomPlanProps {
+  room: Room
+  selectedId?: string | null
+  onSelect?: (id: string | null) => void
+}
+
+export function RoomPlan({ room, selectedId = null, onSelect }: RoomPlanProps) {
+  const { itemsFor, addItemAt, updateItemPlacement, errorFor } = useDraftLayouts()
   const items = itemsFor(room.id)
-  const [selectedId, setSelectedId] = useState<string | null>(null)
   const selected = items.find((item) => item.id === selectedId) ?? null
+  const error = errorFor(room.id)
 
   function handleDropItem(item: PlacedItemSource, xCm: number, yCm: number) {
     addItemAt(room.id, room, item, { xCm, yCm, rotationDeg: 0 })
@@ -54,8 +59,8 @@ export function RoomPlan({ room }: { room: Room }) {
     )
   }
 
-  // A selection implies there are items, so the caption needs either.
-  const hasCaption = items.length > 0
+  // Show the caption whenever there are items or a placement error to report.
+  const hasCaption = items.length > 0 || error !== null
 
   return (
     <figure
@@ -71,7 +76,7 @@ export function RoomPlan({ room }: { room: Room }) {
             room={room}
             items={items}
             selectedId={selectedId}
-            onSelect={setSelectedId}
+            onSelect={onSelect}
             onDropItem={handleDropItem}
             onMoveItem={(id, placement) =>
               updateItemPlacement(room.id, room, id, placement)
@@ -83,7 +88,9 @@ export function RoomPlan({ room }: { room: Room }) {
 
       {hasCaption ? (
         <figcaption aria-live="polite" className="text-sm text-muted-foreground">
-          {selected !== null ? (
+          {error !== null ? (
+            <span className="text-destructive">{error}</span>
+          ) : selected !== null ? (
             <SelectedItemCaption item={selected} onRotate={handleRotateItem} />
           ) : (
             'Click an item to select it.'

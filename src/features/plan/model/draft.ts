@@ -106,12 +106,17 @@ export function draftReducer(state: DraftState, action: DraftAction): DraftState
 
       // Clamping keeps drags inside the walls. A rotation whose turned footprint
       // cannot fit does not have a valid placement, so refuse it instead of
-      // storing it outside the room (US-10 AT-4).
+      // storing it outside the room (US-10 AT-4). The error names the item and
+      // the angle so the plan caption can show the cause next to the plan.
       const placement = clampPlacementToRoom(item, action.placement, action.room)
       if (!isInsideRoom(item, placement, action.room)) {
+        const turned = item.rotationDeg !== action.placement.rotationDeg
+        const message = turned
+          ? `${item.name} doesn't fit this room turned ${action.placement.rotationDeg}°`
+          : DOES_NOT_FIT_MESSAGE
         return {
           ...state,
-          error: { roomId: action.roomId, message: DOES_NOT_FIT_MESSAGE },
+          error: { roomId: action.roomId, message },
         }
       }
 
