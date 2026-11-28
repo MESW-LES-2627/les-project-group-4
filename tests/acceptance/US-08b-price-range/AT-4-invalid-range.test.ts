@@ -25,7 +25,7 @@ describe(
   'AT-4 — Invalid range: the parser and the API reject a minimum above the maximum or a bound that is not a price',
   { tags: ['acceptance', 'US-08b', 'AT-4'] },
   () => {
-    // The parser behind the form. What the user sees on Apply (error shown, no request sent)
+    // The parser behind the form. What the user sees on submit (error shown, no request sent)
     // is checked on the rendered form in AT-4-invalid-range.dom.test.tsx.
     it('the form reports a minimum above the maximum on the minimum field', () => {
       expect(parsePriceRange('600', '300')).toEqual({

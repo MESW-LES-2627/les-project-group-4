@@ -2,10 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { GET } from '@/app/api/items/route'
 import { catalogHref, priceFieldText } from '@/features/catalog/model/catalogFilters'
-import { listItemsQuerySchema, readListItemsQuery } from '@/features/catalog/schema'
 import type { CatalogItem } from '@/features/catalog/types'
 
-import { getRequest, itemAt, keepByPrice } from './fixtures'
+import { getRequest, itemAt, keepByPrice, queryFromUrl } from './fixtures'
 
 const { findMany } = vi.hoisted(() => ({ findMany: vi.fn() }))
 
@@ -17,14 +16,6 @@ vi.mock('@/lib/db', () => ({
 const items = [itemAt(1, 20000), itemAt(2, 45000), itemAt(3, 70000)]
 
 const URL_300_600 = '/catalog?minPrice=300&maxPrice=600'
-
-/**
- * What /catalog reads from its URL on load or reload: src/app/catalog/page.tsx parses the
- * search params with readListItemsQuery and listItemsQuerySchema, as GET /api/items does.
- */
-function queryFromUrl(url: string) {
-  return listItemsQuerySchema.parse(readListItemsQuery(new URL(url, 'http://localhost').searchParams))
-}
 
 /** The list for a /catalog URL: the same query string sent to GET /api/items (same findItems). */
 async function listFor(url: string): Promise<number[]> {
@@ -65,8 +56,8 @@ describe(
       expect(await listFor(URL_300_600)).toEqual(firstList)
     })
 
-    it('the URL written after Apply is the same URL, so a reload restores the range', () => {
-      // Apply writes catalogHref(query) to the address bar (history.replaceState).
+    it('the URL written when a range is applied is the same URL, so a reload restores the range', () => {
+      // Applying a range writes catalogHref(query) to the address bar (history.replaceState).
       expect(catalogHref({ minPriceCents: 30000, maxPriceCents: 60000 })).toBe(URL_300_600)
       expect(catalogHref(queryFromUrl(URL_300_600))).toBe(URL_300_600)
     })
