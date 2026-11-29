@@ -87,13 +87,18 @@ export function RoomPlan({ room, selectedId = null, onSelect }: RoomPlanProps) {
       </div>
 
       {hasCaption ? (
-        <figcaption aria-live="polite" className="text-sm text-muted-foreground">
+        // One line as tall as the Rotate button, so the plan above keeps its size when an
+        // item is selected or released; longer text is cut with an ellipsis.
+        <figcaption
+          aria-live="polite"
+          className="flex h-7 min-w-0 items-center text-sm text-muted-foreground"
+        >
           {error !== null ? (
-            <span className="text-destructive">{error}</span>
+            <span className="truncate text-destructive">{error}</span>
           ) : selected !== null ? (
             <SelectedItemCaption item={selected} onRotate={handleRotateItem} />
           ) : (
-            'Click an item to select it.'
+            <span className="truncate">Click an item to select it.</span>
           )}
         </figcaption>
       ) : null}
