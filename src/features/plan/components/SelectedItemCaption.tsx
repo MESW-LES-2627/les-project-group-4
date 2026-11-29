@@ -15,11 +15,9 @@ export function SelectedItemCaption({
   item: PlacedItem
   onRotate?: (id: string) => void
 }) {
-  // One line: the text is cut with an ellipsis instead of wrapping, so the plan caption
-  // keeps its height and the plan does not jump when an item is selected.
   return (
-    <span className="flex min-w-0 items-center gap-2">
-      <span className="truncate">
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <span>
         Selected: {item.name} · {item.widthCm} × {item.depthCm} cm ·{' '}
         {Math.round(item.rotationDeg)}° — click again to rotate
       </span>

@@ -90,24 +90,23 @@ export function RoomPlan({ room, selectedId = null, onSelect }: RoomPlanProps) {
       </div>
 
       {hasCaption ? (
-        // Two one-line rows of fixed height, so the plan above keeps its size when an item
-        // is selected (the Rotate button is taller than text) or problems come and go.
         <figcaption aria-live="polite" className="grid gap-1 text-sm text-muted-foreground">
+          {/* One line of fixed height, so the plan above keeps its size when problems come
+              and go; cut with an ellipsis on a narrow screen (the full text is the title). */}
           {problems.length > 0 ? (
-            // Cut with an ellipsis on a narrow screen; the full text stays in the title.
             <p className="h-5 truncate text-destructive" title={problems.join(' ')}>
               {problems.join(' ')}
             </p>
           ) : (
             <p className="h-5 truncate">No overlaps, all items inside the room.</p>
           )}
-          <div className="flex h-7 min-w-0 items-center">
+          <div>
             {error !== null ? (
-              <span className="truncate text-destructive">{error}</span>
+              <span className="text-destructive">{error}</span>
             ) : selected !== null ? (
               <SelectedItemCaption item={selected} onRotate={handleRotateItem} />
             ) : (
-              <span className="truncate">Click an item to select it.</span>
+              'Click an item to select it.'
             )}
           </div>
         </figcaption>
