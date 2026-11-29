@@ -10,6 +10,7 @@ import { EditRoom } from '@/features/rooms/components/EditRoom'
 import { RegisterCurrentRoom } from '@/features/rooms/components/RegisterCurrentRoom'
 import { SaveLayoutForm } from '@/features/rooms/components/saved-layouts/SaveLayoutForm'
 import { SavedLayouts } from '@/features/rooms/components/saved-layouts/SavedLayouts'
+import { ClearPlacedItems } from '@/features/plan/components/ClearPlacedItems'
 import { PlacedItemsList } from '@/features/plan/components/PlacedItemsList'
 import { RoomPlan } from '@/features/rooms/components/RoomPlan'
 import { useDraftLayouts } from '@/features/plan/hooks/useDraftLayouts'
@@ -40,7 +41,7 @@ export function RoomDetails({
   const summary = `${room.widthCm} × ${room.lengthCm} cm · ${formatArea(room)}`
   const label = formatRoomLocation(room)
   const location = resolveRoomLocation(room)
-  const { itemsFor, removeItem } = useDraftLayouts()
+  const { itemsFor, removeItem, replaceItems } = useDraftLayouts()
   const placedItems = itemsFor(room.id)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   // The saved layouts as shown on this page, so the list, the edit and the delete warnings agree.
@@ -81,9 +82,18 @@ export function RoomDetails({
             <h2 id="placed-items-heading" className="text-sm font-semibold text-foreground">
               Placed items
             </h2>
-            <span className="text-xs text-muted-foreground">
-              {placedItems.length === 1 ? '1 item' : `${placedItems.length} items`}
-            </span>
+            <div className="flex items-center gap-1">
+              <span className="text-xs text-muted-foreground">
+                {placedItems.length === 1 ? '1 item' : `${placedItems.length} items`}
+              </span>
+              <ClearPlacedItems
+                count={placedItems.length}
+                onConfirm={() => {
+                  replaceItems(room.id, [])
+                  setSelectedId(null)
+                }}
+              />
+            </div>
           </div>
           <div className="lg:min-h-0 lg:overflow-y-auto">
             <PlacedItemsList
