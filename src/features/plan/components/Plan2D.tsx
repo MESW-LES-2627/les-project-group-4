@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ComponentRef,
@@ -24,6 +25,7 @@ import type { OrthographicCamera as OrthographicCameraImpl } from 'three'
 import { Button } from '@/components/ui/button'
 import { usePlanDrag } from '@/features/plan/hooks/usePlanDrag'
 import type { Placement, Point, RoomSize } from '@/features/plan/model/geometry'
+import { itemStatuses } from '@/features/plan/model/itemStatus'
 import type { PlacedItem as PlacedItemData } from '@/features/plan/model/layout'
 import type { PlacedItemSource } from '@/features/plan/types'
 
@@ -59,6 +61,7 @@ export interface Plan2DProps {
 export type Plan2DSceneProps = Plan2DProps &
   Pick<
     RoomSceneProps,
+    | 'statuses'
     | 'renderLabel'
     | 'onItemPointerDown'
     | 'onItemPointerMove'
@@ -74,6 +77,7 @@ export function Plan2DScene({
   room,
   items = [],
   selectedId = null,
+  statuses,
   onSelect,
   onItemPointerDown,
   onItemPointerMove,
@@ -86,6 +90,7 @@ export function Plan2DScene({
       room={room}
       items={items}
       selectedId={selectedId}
+      statuses={statuses}
       onSelect={onSelect}
       onItemPointerDown={onItemPointerDown}
       onItemPointerMove={onItemPointerMove}
@@ -258,6 +263,9 @@ export function Plan2D({
     resetPointerMissed,
   } = planDrag
 
+  // US-11b: computed from the items as drawn, so the highlight follows a drag live (AT-3).
+  const statuses = useMemo(() => itemStatuses(displayItems, room), [displayItems, room])
+
   // While expanded, lock page scrolling and let Escape close the plan.
   useEffect(() => {
     if (!isFullscreen) return
@@ -409,6 +417,7 @@ export function Plan2D({
           room={room}
           items={displayItems}
           selectedId={selectedId}
+          statuses={statuses}
           onSelect={onSelect}
           onItemPointerDown={handleItemPointerDown}
           onItemPointerMove={handleItemPointerMove}
@@ -432,6 +441,7 @@ export function Plan2D({
       <ItemLabels
         items={displayItems}
         selectedId={selectedId}
+        statuses={statuses}
         labelRefs={labelRefs}
       />
 

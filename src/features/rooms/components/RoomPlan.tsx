@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic'
 import type { Room } from '@/features/rooms/types'
 import { SelectedItemCaption } from '@/features/plan/components/SelectedItemCaption'
 import { useDraftLayouts } from '@/features/plan/hooks/useDraftLayouts'
+import { describeItemProblems, itemStatuses } from '@/features/plan/model/itemStatus'
 import { rotatePlacement } from '@/features/plan/model/manipulation'
 import type { PlacedItemSource } from '@/features/plan/types'
 
@@ -43,6 +44,8 @@ export function RoomPlan({ room, selectedId = null, onSelect }: RoomPlanProps) {
   const items = itemsFor(room.id)
   const selected = items.find((item) => item.id === selectedId) ?? null
   const error = errorFor(room.id)
+  // US-11b: the overlaps and out-of-bounds items in words, next to their red highlight.
+  const problems = describeItemProblems(items, itemStatuses(items, room))
 
   function handleDropItem(item: PlacedItemSource, xCm: number, yCm: number) {
     addItemAt(room.id, room, item, { xCm, yCm, rotationDeg: 0 })
@@ -87,14 +90,19 @@ export function RoomPlan({ room, selectedId = null, onSelect }: RoomPlanProps) {
       </div>
 
       {hasCaption ? (
-        <figcaption aria-live="polite" className="text-sm text-muted-foreground">
-          {error !== null ? (
-            <span className="text-destructive">{error}</span>
-          ) : selected !== null ? (
-            <SelectedItemCaption item={selected} onRotate={handleRotateItem} />
-          ) : (
-            'Click an item to select it.'
-          )}
+        <figcaption aria-live="polite" className="grid gap-1 text-sm text-muted-foreground">
+          {problems.length > 0 ? (
+            <p className="text-destructive">{problems.join(' ')}</p>
+          ) : null}
+          <div>
+            {error !== null ? (
+              <span className="text-destructive">{error}</span>
+            ) : selected !== null ? (
+              <SelectedItemCaption item={selected} onRotate={handleRotateItem} />
+            ) : (
+              'Click an item to select it.'
+            )}
+          </div>
         </figcaption>
       ) : null}
     </figure>
