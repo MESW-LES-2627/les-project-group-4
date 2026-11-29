@@ -5,8 +5,10 @@ import type { FocusEvent, KeyboardEvent } from 'react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Slider } from '@/components/ui/slider'
+import { useLeaveCommit } from '@/features/catalog/hooks/useLeaveCommit'
 import {
   parsePriceInput,
+  parsePriceRange,
   priceSummary,
   rangeToSlider,
   sliderToFieldTexts,
@@ -22,14 +24,17 @@ interface PriceRangeFilterProps {
   /** Apply these texts: CatalogBrowser validates them and loads the list, or shows the error. */
   onCommit: (minText: string, maxText: string) => void
   error: { field: 'minPrice' | 'maxPrice'; message: string } | null
+  /** The range in effect (last applied), shown while the fields do not form a valid range. */
+  applied: { minPriceCents: number | undefined; maxPriceCents: number | undefined }
 }
 
 /**
  * US-08b: the price range filter. A two-thumb slider over the catalog's price span, with a
  * summary ("Any price", "From 300,00 €", "300,00 € – 600,00 €") and the exact minimum and
  * maximum fields below. The slider applies when it is released (or moved with the keyboard);
- * a field applies on Enter or when focus leaves the price filter. There is no Apply button.
- * Invalid text keeps the rule from AT-4: the error is shown on that field and nothing is sent.
+ * a field applies on Enter or when focus leaves the price filter (after the click that moved
+ * the focus, see useLeaveCommit). There is no Apply button. Invalid text keeps the rule from
+ * AT-4: the error is shown on that field (role="alert") and nothing is sent.
  */
 export function PriceRangeFilter({
   span,
@@ -38,12 +43,16 @@ export function PriceRangeFilter({
   onTextsChange,
   onCommit,
   error,
+  applied,
 }: PriceRangeFilterProps) {
+  // When leaving applies: not during a press, so a click below never misses (useLeaveCommit).
+  const leave = useLeaveCommit(() => onCommit(minText, maxText))
+
   function commitOnLeave(event: FocusEvent<HTMLDivElement>) {
     // Moving between the two fields (or to a thumb) is still editing the same range: apply
     // only when focus leaves the price filter, so a half-typed range is not sent.
     if (event.currentTarget.contains(event.relatedTarget as Node | null)) return
-    onCommit(minText, maxText)
+    leave()
   }
 
   function commitOnEnter(event: KeyboardEvent<HTMLInputElement>) {
@@ -54,12 +63,16 @@ export function PriceRangeFilter({
     }
   }
 
-  // The summary and the thumbs follow what is typed or dragged; invalid text counts as no bound.
-  const minCents = parsePriceInput(minText) ?? undefined
-  const maxCents = parsePriceInput(maxText) ?? undefined
-  const thumbs = span === null ? null : rangeToSlider(minCents, maxCents, span)
+  // The summary and the thumbs follow what is typed or dragged while it is a valid range;
+  // otherwise (bad text, minimum above maximum) they keep showing the range in effect.
+  const typed = parsePriceRange(minText, maxText)
+  const shown = typed.ok ? typed : applied
+  const thumbs =
+    span === null ? null : rangeToSlider(shown.minPriceCents, shown.maxPriceCents, span)
   // A typed minimum above the maximum (AT-4): Radix would swap the thumbs on the next move and
   // send a range nobody chose, so the slider waits until the fields are fixed.
+  const minCents = parsePriceInput(minText) ?? undefined
+  const maxCents = parsePriceInput(maxText) ?? undefined
   const inverted = minCents !== undefined && maxCents !== undefined && minCents > maxCents
 
   /**
@@ -80,7 +93,7 @@ export function PriceRangeFilter({
           Price
         </span>
         <span aria-live="polite" className="text-sm text-muted-foreground">
-          {priceSummary(minCents, maxCents)}
+          {priceSummary(shown.minPriceCents, shown.maxPriceCents)}
         </span>
       </div>
 
@@ -132,7 +145,7 @@ export function PriceRangeFilter({
           />
         </div>
         {error !== null && (
-          <p id="price-error" className="col-span-2 text-sm text-destructive">
+          <p id="price-error" role="alert" className="col-span-2 text-sm text-destructive">
             {error.message}
           </p>
         )}

@@ -74,6 +74,13 @@ export function CatalogBrowser({
     apply({ ...query, minPriceCents: range.minPriceCents, maxPriceCents: range.maxPriceCents })
   }
 
+  // The category links carry a typed range that is valid but not applied yet: pressing a link
+  // leaves the page without the leave-commit (useLeaveCommit), so the link must hold it.
+  const typed = parsePriceRange(minText, maxText)
+  const linkQuery = typed.ok
+    ? { ...query, minPriceCents: typed.minPriceCents, maxPriceCents: typed.maxPriceCents }
+    : query
+
   function clear() {
     setMinText('')
     setMaxText('')
@@ -83,7 +90,7 @@ export function CatalogBrowser({
 
   return (
     <div className="grid gap-6">
-      <CategoryFilter query={query} />
+      <CategoryFilter query={linkQuery} />
 
       <div className="grid gap-4 rounded-lg border border-border p-4">
         <PriceRangeFilter
@@ -96,6 +103,7 @@ export function CatalogBrowser({
           }}
           onCommit={commitPrice}
           error={priceError}
+          applied={{ minPriceCents: query.minPriceCents, maxPriceCents: query.maxPriceCents }}
         />
 
         <TagFilter
