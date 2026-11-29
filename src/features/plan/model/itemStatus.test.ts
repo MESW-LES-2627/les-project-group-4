@@ -82,6 +82,23 @@ describe('describeItemProblems', () => {
     ])
   })
 
+  it('names at most three items per problem and counts the rest', () => {
+    // Five chairs stacked on one spot: all of them overlap.
+    const items = ['A', 'B', 'C', 'D', 'E'].map((name) => square(name, 100, 100, name))
+
+    expect(describeItemProblems(items, itemStatuses(items, room))).toEqual([
+      'Overlapping: A, B, C and 2 more.',
+    ])
+  })
+
+  it('names exactly three items without a count', () => {
+    const items = ['A', 'B', 'C'].map((name) => square(name, 100, 100, name))
+
+    expect(describeItemProblems(items, itemStatuses(items, room))).toEqual([
+      'Overlapping: A, B, C.',
+    ])
+  })
+
   it('names two items with the same name once each', () => {
     const items = [square('a', 100, 100, 'Chair'), square('b', 150, 100, 'Chair')]
 

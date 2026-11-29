@@ -52,9 +52,20 @@ export function statusText(status: ItemStatus): string | null {
   return null
 }
 
+/** The caption names at most this many items per problem, then says how many more. */
+export const MAX_NAMED_ITEMS = 3
+
+/** "Sofa, Desk, Rug" or, past MAX_NAMED_ITEMS, "Sofa, Desk, Rug and 2 more". */
+function nameList(names: string[]): string {
+  if (names.length <= MAX_NAMED_ITEMS) return names.join(', ')
+  const shown = names.slice(0, MAX_NAMED_ITEMS).join(', ')
+  return `${shown} and ${names.length - MAX_NAMED_ITEMS} more`
+}
+
 /**
  * The plan caption's summary of what is wrong, one sentence per problem, e.g.
- * "Overlapping: Sofa, Desk." and "Outside the room: Rug.". Empty when all is fine.
+ * "Overlapping: Sofa, Desk." and "Outside the room: Rug.". Each names at most
+ * MAX_NAMED_ITEMS items, so the caption stays short. Empty when all is fine.
  */
 export function describeItemProblems(
   items: readonly { id: string; name: string }[],
@@ -65,8 +76,8 @@ export function describeItemProblems(
 
   const lines: string[] = []
   const overlapping = named((status) => status.colliding)
-  if (overlapping.length > 0) lines.push(`Overlapping: ${overlapping.join(', ')}.`)
+  if (overlapping.length > 0) lines.push(`Overlapping: ${nameList(overlapping)}.`)
   const outside = named((status) => status.outside)
-  if (outside.length > 0) lines.push(`Outside the room: ${outside.join(', ')}.`)
+  if (outside.length > 0) lines.push(`Outside the room: ${nameList(outside)}.`)
   return lines
 }

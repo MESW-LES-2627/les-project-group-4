@@ -18,6 +18,14 @@ describe(
       expect(caption()).not.toHaveTextContent('Desk')
     })
 
+    it('names three overlapping items and counts the rest, so the caption stays short', async () => {
+      // Five copies of the sofa on the same spot: all of them overlap.
+      const stack = ['A', 'B', 'C', 'D', 'E'].map((name) => ({ ...sofa, id: name, name }))
+      renderRoomPlan(stack)
+
+      expect(await screen.findByText('Overlapping: A, B, C and 2 more.')).toBeInTheDocument()
+    })
+
     it('says "overlaps" in the red label of each overlapping item, not by colour alone', () => {
       const statuses = itemStatuses([sofa, table], room)
       render(

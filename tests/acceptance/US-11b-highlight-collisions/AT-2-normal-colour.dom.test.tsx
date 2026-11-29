@@ -15,6 +15,7 @@ describe(
       renderRoomPlan([sofa, desk])
 
       expect(await screen.findByText('Click an item to select it.')).toBeInTheDocument()
+      expect(screen.getByText('No overlaps, all items inside the room.')).toBeInTheDocument()
       expect(caption()).not.toHaveTextContent(/Overlapping|Outside the room/)
       expect(caption()?.querySelector('.text-destructive')).toBeNull()
     })
