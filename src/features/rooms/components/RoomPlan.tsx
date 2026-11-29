@@ -59,17 +59,10 @@ export function RoomPlan({ room, selectedId = null, onSelect }: RoomPlanProps) {
     )
   }
 
-  // Show the caption whenever there are items or a placement error to report.
-  const hasCaption = items.length > 0 || error !== null
-
   return (
-    <figure
-      className={
-        hasCaption
-          ? 'grid gap-3 lg:h-full lg:grid-rows-[minmax(0,1fr)_auto]'
-          : 'grid lg:h-full'
-      }
-    >
+    // The caption is always there, even before the first item, so the plan keeps its size
+    // when items are added, selected or released.
+    <figure className="grid gap-3 lg:h-full lg:grid-rows-[minmax(0,1fr)_auto]">
       <div className="relative h-80 min-h-0 w-full overflow-hidden rounded-lg border border-border bg-secondary sm:h-105 lg:h-full">
         <div className="relative h-full w-full">
           <Plan2D
@@ -86,22 +79,21 @@ export function RoomPlan({ room, selectedId = null, onSelect }: RoomPlanProps) {
         </div>
       </div>
 
-      {hasCaption ? (
-        // One line as tall as the Rotate button, so the plan above keeps its size when an
-        // item is selected or released; longer text is cut with an ellipsis.
-        <figcaption
-          aria-live="polite"
-          className="flex h-7 min-w-0 items-center text-sm text-muted-foreground"
-        >
-          {error !== null ? (
-            <span className="truncate text-destructive">{error}</span>
-          ) : selected !== null ? (
-            <SelectedItemCaption item={selected} onRotate={handleRotateItem} />
-          ) : (
-            <span className="truncate">Click an item to select it.</span>
-          )}
-        </figcaption>
-      ) : null}
+      {/* One line as tall as the Rotate button; longer text is cut with an ellipsis. */}
+      <figcaption
+        aria-live="polite"
+        className="flex h-7 min-w-0 items-center text-sm text-muted-foreground"
+      >
+        {error !== null ? (
+          <span className="truncate text-destructive">{error}</span>
+        ) : selected !== null ? (
+          <SelectedItemCaption item={selected} onRotate={handleRotateItem} />
+        ) : items.length === 0 ? (
+          <span className="truncate">Drag an item from the catalog onto the plan, or click Add.</span>
+        ) : (
+          <span className="truncate">Click an item to select it.</span>
+        )}
+      </figcaption>
     </figure>
   )
 }
