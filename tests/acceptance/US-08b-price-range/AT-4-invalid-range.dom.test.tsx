@@ -60,7 +60,8 @@ describe(
 
       await applyRange('600', '300')
 
-      expect(screen.getByText(PRICE_RANGE_INPUT_ERROR)).toBeInTheDocument()
+      // role="alert": read out by screen readers when it appears (third review of #91).
+      expect(screen.getByRole('alert')).toHaveTextContent(PRICE_RANGE_INPUT_ERROR)
       const min = screen.getByLabelText('Minimum price (€)')
       expect(min).toHaveAttribute('aria-invalid', 'true')
       expect(min).toHaveAccessibleDescription(PRICE_RANGE_INPUT_ERROR)
@@ -129,6 +130,39 @@ describe(
       expect(screen.getByLabelText('Minimum price (€)')).toHaveValue('600')
       expect(screen.getByLabelText('Maximum price (€)')).toHaveValue('300')
       expect(requests.fetch).not.toHaveBeenCalled()
+    })
+
+    // Third review of #91: the summary and the thumbs keep showing the range in effect until
+    // the fields are fixed, instead of an upside-down "300,00 € – 100,00 €".
+    it('while the range is invalid, the summary and the thumbs show the range in effect', async () => {
+      spyOnRequests()
+      render(
+        <DraftLayoutsProvider>
+          <CatalogBrowser
+            initialQuery={{ minPriceCents: 10000, maxPriceCents: 60000 }}
+            initialItems={[]}
+            tagOptions={{ style: [], room: [] }}
+            priceSpan={PRICE_SPAN}
+          />
+        </DraftLayoutsProvider>,
+      )
+      const user = userEvent.setup()
+      const min = screen.getByLabelText('Minimum price (€)')
+      const max = screen.getByLabelText('Maximum price (€)')
+
+      await user.clear(min)
+      await user.type(min, '300')
+      await user.clear(max)
+      await user.type(max, '100{Enter}')
+
+      expect(screen.getByRole('alert')).toHaveTextContent(PRICE_RANGE_INPUT_ERROR)
+      expect(screen.getByRole('group', { name: 'Price' })).toHaveTextContent(/100,00\s€ – 600,00\s€/)
+      expect(screen.getByRole('slider', { name: 'Minimum price' })).toHaveAttribute('aria-valuenow', '100')
+      expect(screen.getByRole('slider', { name: 'Maximum price' })).toHaveAttribute('aria-valuenow', '600')
+
+      await user.clear(max)
+      await user.type(max, '400')
+      expect(screen.getByRole('group', { name: 'Price' })).toHaveTextContent(/300,00\s€ – 400,00\s€/)
     })
   },
 )
