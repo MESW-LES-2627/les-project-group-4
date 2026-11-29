@@ -52,20 +52,27 @@ export function statusText(status: ItemStatus): string | null {
   return null
 }
 
-/** The caption names at most this many items per problem, then says how many more. */
-export const MAX_NAMED_ITEMS = 3
+/**
+ * The plan caption's line about what is wrong, in counts so it always fits on one
+ * line, e.g. "2 items overlap. 1 item is outside the room.". The items themselves
+ * are named by their red labels on the plan. Null when all is fine.
+ */
+export function summarizeItemProblems(statuses: ItemStatuses): string | null {
+  const all = [...statuses.values()]
+  const overlapping = all.filter((status) => status.colliding).length
+  const outside = all.filter((status) => status.outside).length
 
-/** "Sofa, Desk, Rug" or, past MAX_NAMED_ITEMS, "Sofa, Desk, Rug and 2 more". */
-function nameList(names: string[]): string {
-  if (names.length <= MAX_NAMED_ITEMS) return names.join(', ')
-  const shown = names.slice(0, MAX_NAMED_ITEMS).join(', ')
-  return `${shown} and ${names.length - MAX_NAMED_ITEMS} more`
+  const parts: string[] = []
+  if (overlapping > 0) parts.push(`${overlapping} items overlap.`)
+  if (outside === 1) parts.push('1 item is outside the room.')
+  if (outside > 1) parts.push(`${outside} items are outside the room.`)
+  return parts.length > 0 ? parts.join(' ') : null
 }
 
 /**
- * The plan caption's summary of what is wrong, one sentence per problem, e.g.
- * "Overlapping: Sofa, Desk." and "Outside the room: Rug.". Each names at most
- * MAX_NAMED_ITEMS items, so the caption stays short. Empty when all is fine.
+ * The same problems with every item named, one sentence per problem, e.g.
+ * "Overlapping: Sofa, Desk." and "Outside the room: Rug.". Shown as the caption's
+ * tooltip. Empty when all is fine.
  */
 export function describeItemProblems(
   items: readonly { id: string; name: string }[],
@@ -76,8 +83,8 @@ export function describeItemProblems(
 
   const lines: string[] = []
   const overlapping = named((status) => status.colliding)
-  if (overlapping.length > 0) lines.push(`Overlapping: ${nameList(overlapping)}.`)
+  if (overlapping.length > 0) lines.push(`Overlapping: ${overlapping.join(', ')}.`)
   const outside = named((status) => status.outside)
-  if (outside.length > 0) lines.push(`Outside the room: ${nameList(outside)}.`)
+  if (outside.length > 0) lines.push(`Outside the room: ${outside.join(', ')}.`)
   return lines
 }

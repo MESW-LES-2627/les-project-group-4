@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   describeItemProblems,
+  summarizeItemProblems,
   isInvalid,
   itemStatuses,
   statusOf,
@@ -82,28 +83,33 @@ describe('describeItemProblems', () => {
     ])
   })
 
-  it('names at most three items per problem and counts the rest', () => {
-    // Five chairs stacked on one spot: all of them overlap.
-    const items = ['A', 'B', 'C', 'D', 'E'].map((name) => square(name, 100, 100, name))
-
-    expect(describeItemProblems(items, itemStatuses(items, room))).toEqual([
-      'Overlapping: A, B, C and 2 more.',
-    ])
-  })
-
-  it('names exactly three items without a count', () => {
-    const items = ['A', 'B', 'C'].map((name) => square(name, 100, 100, name))
-
-    expect(describeItemProblems(items, itemStatuses(items, room))).toEqual([
-      'Overlapping: A, B, C.',
-    ])
-  })
-
   it('names two items with the same name once each', () => {
     const items = [square('a', 100, 100, 'Chair'), square('b', 150, 100, 'Chair')]
 
     expect(describeItemProblems(items, itemStatuses(items, room))).toEqual([
       'Overlapping: Chair, Chair.',
     ])
+  })
+})
+
+describe('summarizeItemProblems', () => {
+  it('is null when nothing is wrong', () => {
+    expect(summarizeItemProblems(itemStatuses([square('a', 100, 100)], room))).toBeNull()
+  })
+
+  it('counts the overlapping items, however many there are', () => {
+    const items = ['A', 'B', 'C', 'D', 'E'].map((name) => square(name, 100, 100, name))
+
+    expect(summarizeItemProblems(itemStatuses(items, room))).toBe('5 items overlap.')
+  })
+
+  it('says "1 item is" or "N items are" outside the room, after the overlaps', () => {
+    const one = [square('rug', 380, 250), square('a', 100, 100), square('b', 150, 100)]
+    const two = [square('rug', 380, 250), square('mat', 20, 250)]
+
+    expect(summarizeItemProblems(itemStatuses(one, room))).toBe(
+      '2 items overlap. 1 item is outside the room.',
+    )
+    expect(summarizeItemProblems(itemStatuses(two, room))).toBe('2 items are outside the room.')
   })
 })

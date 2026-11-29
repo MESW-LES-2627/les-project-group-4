@@ -10,12 +10,12 @@ describe(
   () => {
     it('clears the overlap warning once a drag moves the items apart', async () => {
       renderRoomPlan([sofa, table, desk])
-      await screen.findByText('Overlapping: Sofa, Table.')
+      await screen.findByText('2 items overlap.')
 
       // Drop the table below the sofa, clear of the desk, the way a drag on the plan ends.
       act(() => plan.props?.onMoveItem?.('table', { xCm: 150, yCm: 200, rotationDeg: 0 }))
 
-      expect(caption()).not.toHaveTextContent('Overlapping')
+      expect(caption()).not.toHaveTextContent('overlap.')
       expect(plan.props?.items?.find((item) => item.id === 'table')).toMatchObject({
         xCm: 150,
         yCm: 200,
@@ -25,11 +25,11 @@ describe(
     it('warns again when an item is dragged back onto another', async () => {
       renderRoomPlan([sofa, { ...table, xCm: 150, yCm: 200 }])
       await screen.findByText('Click an item to select it.')
-      expect(caption()).not.toHaveTextContent('Overlapping')
+      expect(caption()).not.toHaveTextContent('overlap.')
 
       act(() => plan.props?.onMoveItem?.('table', { xCm: 250, yCm: 60, rotationDeg: 0 }))
 
-      expect(screen.getByText('Overlapping: Sofa, Table.')).toBeInTheDocument()
+      expect(screen.getByText('2 items overlap.')).toBeInTheDocument()
     })
   },
 )

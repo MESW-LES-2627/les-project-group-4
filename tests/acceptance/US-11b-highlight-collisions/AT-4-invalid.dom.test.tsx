@@ -14,8 +14,10 @@ describe(
     it('names the item that is outside the room under the plan', async () => {
       renderRoomPlan([rug, desk])
 
-      expect(await screen.findByText('Outside the room: Rug.')).toHaveClass('text-destructive')
-      expect(caption()).not.toHaveTextContent('Overlapping')
+      const line = await screen.findByText('1 item is outside the room.')
+      expect(line).toHaveClass('text-destructive')
+      expect(line).toHaveAttribute('title', 'Outside the room: Rug.')
+      expect(caption()).not.toHaveTextContent('overlap.')
     })
 
     it('says "outside" in the label of that item', () => {
@@ -29,8 +31,8 @@ describe(
       // A second rug in the same spot: both overlap, and both are past the right wall.
       renderRoomPlan([rug, { ...rug, id: 'rug-2', name: 'Mat' }])
 
-      expect(await screen.findByText('Overlapping: Rug, Mat. Outside the room: Rug, Mat.'))
-        .toBeInTheDocument()
+      expect(await screen.findByText('2 items overlap. 2 items are outside the room.'))
+        .toHaveAttribute('title', 'Overlapping: Rug, Mat. Outside the room: Rug, Mat.')
     })
   },
 )

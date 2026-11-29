@@ -5,7 +5,11 @@ import dynamic from 'next/dynamic'
 import type { Room } from '@/features/rooms/types'
 import { SelectedItemCaption } from '@/features/plan/components/SelectedItemCaption'
 import { useDraftLayouts } from '@/features/plan/hooks/useDraftLayouts'
-import { describeItemProblems, itemStatuses } from '@/features/plan/model/itemStatus'
+import {
+  describeItemProblems,
+  itemStatuses,
+  summarizeItemProblems,
+} from '@/features/plan/model/itemStatus'
 import { rotatePlacement } from '@/features/plan/model/manipulation'
 import type { PlacedItemSource } from '@/features/plan/types'
 
@@ -44,8 +48,11 @@ export function RoomPlan({ room, selectedId = null, onSelect }: RoomPlanProps) {
   const items = itemsFor(room.id)
   const selected = items.find((item) => item.id === selectedId) ?? null
   const error = errorFor(room.id)
-  // US-11b: the overlaps and out-of-bounds items in words, next to their red highlight.
-  const problems = describeItemProblems(items, itemStatuses(items, room))
+  // US-11b: the overlaps and out-of-bounds items in words, next to their red highlight:
+  // counts in the caption (always one line), every name in its tooltip.
+  const statuses = itemStatuses(items, room)
+  const problems = summarizeItemProblems(statuses)
+  const problemNames = describeItemProblems(items, statuses).join(' ')
 
   function handleDropItem(item: PlacedItemSource, xCm: number, yCm: number) {
     addItemAt(room.id, room, item, { xCm, yCm, rotationDeg: 0 })
@@ -92,10 +99,10 @@ export function RoomPlan({ room, selectedId = null, onSelect }: RoomPlanProps) {
       {hasCaption ? (
         <figcaption aria-live="polite" className="grid gap-1 text-sm text-muted-foreground">
           {/* One line of fixed height, so the plan above keeps its size when problems come
-              and go; cut with an ellipsis on a narrow screen (the full text is the title). */}
-          {problems.length > 0 ? (
-            <p className="h-5 truncate text-destructive" title={problems.join(' ')}>
-              {problems.join(' ')}
+              and go; cut with an ellipsis on a narrow screen (the tooltip names the items). */}
+          {problems !== null ? (
+            <p className="h-5 truncate text-destructive" title={problemNames}>
+              {problems}
             </p>
           ) : (
             <p className="h-5 truncate">No overlaps, all items inside the room.</p>
