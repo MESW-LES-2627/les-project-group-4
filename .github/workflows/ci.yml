@@ -110,9 +110,9 @@ jobs:
       # CH-06: measure coverage on the unit project and publish the number. The
       # suite runs twice because the blocking step above must report a test
       # failure as a test failure, not as a coverage-threshold breach.
-      # continue-on-error keeps this non-blocking for the iteration: a floor
-      # breach must not turn `develop` red while the restored suites land. Flip
-      # it to false in the PR that finishes CH-06.
+      # Iteration 3 keeps the threshold advisory: a floor breach is reported in
+      # the job summary and the artefact, but must not turn `develop` red while
+      # the baseline is still being raised. Making it blocking is a follow-up.
       - name: Coverage
         id: coverage
         continue-on-error: true
