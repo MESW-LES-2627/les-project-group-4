@@ -4,17 +4,19 @@ import { notFound } from 'next/navigation'
 import { CatalogBrowser } from '@/features/catalog/components/CatalogBrowser'
 import { CurrentRoomBanner } from '@/features/catalog/components/CurrentRoomBanner'
 import { PlacementError } from '@/features/catalog/components/PlacementError'
-import { findItems, findTagOptions } from '@/features/catalog/server/items'
+import { findItems, findPriceSpan, findTagOptions } from '@/features/catalog/server/items'
 import { listItemsQuerySchema, readListItemsQuery } from '@/features/catalog/schema'
+import { toPriceSpan } from '@/features/catalog/model/catalogFilters'
 
 export const metadata: Metadata = {
   title: 'FurniMi - Catalog',
 }
 
 /**
- * US-07/US-08: loads the catalog on the server, filtered by ?category=, ?maxPrice=, ?style=
- * and ?room=. An invalid filter shows not-found.tsx; loading.tsx and error.tsx cover the other
- * states. Later filter changes are handled on the client by CatalogBrowser.
+ * US-07/US-08/US-08b: loads the catalog on the server, filtered by ?category=, ?minPrice=,
+ * ?maxPrice=, ?style= and ?room=. An invalid filter shows not-found.tsx; loading.tsx and
+ * error.tsx cover the other states. Later filter changes are handled on the client by
+ * CatalogBrowser.
  * US-09: the banner and the per-card add buttons target the last room opened.
  */
 export default async function CatalogPage({
@@ -34,7 +36,11 @@ export default async function CatalogPage({
     notFound()
   }
 
-  const [items, tagOptions] = await Promise.all([findItems(parsed.data), findTagOptions()])
+  const [items, tagOptions, span] = await Promise.all([
+    findItems(parsed.data),
+    findTagOptions(),
+    findPriceSpan(),
+  ])
 
   return (
     <main className="flex flex-1 px-4 py-8 sm:px-8 sm:py-12">
@@ -66,6 +72,7 @@ export default async function CatalogPage({
           initialQuery={parsed.data}
           initialItems={items}
           tagOptions={tagOptions}
+          priceSpan={span === null ? null : toPriceSpan(span.minCents, span.maxCents)}
         />
       </section>
     </main>

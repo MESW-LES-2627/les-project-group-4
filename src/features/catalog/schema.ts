@@ -18,10 +18,11 @@ export function isItemCategory(value: unknown): value is ItemCategory {
 }
 
 /**
- * US-08: a maximum price in euros as typed in the URL ("500", "499.99"), turned into cents.
- * A string regex instead of z.coerce.number(): coerce turns "" into 0 and accepts "1e3".
+ * US-08/US-08b: a price bound in euros as typed in the URL ("500", "499.99"), turned into
+ * cents. Used for both maxPrice and minPrice. A string regex instead of z.coerce.number():
+ * coerce turns "" into 0 and accepts "1e3".
  */
-const maxPriceSchema = z
+const priceSchema = z
   .string()
   .regex(/^\d+(\.\d{1,2})?$/, { error: 'must be a price in euros, e.g. 500 or 499.99' })
   .transform((euros) => Math.round(Number(euros) * 100))
@@ -35,25 +36,38 @@ export const itemTagSchema = z
 /** US-07/US-08: a parsed catalog query. A missing field means "no filter". */
 export interface ListItemsQuery {
   category?: ItemCategory
+  /** US-08b: the lower price bound, inclusive. */
+  minPriceCents?: number
   maxPriceCents?: number
   style?: string[]
   room?: string[]
 }
 
+/** US-08b AT-4: the message for a minimum above the maximum (API and filter form). */
+export const PRICE_RANGE_ERROR = 'must not be above the maximum price'
+
 /**
- * US-07/US-08: the query of GET /api/items and the /catalog page. A missing field means
+ * US-07/US-08/US-08b: the query of GET /api/items and the /catalog page. A missing field means
  * "no filter". Shared by the route and the page so both accept exactly the same input.
- * `maxPrice` arrives in euros and leaves as `maxPriceCents`, the unit of Item.priceCents.
+ * `minPrice`/`maxPrice` arrive in euros and leave as `minPriceCents`/`maxPriceCents`, the unit
+ * of Item.priceCents. Both bounds are inclusive; a minimum above the maximum is rejected.
  */
 export const listItemsQuerySchema = z
   .object({
     category: itemCategorySchema.optional(),
-    maxPrice: maxPriceSchema.optional(),
+    minPrice: priceSchema.optional(),
+    maxPrice: priceSchema.optional(),
     style: z.array(itemTagSchema).optional(),
     room: z.array(itemTagSchema).optional(),
   })
-  .transform(({ maxPrice, style, room, ...rest }): ListItemsQuery => ({
+  .refine(
+    ({ minPrice, maxPrice }) =>
+      minPrice === undefined || maxPrice === undefined || minPrice <= maxPrice,
+    { path: ['minPrice'], error: PRICE_RANGE_ERROR },
+  )
+  .transform(({ minPrice, maxPrice, style, room, ...rest }): ListItemsQuery => ({
     ...rest,
+    minPriceCents: minPrice,
     maxPriceCents: maxPrice,
     // An empty list is "no filter", same as a missing one.
     style: style?.length ? style : undefined,
@@ -62,8 +76,9 @@ export const listItemsQuerySchema = z
 
 /**
  * Reads the raw query for listItemsQuerySchema from URL search params.
- * category and maxPrice take one value: a repeated one (?category=sofa&category=bed) is passed
- * as an array so the schema rejects it instead of silently using the first value.
+ * category, minPrice and maxPrice take one value: a repeated one
+ * (?category=sofa&category=bed) is passed as an array, so the schema rejects it instead of
+ * silently using the first value.
  */
 export function readListItemsQuery(params: URLSearchParams) {
   const single = (key: string) => {
@@ -72,6 +87,7 @@ export function readListItemsQuery(params: URLSearchParams) {
   }
   return {
     category: single('category'),
+    minPrice: single('minPrice'),
     maxPrice: single('maxPrice'),
     style: params.getAll('style'),
     room: params.getAll('room'),

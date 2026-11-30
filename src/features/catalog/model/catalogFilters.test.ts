@@ -6,10 +6,20 @@ import {
   catalogHref,
   hasFilters,
   parsePriceInput,
+  parsePriceRange,
+  priceFieldText,
+  priceSummary,
+  PRICE_INPUT_ERROR,
+  PRICE_RANGE_INPUT_ERROR,
+  rangeToSlider,
+  sliderToFieldTexts,
   tagLabel,
+  toPriceSpan,
   toQueryString,
   toggleTag,
 } from './catalogFilters'
+
+const span = { minEuros: 29, maxEuros: 499 }
 
 describe('toQueryString', () => {
   it('gives an empty string when no filter is set', () => {
@@ -18,6 +28,11 @@ describe('toQueryString', () => {
 
   it('writes the category', () => {
     expect(toQueryString({ category: 'sofa' })).toBe('?category=sofa')
+  })
+
+  it('writes the minimum price back in euros', () => {
+    expect(toQueryString({ minPriceCents: 30000 })).toBe('?minPrice=300')
+    expect(toQueryString({ minPriceCents: 30050 })).toBe('?minPrice=300.5')
   })
 
   it('writes the maximum price back in euros', () => {
@@ -35,11 +50,12 @@ describe('toQueryString', () => {
     expect(
       toQueryString({
         category: 'sofa',
+        minPriceCents: 10000,
         maxPriceCents: 50000,
         style: ['nordic', 'modern'],
         room: ['bedroom'],
       }),
-    ).toBe('?category=sofa&maxPrice=500&style=nordic&style=modern&room=bedroom')
+    ).toBe('?category=sofa&minPrice=100&maxPrice=500&style=nordic&style=modern&room=bedroom')
   })
 
   it('treats an empty tag list as no filter', () => {
@@ -104,6 +120,81 @@ describe('parsePriceInput', () => {
   })
 })
 
+describe('priceFieldText', () => {
+  it('gives an empty field for an unbounded price', () => {
+    expect(priceFieldText(undefined)).toBe('')
+  })
+
+  it('writes the price in euros', () => {
+    expect(priceFieldText(30000)).toBe('300')
+    expect(priceFieldText(30050)).toBe('300.5')
+    expect(priceFieldText(49999)).toBe('499.99')
+  })
+})
+
+describe('parsePriceRange', () => {
+  it('treats two empty fields as no price bound', () => {
+    expect(parsePriceRange('', '')).toEqual({
+      ok: true,
+      minPriceCents: undefined,
+      maxPriceCents: undefined,
+    })
+  })
+
+  it('reads one bound, leaving the other open', () => {
+    expect(parsePriceRange('300', '')).toEqual({
+      ok: true,
+      minPriceCents: 30000,
+      maxPriceCents: undefined,
+    })
+    expect(parsePriceRange('', '600')).toEqual({
+      ok: true,
+      minPriceCents: undefined,
+      maxPriceCents: 60000,
+    })
+  })
+
+  it('reads both bounds, including a comma decimal', () => {
+    expect(parsePriceRange('300', '499,99')).toEqual({
+      ok: true,
+      minPriceCents: 30000,
+      maxPriceCents: 49999,
+    })
+  })
+
+  it('accepts equal bounds', () => {
+    expect(parsePriceRange('500', '500')).toEqual({
+      ok: true,
+      minPriceCents: 50000,
+      maxPriceCents: 50000,
+    })
+  })
+
+  it('names the minimum field when its text is not a price', () => {
+    expect(parsePriceRange('abc', '500')).toEqual({
+      ok: false,
+      field: 'minPrice',
+      message: PRICE_INPUT_ERROR,
+    })
+  })
+
+  it('names the maximum field when its text is not a price', () => {
+    expect(parsePriceRange('300', 'abc')).toEqual({
+      ok: false,
+      field: 'maxPrice',
+      message: PRICE_INPUT_ERROR,
+    })
+  })
+
+  it('rejects a minimum above the maximum', () => {
+    expect(parsePriceRange('600', '500')).toEqual({
+      ok: false,
+      field: 'minPrice',
+      message: PRICE_RANGE_INPUT_ERROR,
+    })
+  })
+})
+
 describe('hasFilters', () => {
   it('is false when nothing is selected', () => {
     expect(hasFilters({})).toBe(false)
@@ -112,6 +203,7 @@ describe('hasFilters', () => {
 
   it('is true when any filter is set', () => {
     expect(hasFilters({ category: 'sofa' })).toBe(true)
+    expect(hasFilters({ minPriceCents: 30000 })).toBe(true)
     expect(hasFilters({ maxPriceCents: 0 })).toBe(true)
     expect(hasFilters({ style: ['nordic'] })).toBe(true)
   })
@@ -148,5 +240,46 @@ describe('tagLabel', () => {
     expect(tagLabel('living-room')).toBe('Living room')
     expect(tagLabel('sofa')).toBe('Sofa')
     expect(tagLabel('bedroom-and-office')).toBe('Bedroom and office')
+  })
+})
+
+describe('toPriceSpan', () => {
+  it('rounds the cheapest item down and the dearest up to whole euros', () => {
+    expect(toPriceSpan(2900, 49900)).toEqual({ minEuros: 29, maxEuros: 499 })
+    expect(toPriceSpan(2950, 49901)).toEqual({ minEuros: 29, maxEuros: 500 })
+  })
+})
+
+describe('priceSummary', () => {
+  it('says "Any price" without bounds', () => {
+    expect(priceSummary(undefined, undefined)).toBe('Any price')
+  })
+
+  it('names the bound that is set', () => {
+    expect(priceSummary(30000, undefined)).toMatch(/^From 300,00\s€$/)
+    expect(priceSummary(undefined, 60000)).toMatch(/^Up to 600,00\s€$/)
+  })
+
+  it('shows both bounds as a range', () => {
+    expect(priceSummary(30000, 60000)).toMatch(/^300,00\s€ – 600,00\s€$/)
+  })
+})
+
+describe('rangeToSlider', () => {
+  it('puts a missing bound at its end of the span', () => {
+    expect(rangeToSlider(undefined, undefined, span)).toEqual([29, 499])
+    expect(rangeToSlider(30000, undefined, span)).toEqual([300, 499])
+  })
+
+  it('keeps a bound outside the span on the nearest end', () => {
+    expect(rangeToSlider(1000, 60000, span)).toEqual([29, 499])
+  })
+})
+
+describe('sliderToFieldTexts', () => {
+  it('turns a thumb at its end into an empty field (no bound)', () => {
+    expect(sliderToFieldTexts(29, 499, span)).toEqual(['', ''])
+    expect(sliderToFieldTexts(300, 499, span)).toEqual(['300', ''])
+    expect(sliderToFieldTexts(29, 600, { minEuros: 29, maxEuros: 1000 })).toEqual(['', '600'])
   })
 })
