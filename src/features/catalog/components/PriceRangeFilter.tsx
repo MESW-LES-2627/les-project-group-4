@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label'
 import { Slider } from '@/components/ui/slider'
 import { useLeaveCommit } from '@/features/catalog/hooks/useLeaveCommit'
 import {
+  PRICE_INPUT_ERROR,
   parsePriceInput,
   parsePriceRange,
   priceSummary,
@@ -127,7 +128,7 @@ export function PriceRangeFilter({
             onChange={(event) => onTextsChange(event.target.value, maxText)}
             onKeyDown={commitOnEnter}
             aria-invalid={error?.field === 'minPrice'}
-            aria-describedby={error?.field === 'minPrice' ? 'price-error' : undefined}
+            aria-describedby={error?.field === 'minPrice' ? 'price-error-message' : undefined}
             className="w-full"
           />
         </div>
@@ -140,13 +141,21 @@ export function PriceRangeFilter({
             onChange={(event) => onTextsChange(minText, event.target.value)}
             onKeyDown={commitOnEnter}
             aria-invalid={error?.field === 'maxPrice'}
-            aria-describedby={error?.field === 'maxPrice' ? 'price-error' : undefined}
+            aria-describedby={error?.field === 'maxPrice' ? 'price-error-message' : undefined}
             className="w-full"
           />
         </div>
         {error !== null && (
           <p id="price-error" role="alert" className="col-span-2 text-sm text-destructive">
-            {error.message}
+            {/* US-08c AT-4: the line spans both fields, so a format error names the field at
+                fault (the range error already names both). The field's own description stays
+                the message alone (aria-describedby). */}
+            {error.message === PRICE_INPUT_ERROR && (
+              <span className="font-medium">
+                {error.field === 'minPrice' ? 'Minimum price' : 'Maximum price'}:{' '}
+              </span>
+            )}
+            <span id="price-error-message">{error.message}</span>
           </p>
         )}
       </div>
