@@ -45,24 +45,24 @@ not part of the coverage denominator.
 
 ## Current numbers
 
-Measured at CH-06 ([#103]), after the suites lost in the feature-folder refactor
-([#65]) were restored:
+Measured on the CH-06 branch ([#103]), after `develop` was merged and the suites
+lost in the feature-folder refactor ([#65]) were restored:
 
 | Project | Files | Tests |
 | --- | ---: | ---: |
-| `unit` | 41 | 521 |
-| `acceptance` | 94 | 391 |
-| `components` | 16 | 36 |
-| **Total** | **151** | **948** |
+| `unit` | 43 | 547 |
+| `acceptance` | 100 | 422 |
+| `components` | 20 | 57 |
+| **Total** | **163** | **1026** |
 
 Product coverage from the `unit` project:
 
 | Metric | Coverage |
 | --- | ---: |
-| Statements | 41.23% (661/1603) |
-| Branches | 41.16% (345/838) |
-| Functions | 40.35% (180/446) |
-| Lines | 41.03% (604/1472) |
+| Statements | 42.74% (728/1703) |
+| Branches | 42.31% (391/924) |
+| Functions | 41.86% (198/473) |
+| Lines | 42.43% (662/1560) |
 
 These are a snapshot, not a target. The thresholds below fail the run if the
 number falls.
