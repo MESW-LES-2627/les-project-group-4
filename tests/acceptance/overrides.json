@@ -275,6 +275,26 @@
     "by": "US-03",
     "note": "the component tests are US-03/AT-1 and AT-4 (*.dom.test.tsx)"
   },
+  "CH-06/AT-1": {
+    "status": "manual",
+    "note": "run npm run test:coverage; coverage/ holds text, html, json-summary and lcov, counts src files no test imports and excludes src/generated"
+  },
+  "CH-06/AT-2": {
+    "status": "manual",
+    "note": "a floor breach exits non-zero and names the metric; thresholds live in vitest.config.mts and stay advisory in CI for Iteration 3"
+  },
+  "CH-06/AT-3": {
+    "status": "manual",
+    "note": "the unit job uploads the coverage artefact and writes the four totals to the job summary; verified on the PR run"
+  },
+  "CH-06/AT-4": {
+    "status": "manual",
+    "note": "the restored suites are unit tests under src/features/**; npm test -- --project unit runs them"
+  },
+  "CH-06/AT-5": {
+    "status": "manual",
+    "note": "docs review: docs/iterations/3/testing.md"
+  },
   "US-05/AT-5": {
     "status": "manual",
     "note": "the cascade is done by PostgreSQL foreign keys; no database in the test run. Checked by hand (delete a room with saved layouts, then the layout and layout_item rows are gone); the migrations are guarded by src/features/rooms/server/cascade.test.ts"
