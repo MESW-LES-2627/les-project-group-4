@@ -83,6 +83,9 @@ describe(
 
       expect(screen.getByText(PRICE_INPUT_ERROR)).toBeInTheDocument()
       expect(screen.getByLabelText(label)).toHaveAccessibleDescription(PRICE_INPUT_ERROR)
+      // US-08c: the error line spans both fields, so it names the one at fault.
+      const field = label.replace(' (€)', '')
+      expect(screen.getByRole('alert')).toHaveTextContent(`${field}: ${PRICE_INPUT_ERROR}`)
       expect(requests.fetch).not.toHaveBeenCalled()
       expect(requests.url).not.toHaveBeenCalled()
     })
