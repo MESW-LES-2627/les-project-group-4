@@ -71,19 +71,19 @@ export default defineConfig({
         // every unrelated PR has to clear.
         autoUpdate: false,
         // Global floor — a collapse guard. Do not set it near the ceiling.
-        statements: 32,
-        branches: 28,
-        functions: 32,
-        lines: 32,
+        statements: 41,
+        branches: 41,
+        functions: 40,
+        lines: 41,
         // Per-layer minima for the layers the unit suite owns, checked on the
         // aggregate of the matching files. Each sits just below today's number.
         'src/features/*/model/**': {
-          lines: 55,
-          statements: 57,
-          functions: 61,
-          branches: 52,
+          lines: 91,
+          statements: 91,
+          functions: 89,
+          branches: 91,
         },
-        'src/lib/**': { lines: 48, statements: 47, functions: 50, branches: 29 },
+        'src/lib/**': { lines: 55, statements: 56, functions: 58, branches: 40 },
         'src/app/api/**': { lines: 79, statements: 79, functions: 94, branches: 68 },
       },
     },
