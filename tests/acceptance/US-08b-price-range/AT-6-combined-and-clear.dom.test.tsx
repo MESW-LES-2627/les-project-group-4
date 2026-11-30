@@ -85,7 +85,7 @@ describe(
 
       // No Enter: the click on the style takes the focus away from the price filter first.
       await user.type(screen.getByLabelText('Minimum price (€)'), '300')
-      await user.click(screen.getByRole('checkbox', { name: 'Nordic' }))
+      await user.click(screen.getByRole('button', { name: 'Nordic' }))
 
       expect(screen.getByLabelText('Minimum price (€)')).toHaveValue('300')
       expect(screen.getByRole('group', { name: 'Price' })).toHaveTextContent(/From 300,00\s€/)
@@ -101,14 +101,14 @@ describe(
       renderCatalog()
       const user = userEvent.setup()
       await errorThenType(user, '300')
-      const nordic = screen.getByRole('checkbox', { name: 'Nordic' })
+      const nordic = screen.getByRole('button', { name: 'Nordic' })
 
       await user.pointer({ keys: '[MouseLeft>]', target: nordic })
       expect(screen.getByRole('alert')).toHaveTextContent(PRICE_INPUT_ERROR)
       expect(fetchMock).not.toHaveBeenCalled()
 
       await user.pointer({ keys: '[/MouseLeft]', target: nordic })
-      expect(nordic).toBeChecked()
+      expect(nordic).toHaveAttribute('aria-pressed', 'true')
       await waitFor(() =>
         expect(fetchMock).toHaveBeenLastCalledWith('/api/items?minPrice=300&style=nordic', expect.anything()),
       )
@@ -120,13 +120,13 @@ describe(
       renderCatalog()
       const user = userEvent.setup()
       await user.type(screen.getByLabelText('Minimum price (€)'), 'abc')
-      const nordic = screen.getByRole('checkbox', { name: 'Nordic' })
+      const nordic = screen.getByRole('button', { name: 'Nordic' })
 
       await user.pointer({ keys: '[MouseLeft>]', target: nordic })
       expect(screen.queryByRole('alert')).toBeNull()
 
       await user.pointer({ keys: '[/MouseLeft]', target: nordic })
-      expect(nordic).toBeChecked()
+      expect(nordic).toHaveAttribute('aria-pressed', 'true')
       expect(fetchMock).toHaveBeenLastCalledWith('/api/items?style=nordic', expect.anything())
       await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(PRICE_INPUT_ERROR))
     })
@@ -137,12 +137,13 @@ describe(
       const user = userEvent.setup()
       await errorThenType(user, '300')
 
-      // The filter form's button (the empty list has its own "Clear filters" too).
+      // The filters' own button (US-08c: in the panel header; the empty list has its own too).
       await user.click(screen.getAllByRole('button', { name: 'Clear filters' })[0]!)
       await new Promise((resolve) => setTimeout(resolve, 20))
 
       expect(screen.getByLabelText('Minimum price (€)')).toHaveValue('')
-      expect(screen.getByRole('checkbox', { name: 'Nordic' })).not.toBeChecked()
+      const nordic = screen.getByRole('button', { name: 'Nordic' })
+      expect(nordic).toHaveAttribute('aria-pressed', 'false')
       expect(fetchMock).toHaveBeenCalledTimes(1)
       expect(fetchMock).toHaveBeenLastCalledWith('/api/items', expect.anything())
     })
