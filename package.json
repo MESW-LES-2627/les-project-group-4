@@ -18,6 +18,7 @@
     "postinstall": "prisma generate",
     "test": "vitest run",
     "test:coverage": "vitest run --project unit --coverage",
+    "coverage:report": "tsx tools/coverage/report-cli.ts",
     "acceptance:sync": "tsx tools/acceptance/sync.ts",
     "acceptance:check": "tsx tools/acceptance/check.ts",
     "acceptance:report": "tsx tools/acceptance/report-cli.ts",

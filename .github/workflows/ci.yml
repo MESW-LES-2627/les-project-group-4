@@ -124,52 +124,16 @@ jobs:
         run: npm run test:coverage -- --reporter=default
       - name: Coverage summary
         if: always() && steps.coverage.outcome != 'skipped'
+        # Renders coverage/coverage-summary.json by layer, with the same minima
+        # the gate reads, and lists the files with the most uncovered lines. The
+        # CLI never fails on a breach: CH-06 keeps the threshold advisory this
+        # iteration, so the step above owns the outcome. The GITHUB_* variables
+        # only build the link to the run's artefacts.
         env:
-          COVERAGE_OUTCOME: ${{ steps.coverage.outcome }}
-        run: |
-          node <<'JS'
-          const fs = require('node:fs')
-
-          const file = 'coverage/coverage-summary.json'
-          if (!fs.existsSync(file)) {
-            console.log('No coverage summary was produced.')
-            process.exit(0)
-          }
-
-          const { total } = JSON.parse(fs.readFileSync(file, 'utf8'))
-          const count = (value) => value.toLocaleString('en-US')
-          const rows = [
-            ['Lines', 'lines'],
-            ['Statements', 'statements'],
-            ['Functions', 'functions'],
-            ['Branches', 'branches'],
-          ].map(
-            ([label, key]) =>
-              `| ${label} | ${total[key].pct.toFixed(2)}% | ${count(total[key].covered)} | ${count(total[key].total)} |`,
-          )
-
-          const status =
-            process.env.COVERAGE_OUTCOME === 'success'
-              ? 'Meets every configured threshold.'
-              : 'Below at least one configured threshold — non-blocking this iteration (CH-06).'
-
-          fs.appendFileSync(
-            process.env.GITHUB_STEP_SUMMARY,
-            [
-              '',
-              '## Unit coverage',
-              '',
-              status,
-              '',
-              '| Metric | Coverage | Covered | Total |',
-              '| --- | ---: | ---: | ---: |',
-              ...rows,
-              '',
-              '<sub>Thresholds: `vitest.config.mts`, a global floor plus per-layer minima · Full report: the `coverage` artefact.</sub>',
-              '',
-            ].join('\n'),
-          )
-          JS
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: npm run coverage:report
       - name: Upload the coverage report
         if: always()
         uses: actions/upload-artifact@v7
