@@ -104,6 +104,14 @@ export interface TestRun {
   seconds: number | null;
 }
 
+/**
+ * Paths the unit project does not own. Rendering is the `components` project's
+ * job (CH-05) and the scene tests run in `acceptance`, so a component reading
+ * 0% here is not a missing unit test. They stay in the denominator: the global
+ * number is a ratio over all of `src/`, as documented in testing.md.
+ */
+export const UI_GLOBS = ["src/components/**", "src/features/*/components/**"];
+
 /** Keep the job summary short even on a tree with hundreds of files. */
 export const MAX_GAPS = 10;
 
@@ -285,12 +293,16 @@ export function buildReport(
     }),
   );
 
+  const uiMatchers = UI_GLOBS.map(globToRegExp);
+
   return {
     files,
     global,
     layers: measuredLayers,
     breaches,
-    gaps: biggestGaps(files),
+    gaps: biggestGaps(
+      files.filter((file) => !uiMatchers.some((matcher) => matcher.test(file.path))),
+    ),
   };
 }
 
@@ -373,7 +385,7 @@ export function formatMarkdown(
     lines.push("");
     lines.push("<details>");
     lines.push(
-      `<summary>Biggest gaps — ${report.gaps.length} files with the most uncovered lines</summary>`,
+      `<summary>Biggest unit-test gaps — ${report.gaps.length} files with the most uncovered lines</summary>`,
     );
     lines.push("");
     lines.push("| File | Lines | Uncovered |");
@@ -384,6 +396,10 @@ export function formatMarkdown(
     }
 
     lines.push("");
+    lines.push(
+      "<sub>Rendering is measured by the `components` and `acceptance` projects, " +
+        "so files under `**/components/**` are not listed.</sub>",
+    );
     lines.push("</details>");
   }
 

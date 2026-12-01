@@ -198,10 +198,28 @@ describe("buildReport", () => {
 
   it("ranks the files with the most uncovered lines", () => {
     expect(report.gaps[0]).toMatchObject({
-      path: "src/features/rooms/components/Scene.tsx",
-      uncovered: 50,
+      path: "src/lib/http.ts",
+      uncovered: 9,
     });
-    expect(report.gaps[1].path).toBe("src/lib/http.ts");
+    expect(report.gaps[1].path).toBe("src/lib/env.ts");
+  });
+
+  it("leaves components out of the gaps: they are not unit-test gaps", () => {
+    const ui = buildReport(
+      {
+        total: totals(0, 10),
+        "/repo/src/features/rooms/components/Scene.tsx": totals(0, 10),
+        "/repo/src/components/form/Field.tsx": totals(0, 10),
+        "/repo/src/features/rooms/hooks/useRoomForm.ts": totals(0, 6),
+      },
+      [],
+      floor,
+      "/repo",
+    );
+
+    expect(ui.gaps.map((gap) => gap.path)).toEqual([
+      "src/features/rooms/hooks/useRoomForm.ts",
+    ]);
   });
 });
 
@@ -264,9 +282,13 @@ describe("formatMarkdown", () => {
     const markdown = formatMarkdown(report);
 
     expect(markdown).toContain("<details>");
-    expect(markdown).toContain("6 files with the most uncovered lines");
-    expect(markdown.indexOf("Scene.tsx")).toBeLessThan(
-      markdown.indexOf("src/lib/http.ts"),
+    expect(markdown).toContain("5 files with the most uncovered lines");
+    expect(markdown).not.toContain("Scene.tsx");
+    expect(markdown.indexOf("src/lib/http.ts")).toBeLessThan(
+      markdown.indexOf("src/lib/env.ts"),
+    );
+    expect(markdown).toContain(
+      "Rendering is measured by the `components` and `acceptance` projects",
     );
   });
 

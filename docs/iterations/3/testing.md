@@ -2,7 +2,7 @@
 
 > FurniMi · LES - Team D · FEUP 2026/27
 
-Iteration 1 scored **6/10 on Unit Tests** because the suite was not measured:
+Iteration 1 scored **6/10 on Unit Tests**. The suite was not measured:
 there was no coverage provider, no CI number and no document saying what
 "coverage" meant. CH-06 ([#103]) fixed that. This page is the reference for the
 three test projects, the numbers, the ratchet and every exclusion.
@@ -51,19 +51,19 @@ lost in the feature-folder refactor ([#65]) were restored:
 
 | Project | Files | Tests |
 | --- | ---: | ---: |
-| `unit` | 44 | 582 |
-| `acceptance` | 101 | 432 |
-| `components` | 24 | 79 |
-| **Total** | **169** | **1093** |
+| `unit` | 44 | 577 |
+| `acceptance` | 100 | 422 |
+| `components` | 20 | 57 |
+| **Total** | **164** | **1056** |
 
 Product coverage from the `unit` project:
 
 | Metric | Coverage |
 | --- | ---: |
-| Statements | 43.19% (743/1720) |
-| Branches | 42.99% (405/942) |
-| Functions | 42.10% (200/475) |
-| Lines | 42.85% (675/1575) |
+| Statements | 42.74% (728/1703) |
+| Branches | 42.31% (391/924) |
+| Functions | 41.86% (198/473) |
+| Lines | 42.43% (662/1560) |
 
 These are a snapshot, not a target. The thresholds below fail the run if the
 number falls.
