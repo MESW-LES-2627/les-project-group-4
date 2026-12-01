@@ -35,6 +35,17 @@ export function itemStatuses(items: readonly CollisionItem[], room: RoomSize): I
   )
 }
 
+/** True when both give every item the same status, so a caller can skip a redundant update. */
+export function sameStatuses(a: ItemStatuses | null, b: ItemStatuses | null): boolean {
+  if (a === b) return true
+  if (a === null || b === null || a.size !== b.size) return false
+  for (const [id, status] of a) {
+    const other = b.get(id)
+    if (other?.colliding !== status.colliding || other.outside !== status.outside) return false
+  }
+  return true
+}
+
 /** The status of one item; an item the map does not know is valid. */
 export function statusOf(statuses: ItemStatuses | undefined, id: string): ItemStatus {
   return statuses?.get(id) ?? VALID_STATUS

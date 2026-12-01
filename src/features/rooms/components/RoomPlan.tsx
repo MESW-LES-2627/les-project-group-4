@@ -1,6 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
+import { useCallback, useState } from 'react'
 
 import type { Room } from '@/features/rooms/types'
 import { SelectedItemCaption } from '@/features/plan/components/SelectedItemCaption'
@@ -8,7 +9,9 @@ import { useDraftLayouts } from '@/features/plan/hooks/useDraftLayouts'
 import {
   describeItemProblems,
   itemStatuses,
+  sameStatuses,
   summarizeItemProblems,
+  type ItemStatuses,
 } from '@/features/plan/model/itemStatus'
 import { rotatePlacement } from '@/features/plan/model/manipulation'
 import type { PlacedItemSource } from '@/features/plan/types'
@@ -49,8 +52,13 @@ export function RoomPlan({ room, selectedId = null, onSelect }: RoomPlanProps) {
   const selected = items.find((item) => item.id === selectedId) ?? null
   const error = errorFor(room.id)
   // US-11b: the overlaps and out-of-bounds items in words, next to their red highlight:
-  // counts in the caption (always one line), every name in its tooltip.
-  const statuses = itemStatuses(items, room)
+  // counts in the caption (always one line), every name in its tooltip. While an item is
+  // being dragged, the plan reports what it draws, so the caption follows the drag too.
+  const [dragStatuses, setDragStatuses] = useState<ItemStatuses | null>(null)
+  const handleDragStatuses = useCallback((next: ItemStatuses | null) => {
+    setDragStatuses((current) => (sameStatuses(current, next) ? current : next))
+  }, [])
+  const statuses = dragStatuses ?? itemStatuses(items, room)
   const problems = summarizeItemProblems(statuses)
   const problemNames = describeItemProblems(items, statuses).join(' ')
 
@@ -85,6 +93,7 @@ export function RoomPlan({ room, selectedId = null, onSelect }: RoomPlanProps) {
               updateItemPlacement(room.id, room, id, placement)
             }
             onRotateItem={handleRotateItem}
+            onDragStatuses={handleDragStatuses}
           />
         </div>
       </div>

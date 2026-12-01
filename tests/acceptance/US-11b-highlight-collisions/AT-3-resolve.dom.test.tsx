@@ -1,7 +1,9 @@
 import { act, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { desk, sofa, table } from './items'
+import { itemStatuses } from '@/features/plan/model/itemStatus'
+
+import { desk, room, sofa, table } from './items'
 import { caption, plan, renderRoomPlan } from './plan-caption'
 
 describe(
@@ -30,6 +32,24 @@ describe(
       act(() => plan.props?.onMoveItem?.('table', { xCm: 250, yCm: 60, rotationDeg: 0 }))
 
       expect(screen.getByText('2 items overlap.')).toBeInTheDocument()
+    })
+
+    // The plan draws the dragged item where the pointer is, but the draft only changes on
+    // drop: while the drag is in progress the caption reads what the plan reports.
+    it('follows a drag in progress, before the item is dropped', async () => {
+      const apart = { ...table, xCm: 150, yCm: 200 }
+      renderRoomPlan([sofa, apart])
+      await screen.findByText('Click an item to select it.')
+
+      // The table is held over the sofa: the plan reports the statuses it is drawing.
+      const held = [sofa, { ...apart, xCm: 250, yCm: 60 }]
+      act(() => plan.props?.onDragStatuses?.(itemStatuses(held, room)))
+      expect(screen.getByText('2 items overlap.')).toBeInTheDocument()
+
+      // Released back where it was (or cancelled): the caption reads the draft again.
+      act(() => plan.props?.onDragStatuses?.(null))
+      expect(caption()).not.toHaveTextContent('overlap.')
+      expect(caption()).toHaveTextContent('No overlaps, all items inside the room.')
     })
   },
 )

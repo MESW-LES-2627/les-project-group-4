@@ -5,6 +5,7 @@ import {
   summarizeItemProblems,
   isInvalid,
   itemStatuses,
+  sameStatuses,
   statusOf,
   statusText,
   VALID_STATUS,
@@ -111,5 +112,22 @@ describe('summarizeItemProblems', () => {
       '2 items overlap. 1 item is outside the room.',
     )
     expect(summarizeItemProblems(itemStatuses(two, room))).toBe('2 items are outside the room.')
+  })
+})
+
+describe('sameStatuses', () => {
+  const overlapping = [square('a', 100, 100), square('b', 150, 100)]
+  const apart = [square('a', 100, 100), square('b', 300, 100)]
+
+  it('is true for the same statuses computed twice, and for two nulls', () => {
+    expect(sameStatuses(itemStatuses(overlapping, room), itemStatuses(overlapping, room))).toBe(true)
+    expect(sameStatuses(null, null)).toBe(true)
+  })
+
+  it('is false when an item changes status, an item is added, or one side is null', () => {
+    const before = itemStatuses(overlapping, room)
+    expect(sameStatuses(before, itemStatuses(apart, room))).toBe(false)
+    expect(sameStatuses(before, itemStatuses([...overlapping, square('c', 300, 200)], room))).toBe(false)
+    expect(sameStatuses(before, null)).toBe(false)
   })
 })
