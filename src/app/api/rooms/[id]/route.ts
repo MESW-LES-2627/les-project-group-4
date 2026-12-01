@@ -37,6 +37,8 @@ export async function GET(_request: Request, { params }: Context) {
 
 /**
  * US-04: edits a room's name and dimensions, with the same validation as create.
+ * US-12b: and its budget (budgetCents: whole cents above 0, null to remove it, left out to
+ * keep it).
  * 200 with the updated room, 400 for a malformed id or invalid body, 404 if it does not exist,
  * 500 if the database fails.
  */

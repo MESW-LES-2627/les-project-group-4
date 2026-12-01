@@ -17,6 +17,7 @@ export function createRoom(room: CreateRoomRequest): Promise<ApiResult<Room>> {
 }
 
 /** US-04: saves a room's new name and dimensions. Resolves with the updated room, or an error (400 with field errors, 404). */
+// US-12b: the body can also carry the budget (budgetCents, null to remove it).
 export function updateRoom(roomId: number, room: UpdateRoomRequest): Promise<ApiResult<Room>> {
   return request<Room>(`/api/rooms/${roomId}`, {
     method: 'PATCH',

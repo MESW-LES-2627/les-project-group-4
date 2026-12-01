@@ -13,6 +13,7 @@ const roomWithoutLocation: Room = {
   city: null,
   latitude: null,
   longitude: null,
+  budgetCents: null,
 }
 
 describe(

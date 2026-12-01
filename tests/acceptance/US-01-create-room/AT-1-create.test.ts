@@ -11,6 +11,8 @@ vi.mock('@/lib/db', () => ({
 
 const validBody = { name: 'Bedroom', widthCm: 300, lengthCm: 400 }
 const noLocation = { city: null, latitude: null, longitude: null }
+// US-12b: a new room has no budget.
+const noBudget = { budgetCents: null }
 
 function postRequest(body: unknown): Request {
   return new Request('http://localhost/api/rooms', {
@@ -30,12 +32,12 @@ describe(
   { tags: ['acceptance', 'US-01', 'AT-1'] },
   () => {
     it('returns 201 with the created room', async () => {
-      createRoom.mockResolvedValue({ id: 1, ...validBody, ...noLocation } as never)
+      createRoom.mockResolvedValue({ id: 1, ...validBody, ...noLocation, ...noBudget } as never)
 
       const response = await POST(postRequest(validBody))
 
       expect(response.status).toBe(201)
-      expect(await response.json()).toEqual({ id: 1, ...validBody, ...noLocation })
+      expect(await response.json()).toEqual({ id: 1, ...validBody, ...noLocation, ...noBudget })
     })
 
     it('the 201 body has exactly the Room fields with the right types', async () => {
@@ -47,8 +49,9 @@ describe(
         city: null,
         latitude: null,
         longitude: null,
+        budgetCents: null,
       } satisfies Record<keyof Room, unknown>
-      createRoom.mockResolvedValue({ id: 7, ...validBody, ...noLocation } as never)
+      createRoom.mockResolvedValue({ id: 7, ...validBody, ...noLocation, ...noBudget } as never)
 
       const body: unknown = await (await POST(postRequest(validBody))).json()
 

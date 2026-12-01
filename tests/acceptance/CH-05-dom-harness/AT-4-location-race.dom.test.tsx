@@ -20,6 +20,7 @@ const createdRoom: Room = {
   city: null,
   latitude: 41.1579,
   longitude: -8.6291,
+  budgetCents: null,
 }
 
 afterEach(() => {
