@@ -41,8 +41,8 @@ One story. UI to data, end to end.
 
 ## Iteration 0 - Public cut
 
-This is the Iteration 0 plan, kept for history. The Iteration 2 public cut
-below records where the items that slipped actually went.
+This is the Iteration 0 plan, kept for history. The Iteration 2 and Iteration 3
+public cuts below record where the items that slipped actually went.
 
 Explicitly not done in Iter 0, planned for later:
 
@@ -82,6 +82,26 @@ Explicitly not done in Iter 2, and where they went:
 - Collision highlight (US-11)  → Iter 3
 - DOM component test harness (CH-05, #66) → Iter 3
 - Feature-based source tree (CH-04, #65)  → backlog
+
+## Iteration 3 - Public cut
+
+Delivered in Iteration 3:
+
+- US-04 (edit a room) and US-05 (delete a room), the two Should stories cut
+  from Iteration 2.
+- US-10 (drag and rotate), US-11a/US-11b (collision model and highlight) and
+  US-12b (the total against a room budget).
+- CH-04 (feature-based source tree), CH-05 (DOM component harness) and CH-06
+  (coverage and the restored unit suites).
+- US-08b (price range) and US-08c (filter side panel), two O2 follow-ups
+  added during the iteration.
+
+O3 is complete. Explicitly not done in Iter 3, and where they went:
+
+- US-19 (#96), update a saved layout → Iter 4 backlog
+- US-17 (#39), nearest stores     → Iter 4
+- US-16 (#38) and US-18 (#45), natural-language filters → Iter 4
+- The old manual ATs (US-09b, US-13b/US-14b, US-07) → Iter 4
 
 ## Full backlog
 
