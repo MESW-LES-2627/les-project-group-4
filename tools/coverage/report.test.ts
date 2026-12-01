@@ -8,9 +8,14 @@ import {
   formatMarkdown,
   formatText,
   globToRegExp,
+  readTestRun,
   toRepoPath,
 } from "./report";
-import type { CoverageSummary, MetricTotals } from "./report";
+import type {
+  CoverageSummary,
+  MetricTotals,
+  VitestJsonReport,
+} from "./report";
 
 const metric = (covered: number, total: number) => ({
   total,
@@ -43,6 +48,17 @@ const relaxed = layers.map((layer) => ({
   ...layer,
   thresholds: { lines: 10, statements: 10, functions: 10, branches: 10 },
 }));
+
+const vitestReport: VitestJsonReport = {
+  numTotalTests: 12,
+  numPassedTests: 10,
+  numFailedTests: 1,
+  numPendingTests: 1,
+  testResults: [
+    { startTime: 1_000, endTime: 1_400, assertionResults: [{ duration: 5 }] },
+    { startTime: 1_100, endTime: 2_500, assertionResults: [{ duration: 5 }] },
+  ],
+};
 
 const summary: CoverageSummary = {
   total: totals(36, 100),
@@ -97,6 +113,41 @@ describe("globToRegExp", () => {
   it("matches nested route handlers", () => {
     expect(matches("src/app/api/**", "src/app/api/rooms/route.ts")).toBe(true);
     expect(matches("src/app/api/**", "src/app/api/health/route.ts")).toBe(true);
+  });
+});
+
+describe("readTestRun", () => {
+  it("reads the counts from the run's own totals", () => {
+    expect(readTestRun(vitestReport)).toMatchObject({
+      files: 2,
+      tests: 12,
+      passed: 10,
+      failed: 1,
+      skipped: 1,
+    });
+  });
+
+  it("measures the run from the first file start to the last file end", () => {
+    expect(readTestRun(vitestReport).seconds).toBeCloseTo(1.5);
+  });
+
+  it("falls back to the assertion durations when there are no file timings", () => {
+    const run = readTestRun({
+      testResults: [
+        { assertionResults: [{ duration: 100 }, { duration: 50 }] },
+      ],
+    });
+
+    expect(run).toMatchObject({ files: 1, tests: 2, passed: 2, failed: 0 });
+    expect(run.seconds).toBeCloseTo(0.15);
+  });
+
+  it("reports no duration when the report has none", () => {
+    expect(readTestRun({ numTotalTests: 3 })).toMatchObject({
+      files: 0,
+      tests: 3,
+      seconds: null,
+    });
   });
 });
 
@@ -236,6 +287,14 @@ describe("formatMarkdown", () => {
     expect(markdown).not.toContain("#artifacts");
   });
 
+  it("puts the run's counts and duration above the table", () => {
+    const markdown = formatMarkdown(report, { run: readTestRun(vitestReport) });
+
+    expect(markdown).toContain(
+      "2 test files · 12 tests · 1 failed · 1 skipped · 1.5s · 6 source files measured",
+    );
+  });
+
   it("truncates to two decimals like the coverage reporter", () => {
     const markdown = formatMarkdown(
       buildReport({ total: totals(662, 1560) }, [], floor, "/repo"),
@@ -254,6 +313,16 @@ describe("formatText", () => {
     expect(text).toContain("src/features/*/model/**");
     expect(text).toContain("all of src/");
     expect(text).toContain("Biggest gaps:");
+  });
+
+  it("prefixes the line with the run when one is given", () => {
+    const text = formatText(buildReport(summary, layers, floor, "/repo"), {
+      run: readTestRun(vitestReport),
+    });
+
+    expect(text).toContain(
+      "Unit coverage: 2 test files · 12 tests · 1 failed · 1 skipped · 1.5s · 6 source files",
+    );
   });
 });
 

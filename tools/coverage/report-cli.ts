@@ -2,6 +2,7 @@
 //
 //   npm run coverage:report
 //   npm run coverage:report -- --summary coverage/coverage-summary.json
+//   npm run coverage:report -- --json reports/unit.json
 //
 // Run it after `npm run test:coverage`. It never fails on a threshold breach:
 // this iteration the coverage step is advisory, so the step that runs the tests
@@ -17,8 +18,9 @@ import {
   formatAnnotations,
   formatMarkdown,
   formatText,
+  readTestRun,
 } from "./report";
-import type { CoverageSummary } from "./report";
+import type { CoverageSummary, VitestJsonReport } from "./report";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
@@ -41,9 +43,14 @@ const summary = JSON.parse(
   readFileSync(summaryPath, "utf8"),
 ) as CoverageSummary;
 
+const jsonPath = argValue("--json") ?? join(ROOT, "reports/unit.json");
+const run = existsSync(jsonPath)
+  ? readTestRun(JSON.parse(readFileSync(jsonPath, "utf8")) as VitestJsonReport)
+  : undefined;
+
 const report = buildReport(summary, undefined, undefined, ROOT);
 
-console.log(formatText(report));
+console.log(formatText(report, { run }));
 for (const annotation of formatAnnotations(report)) {
   console.log(annotation);
 }
@@ -52,7 +59,7 @@ const jobSummary = process.env.GITHUB_STEP_SUMMARY;
 if (jobSummary) {
   appendFileSync(
     jobSummary,
-    `${formatMarkdown(report, { runUrl: runUrl() })}\n`,
+    `${formatMarkdown(report, { runUrl: runUrl(), run })}\n`,
   );
 }
 
