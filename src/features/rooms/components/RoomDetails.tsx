@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import type { LayoutWithItems, Room } from '@/features/rooms/types'
 import type { CatalogItem } from '@/features/catalog/types'
@@ -44,6 +44,8 @@ export function RoomDetails({
   const { itemsFor, removeItem, replaceItems } = useDraftLayouts()
   const placedItems = itemsFor(room.id)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  // Where focus goes after "Remove all", since that button is gone once the plan is empty.
+  const placedItemsHeadingRef = useRef<HTMLHeadingElement>(null)
   // The saved layouts as shown on this page, so the list, the edit and the delete warnings agree.
   const { visible: savedLayouts, markSaved, markDeleted } = useRoomLayouts(layouts)
 
@@ -79,7 +81,12 @@ export function RoomDetails({
           className="order-3 grid gap-3 rounded-lg border border-border bg-background p-4 lg:order-none lg:h-full lg:grid-rows-[auto_minmax(0,1fr)]"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="placed-items-heading" className="text-sm font-semibold text-foreground">
+            <h2
+              ref={placedItemsHeadingRef}
+              id="placed-items-heading"
+              tabIndex={-1}
+              className="text-sm font-semibold text-foreground focus:outline-none"
+            >
               Placed items
             </h2>
             <div className="flex items-center gap-1">
@@ -92,6 +99,7 @@ export function RoomDetails({
                   replaceItems(room.id, [])
                   setSelectedId(null)
                 }}
+                focusAfterConfirm={placedItemsHeadingRef}
               />
             </div>
           </div>
