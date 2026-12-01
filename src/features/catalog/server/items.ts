@@ -23,13 +23,20 @@ export const ITEM_SELECT = {
 
 /**
  * US-08: the Prisma filter for a catalog query. Keys are ANDed (AND across facets);
- * hasSome matches any of the selected tags (OR within a facet); lte keeps the maximum price.
+ * hasSome matches any of the selected tags (OR within a facet).
+ * US-08b: the price is one range, gte the minimum and lte the maximum (both inclusive); a
+ * missing bound is left out, so a one-sided range is unbounded on that side.
  * No filter at all gives undefined, so the unfiltered query is exactly the US-07 one.
  */
 export function itemsWhere(query: ListItemsQuery): Prisma.ItemWhereInput | undefined {
   const where: Prisma.ItemWhereInput = {}
   if (query.category !== undefined) where.category = query.category
-  if (query.maxPriceCents !== undefined) where.priceCents = { lte: query.maxPriceCents }
+  if (query.minPriceCents !== undefined || query.maxPriceCents !== undefined) {
+    where.priceCents = {
+      ...(query.minPriceCents !== undefined && { gte: query.minPriceCents }),
+      ...(query.maxPriceCents !== undefined && { lte: query.maxPriceCents }),
+    }
+  }
   if (query.style !== undefined) where.styleTags = { hasSome: query.style }
   if (query.room !== undefined) where.roomTypeTags = { hasSome: query.room }
   return Object.keys(where).length === 0 ? undefined : where
@@ -66,4 +73,19 @@ export async function findTagOptions(): Promise<{ style: string[]; room: string[
     style: sorted(rows.flatMap((row) => row.styleTags)),
     room: sorted(rows.flatMap((row) => row.roomTypeTags)),
   }
+}
+
+/**
+ * US-08b: the cheapest and the dearest item of the whole catalog, for the ends of the price
+ * slider (null for an empty catalog). The whole catalog, not the filtered list, so the slider
+ * does not jump when a category or tag changes.
+ */
+export async function findPriceSpan(): Promise<{ minCents: number; maxCents: number } | null> {
+  const { _min, _max } = await getDb().item.aggregate({
+    _min: { priceCents: true },
+    _max: { priceCents: true },
+  })
+  return _min.priceCents === null || _max.priceCents === null
+    ? null
+    : { minCents: _min.priceCents, maxCents: _max.priceCents }
 }

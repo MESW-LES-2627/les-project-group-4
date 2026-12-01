@@ -4,17 +4,18 @@ import { notFound } from 'next/navigation'
 import { CatalogBrowser } from '@/features/catalog/components/CatalogBrowser'
 import { CurrentRoomBanner } from '@/features/catalog/components/CurrentRoomBanner'
 import { PlacementError } from '@/features/catalog/components/PlacementError'
-import { findItems, findTagOptions } from '@/features/catalog/server/items'
-import { listItemsQuerySchema, readListItemsQuery } from '@/features/catalog/schema'
+import { findItems, findPriceSpan, findTagOptions } from '@/features/catalog/server/items'
+import { readCatalogUrl, toPriceSpan } from '@/features/catalog/model/catalogFilters'
 
 export const metadata: Metadata = {
   title: 'FurniMi - Catalog',
 }
 
 /**
- * US-07/US-08: loads the catalog on the server, filtered by ?category=, ?maxPrice=, ?style=
- * and ?room=. An invalid filter shows not-found.tsx; loading.tsx and error.tsx cover the other
- * states. Later filter changes are handled on the client by CatalogBrowser.
+ * US-07/US-08/US-08b: loads the catalog on the server, filtered by ?category=, ?minPrice=,
+ * ?maxPrice=, ?style= and ?room=. An invalid filter shows not-found.tsx, except an invalid
+ * price range, which the form shows with its error (US-08c AT-4); loading.tsx and error.tsx
+ * cover the other states. Later filter changes are handled on the client by CatalogBrowser.
  * US-09: the banner and the per-card add buttons target the last room opened.
  */
 export default async function CatalogPage({
@@ -29,12 +30,18 @@ export default async function CatalogPage({
     if (value === undefined) continue
     for (const one of Array.isArray(value) ? value : [value]) params.append(key, one)
   }
-  const parsed = listItemsQuerySchema.safeParse(readListItemsQuery(params))
-  if (!parsed.success) {
+  // US-08c AT-4: an invalid price range still shows the catalog, with the error on the form;
+  // any other invalid filter shows not-found.tsx.
+  const state = readCatalogUrl(params)
+  if (state === null) {
     notFound()
   }
 
-  const [items, tagOptions] = await Promise.all([findItems(parsed.data), findTagOptions()])
+  const [items, tagOptions, span] = await Promise.all([
+    findItems(state.query),
+    findTagOptions(),
+    findPriceSpan(),
+  ])
 
   return (
     <main className="flex flex-1 px-4 py-8 sm:px-8 sm:py-12">
@@ -63,9 +70,12 @@ export default async function CatalogPage({
         */}
         <CatalogBrowser
           key={crypto.randomUUID()}
-          initialQuery={parsed.data}
+          initialQuery={state.query}
+          initialPriceTexts={state.priceTexts}
+          initialPriceError={state.priceError}
           initialItems={items}
           tagOptions={tagOptions}
+          priceSpan={span === null ? null : toPriceSpan(span.minCents, span.maxCents)}
         />
       </section>
     </main>

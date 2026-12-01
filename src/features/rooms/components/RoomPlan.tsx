@@ -69,17 +69,10 @@ export function RoomPlan({ room, selectedId = null, onSelect }: RoomPlanProps) {
     )
   }
 
-  // Show the caption whenever there are items or a placement error to report.
-  const hasCaption = items.length > 0 || error !== null
-
   return (
-    <figure
-      className={
-        hasCaption
-          ? 'grid gap-3 lg:h-full lg:grid-rows-[minmax(0,1fr)_auto]'
-          : 'grid lg:h-full'
-      }
-    >
+    // The caption is always there, even before the first item, so the plan keeps its size
+    // when items are added, selected or released.
+    <figure className="grid gap-3 lg:h-full lg:grid-rows-[minmax(0,1fr)_auto]">
       <div className="relative h-80 min-h-0 w-full overflow-hidden rounded-lg border border-border bg-secondary sm:h-105 lg:h-full">
         <div className="relative h-full w-full">
           <Plan2D
@@ -96,28 +89,31 @@ export function RoomPlan({ room, selectedId = null, onSelect }: RoomPlanProps) {
         </div>
       </div>
 
-      {hasCaption ? (
-        <figcaption aria-live="polite" className="grid gap-1 text-sm text-muted-foreground">
-          {/* One line of fixed height, so the plan above keeps its size when problems come
-              and go; cut with an ellipsis on a narrow screen (the tooltip names the items). */}
-          {problems !== null ? (
-            <p className="h-5 truncate text-destructive" title={problemNames}>
-              {problems}
-            </p>
+      {/* Two one-line rows of fixed height: the plan above keeps its size when items are
+          added, selected or released, and when problems come and go. Longer text is cut
+          with an ellipsis (the tooltip names the items). */}
+      <figcaption aria-live="polite" className="grid gap-1 text-sm text-muted-foreground">
+        {items.length === 0 ? (
+          <p className="h-5 truncate">No items on the plan yet.</p>
+        ) : problems !== null ? (
+          <p className="h-5 truncate text-destructive" title={problemNames}>
+            {problems}
+          </p>
+        ) : (
+          <p className="h-5 truncate">No overlaps, all items inside the room.</p>
+        )}
+        <div className="flex h-7 min-w-0 items-center">
+          {error !== null ? (
+            <span className="truncate text-destructive">{error}</span>
+          ) : selected !== null ? (
+            <SelectedItemCaption item={selected} onRotate={handleRotateItem} />
+          ) : items.length === 0 ? (
+            <span className="truncate">Drag an item from the catalog onto the plan, or click Add.</span>
           ) : (
-            <p className="h-5 truncate">No overlaps, all items inside the room.</p>
+            <span className="truncate">Click an item to select it.</span>
           )}
-          <div>
-            {error !== null ? (
-              <span className="text-destructive">{error}</span>
-            ) : selected !== null ? (
-              <SelectedItemCaption item={selected} onRotate={handleRotateItem} />
-            ) : (
-              'Click an item to select it.'
-            )}
-          </div>
-        </figcaption>
-      ) : null}
+        </div>
+      </figcaption>
     </figure>
   )
 }

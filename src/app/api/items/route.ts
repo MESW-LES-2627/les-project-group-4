@@ -4,9 +4,9 @@ import { listItemsQuerySchema, readListItemsQuery } from '@/features/catalog/sch
 import { toFieldErrors } from '@/lib/validation'
 
 /**
- * US-07/US-08: lists catalog items, filtered by ?category=, ?maxPrice= (euros),
- * ?style= and ?room= (repeatable). 200 with an array (possibly empty), 400 for an invalid
- * filter, 500 if the database fails.
+ * US-07/US-08/US-08b: lists catalog items, filtered by ?category=, ?minPrice= and ?maxPrice=
+ * (euros, both inclusive), ?style= and ?room= (repeatable). 200 with an array (possibly empty),
+ * 400 for an invalid filter (including a minimum above the maximum), 500 if the database fails.
  */
 export async function GET(request: Request) {
   const parsed = listItemsQuerySchema.safeParse(
