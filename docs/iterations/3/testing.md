@@ -1,4 +1,4 @@
-# Testing in Iteration 3
+# Testing
 
 > FurniMi · LES - Team D · FEUP 2026/27
 
@@ -37,6 +37,7 @@ npx vitest run --project acceptance                   # acceptance tests
 npx vitest run --project components                   # DOM component tests
 npx vitest run --project unit src/lib/env.test.ts     # one file
 npm run test:coverage                                 # unit + v8 coverage
+npm run coverage:report                               # the CI summary, locally
 ```
 
 `npm run test:coverage` is `vitest run --project unit --coverage`. Only the
@@ -50,10 +51,10 @@ lost in the feature-folder refactor ([#65]) were restored:
 
 | Project | Files | Tests |
 | --- | ---: | ---: |
-| `unit` | 43 | 547 |
+| `unit` | 44 | 577 |
 | `acceptance` | 100 | 422 |
 | `components` | 20 | 57 |
-| **Total** | **163** | **1026** |
+| **Total** | **164** | **1056** |
 
 Product coverage from the `unit` project:
 
@@ -81,12 +82,19 @@ hides exactly the modules CH-06 was about.
 | --- | --- |
 | `text` | The table and summary printed in the terminal and CI log. |
 | `html` | Browsing line-by-line coverage locally (`coverage/index.html`). |
-| `json-summary` | The CI job summary and any tooling that needs the totals. |
+| `json-summary` | The CI job summary (`tools/coverage/report.ts`) and any tooling that needs the totals. |
 | `lcov` | Editors and external coverage viewers. |
+
+The CI run also writes Vitest's own JSON report to `reports/unit.json` (the
+`json` reporter; not a coverage format). The summary reads it only for the test
+count and the duration.
 
 ## The ratchet
 
-Thresholds live in `vitest.config.mts` and are a **ratchet, not a target**:
+Thresholds live in
+[`tools/coverage/layers.mts`](../../../tools/coverage/layers.mts) and are spread
+into [`vitest.config.mts`](../../../vitest.config.mts), so the gate and the CI
+summary read the same table. They are a **ratchet, not a target**:
 
 - The global floor guards against a collapse. The per-layer minima track the
   layers the unit suite owns.
@@ -117,14 +125,21 @@ number:
 - The coverage step is **advisory for Iteration 3** (`continue-on-error: true`).
   A threshold breach is visible in the summary and the artefact but does not
   turn `develop` red while the baseline is still being raised.
-- The four totals are appended to `$GITHUB_STEP_SUMMARY`, with the covered and
-  total counts and whether every threshold was met.
-- `coverage/` is uploaded as the `coverage` artefact.
+- `npm run coverage:report` turns `coverage/coverage-summary.json` into the job
+  summary: one row per layer with the measured value and its minimum, one
+  explicit line per metric below its minimum, and the ten files with the most
+  uncovered lines. It also prints a `::warning` annotation per breach, so a
+  regression is visible on the pull request itself.
+- The same report reads `reports/unit.json` for the number of test files, the
+  test count and the duration. A suite that silently stops running, or doubles
+  in time, shows up next to the coverage number.
+- `coverage/` is uploaded as the `coverage` artefact, which the summary links.
 - Making the threshold blocking is a follow-up, once the advisory number has
   been stable for a full iteration.
 
 The coverage step replaces the default reporters with `--reporter=default` so the
-second run does not write a duplicate test report to the job summary.
+second run does not write a duplicate test report to the job summary. The extra
+`--reporter=json` writes `reports/unit.json` and does not touch the summary.
 
 ## Exclusions and their reasons
 
