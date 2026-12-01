@@ -3,6 +3,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { Vector3 } from 'three'
 
+import { statusOf, type ItemStatuses } from '@/features/plan/model/itemStatus'
 import type { PlacedItem } from '@/features/plan/model/layout'
 
 import { ItemLabel } from './ItemLabel'
@@ -17,10 +18,13 @@ import { ItemLabel } from './ItemLabel'
 export function ItemLabels({
   items,
   selectedId,
+  statuses,
   labelRefs,
 }: {
   items: PlacedItem[]
   selectedId: string | null
+  /** US-11b: colliding and out-of-bounds items say so in their label. */
+  statuses?: ItemStatuses
   labelRefs: Map<string, HTMLDivElement | null>
 }) {
   return (
@@ -38,7 +42,11 @@ export function ItemLabels({
           className="absolute top-0 left-0 will-change-transform"
           style={{ visibility: 'hidden' }}
         >
-          <ItemLabel item={item} selected={item.id === selectedId} />
+          <ItemLabel
+            item={item}
+            selected={item.id === selectedId}
+            status={statusOf(statuses, item.id)}
+          />
         </div>
       ))}
     </div>

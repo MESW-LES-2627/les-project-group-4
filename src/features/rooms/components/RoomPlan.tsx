@@ -1,10 +1,18 @@
 'use client'
 
 import dynamic from 'next/dynamic'
+import { useCallback, useState } from 'react'
 
 import type { Room } from '@/features/rooms/types'
 import { SelectedItemCaption } from '@/features/plan/components/SelectedItemCaption'
 import { useDraftLayouts } from '@/features/plan/hooks/useDraftLayouts'
+import {
+  describeItemProblems,
+  itemStatuses,
+  sameStatuses,
+  summarizeItemProblems,
+  type ItemStatuses,
+} from '@/features/plan/model/itemStatus'
 import { rotatePlacement } from '@/features/plan/model/manipulation'
 import type { PlacedItemSource } from '@/features/plan/types'
 
@@ -43,6 +51,16 @@ export function RoomPlan({ room, selectedId = null, onSelect }: RoomPlanProps) {
   const items = itemsFor(room.id)
   const selected = items.find((item) => item.id === selectedId) ?? null
   const error = errorFor(room.id)
+  // US-11b: the overlaps and out-of-bounds items in words, next to their red highlight:
+  // counts in the caption (always one line), every name in its tooltip. While an item is
+  // being dragged, the plan reports what it draws, so the caption follows the drag too.
+  const [dragStatuses, setDragStatuses] = useState<ItemStatuses | null>(null)
+  const handleDragStatuses = useCallback((next: ItemStatuses | null) => {
+    setDragStatuses((current) => (sameStatuses(current, next) ? current : next))
+  }, [])
+  const statuses = dragStatuses ?? itemStatuses(items, room)
+  const problems = summarizeItemProblems(statuses)
+  const problemNames = describeItemProblems(items, statuses).join(' ')
 
   function handleDropItem(item: PlacedItemSource, xCm: number, yCm: number) {
     addItemAt(room.id, room, item, { xCm, yCm, rotationDeg: 0 })
@@ -75,24 +93,35 @@ export function RoomPlan({ room, selectedId = null, onSelect }: RoomPlanProps) {
               updateItemPlacement(room.id, room, id, placement)
             }
             onRotateItem={handleRotateItem}
+            onDragStatuses={handleDragStatuses}
           />
         </div>
       </div>
 
-      {/* One line as tall as the Rotate button; longer text is cut with an ellipsis. */}
-      <figcaption
-        aria-live="polite"
-        className="flex h-7 min-w-0 items-center text-sm text-muted-foreground"
-      >
-        {error !== null ? (
-          <span className="truncate text-destructive">{error}</span>
-        ) : selected !== null ? (
-          <SelectedItemCaption item={selected} onRotate={handleRotateItem} />
-        ) : items.length === 0 ? (
-          <span className="truncate">Drag an item from the catalog onto the plan, or click Add.</span>
+      {/* Two one-line rows of fixed height: the plan above keeps its size when items are
+          added, selected or released, and when problems come and go. Longer text is cut
+          with an ellipsis (the tooltip names the items). */}
+      <figcaption aria-live="polite" className="grid gap-1 text-sm text-muted-foreground">
+        {items.length === 0 ? (
+          <p className="h-5 truncate">No items on the plan yet.</p>
+        ) : problems !== null ? (
+          <p className="h-5 truncate text-destructive" title={problemNames}>
+            {problems}
+          </p>
         ) : (
-          <span className="truncate">Click an item to select it.</span>
+          <p className="h-5 truncate">No overlaps, all items inside the room.</p>
         )}
+        <div className="flex h-7 min-w-0 items-center">
+          {error !== null ? (
+            <span className="truncate text-destructive">{error}</span>
+          ) : selected !== null ? (
+            <SelectedItemCaption item={selected} onRotate={handleRotateItem} />
+          ) : items.length === 0 ? (
+            <span className="truncate">Drag an item from the catalog onto the plan, or click Add.</span>
+          ) : (
+            <span className="truncate">Click an item to select it.</span>
+          )}
+        </div>
       </figcaption>
     </figure>
   )
