@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
+import { globalThresholds, layerThresholds } from './tools/coverage/layers.mts'
+
 const registry = JSON.parse(
   readFileSync(new URL('./tests/registry.json', import.meta.url), 'utf8'),
 ) as { stories: Record<string, { ats: Array<{ id: string }> }> }
@@ -33,6 +35,41 @@ export default defineConfig({
   test: {
     environment: 'node',
     setupFiles: ['./vitest.setup.ts'],
+    // `npm run test:coverage` measures the unit project against `src/`. The
+    // numbers and the ratchet policy live in tools/coverage/layers.mts, so the
+    // CI summary reports the same minima this gate enforces. Every exclusion
+    // carries its reason below and is argued again in docs/iterations/3/testing.md.
+    coverage: {
+      provider: 'v8',
+      include: ['src/**'],
+      exclude: [
+        '**/*.test.{ts,tsx}',
+        '**/*.d.ts',
+        // Assets, not code.
+        '**/*.css',
+        '**/*.svg',
+        // Generated on `npm install`, not ours to test.
+        'src/generated/**',
+        // Next.js composition: a page, layout, loading, error or not-found file
+        // wires modules together and holds no logic of its own.
+        'src/app/**/page.tsx',
+        'src/app/**/layout.tsx',
+        'src/app/**/loading.tsx',
+        'src/app/**/error.tsx',
+        'src/app/**/not-found.tsx',
+        // Vendored shadcn/ui primitives (see components.json): copied into the
+        // repo rather than written here, and exercised through the components
+        // project where they are used.
+        'src/components/ui/**',
+      ],
+      reporter: ['text', 'html', 'json-summary', 'lcov'],
+      reportsDirectory: 'coverage',
+      thresholds: {
+        autoUpdate: false,
+        ...globalThresholds,
+        ...layerThresholds(),
+      },
+    },
     // Story and AT tags are generated from the committed registry, so Vitest
     // rejects any tag that is not declared here.
     tags,
