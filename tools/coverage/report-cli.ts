@@ -43,8 +43,10 @@ const summary = JSON.parse(
   readFileSync(summaryPath, "utf8"),
 ) as CoverageSummary;
 
-const jsonPath = argValue("--json") ?? join(ROOT, "reports/unit.json");
-const run = existsSync(jsonPath)
+// No default: a stale `reports/unit.json` from an older run would report the
+// wrong counts, so the file is read only when the caller names it.
+const jsonPath = argValue("--json");
+const run = jsonPath && existsSync(jsonPath)
   ? readTestRun(JSON.parse(readFileSync(jsonPath, "utf8")) as VitestJsonReport)
   : undefined;
 

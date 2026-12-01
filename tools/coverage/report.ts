@@ -277,7 +277,7 @@ export function buildReport(
 
   const global: ScopeMeasure = {
     glob: null,
-    label: "All of `src/`",
+    label: "All of `src/` (floor)",
     totals: summary.total,
     minimums: floor,
   };
@@ -355,10 +355,11 @@ export function formatMarkdown(
 
   lines.push("## Unit coverage");
   lines.push("");
+  // The layers come first on purpose: the global number is a floor over all of
+  // `src/`, not the headline. It still appears as the last row of the table.
   lines.push(
     (options.run ? `${runLine(options.run)} · ` : "") +
-      `${report.files.length} source files measured · ` +
-      `${PERCENT(pctOf(report.global.totals.lines))} of lines. ` +
+      `${report.files.length} source files measured. ` +
       statusLine(report),
   );
 

@@ -264,6 +264,17 @@ describe("formatMarkdown", () => {
     expect(markdown).toContain("All of `src/`");
   });
 
+  it("does not lead with the global percentage, which is only a floor", () => {
+    const markdown = formatMarkdown(report);
+    const headline = markdown
+      .split("\n")
+      .find((line) => line.includes("source files measured"));
+
+    expect(headline).toBeDefined();
+    expect(headline).not.toContain("%");
+    expect(markdown).toContain("All of `src/` (floor)");
+  });
+
   it("marks a value below its minimum in bold and lists the breach", () => {
     const markdown = formatMarkdown(report);
 
