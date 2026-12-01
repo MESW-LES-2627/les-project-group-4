@@ -32,8 +32,8 @@ src/generated/
 logs/
 tmp/
 
-# coverage reports from `npm run test:coverage`
-coverage/
+# coverage reports from `npm run test:coverage` (root only: tools/coverage/ is source)
+/coverage/
 
 # vercel project link (team/project IDs; machine-specific)
 .vercel/

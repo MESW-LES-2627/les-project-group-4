@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
+import { globalThresholds, layerThresholds } from './tools/coverage/layers.mts'
+
 const registry = JSON.parse(
   readFileSync(new URL('./tests/registry.json', import.meta.url), 'utf8'),
 ) as { stories: Record<string, { ats: Array<{ id: string }> }> }
@@ -34,13 +36,9 @@ export default defineConfig({
     environment: 'node',
     setupFiles: ['./vitest.setup.ts'],
     // `npm run test:coverage` measures the unit project against `src/`. The
-    // global thresholds are a floor that guards against a collapse, not a
-    // target: coverage is a ratio, so a number near the ceiling would fail on
-    // new untested UI even with no test regression. The per-layer thresholds
-    // are the ones to tighten as the suites improve. Raise either deliberately,
-    // in the commit that adds the tests — never through `autoUpdate`, which
-    // would turn one good run into a permanent gate. Every exclusion carries its
-    // reason below and is argued again in docs/iterations/3/testing.md.
+    // numbers and the ratchet policy live in tools/coverage/layers.mts, so the
+    // CI summary reports the same minima this gate enforces. Every exclusion
+    // carries its reason below and is argued again in docs/iterations/3/testing.md.
     coverage: {
       provider: 'v8',
       include: ['src/**'],
@@ -67,24 +65,9 @@ export default defineConfig({
       reporter: ['text', 'html', 'json-summary', 'lcov'],
       reportsDirectory: 'coverage',
       thresholds: {
-        // Never raise these automatically: one unusual run would become a gate
-        // every unrelated PR has to clear.
         autoUpdate: false,
-        // Global floor — a collapse guard. Do not set it near the ceiling.
-        statements: 41,
-        branches: 41,
-        functions: 40,
-        lines: 41,
-        // Per-layer minima for the layers the unit suite owns, checked on the
-        // aggregate of the matching files. Each sits just below today's number.
-        'src/features/*/model/**': {
-          lines: 91,
-          statements: 91,
-          functions: 89,
-          branches: 91,
-        },
-        'src/lib/**': { lines: 55, statements: 56, functions: 58, branches: 40 },
-        'src/app/api/**': { lines: 79, statements: 79, functions: 94, branches: 68 },
+        ...globalThresholds,
+        ...layerThresholds(),
       },
     },
     // Story and AT tags are generated from the committed registry, so Vitest
