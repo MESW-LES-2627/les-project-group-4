@@ -12,6 +12,7 @@ team member before it was merged. Each member records their own.
 | --- | --- | --- |
 | OpenCode (DeepSeek V4.1 Flash) | Francisca | CH-04 (#65), US-10 (#32), CH-06 (#103), the estimation scale (#92) and the Iteration 3 docs. |
 | Claude (Claude Code) | João | US-11 split and US-11a collision model (#97), US-05 delete room (#100), US-04 edit room (#101), US-11b highlight (#98), the plan fixes in #107 and #109, and help reviewing #94, #95, #102 and #105. |
+| Claude | Nicolas | US-08b price range (#102), US-08c filter panel (#110), US-12b room budget (#85), helped reviewing #107, #108 and #109. |
 
 ## Francisca (OpenCode)
 
@@ -158,3 +159,74 @@ thing, they should read the same source.
   - **CH-06 (#105):** I checked it against the Iteration 1 feedback and asked
     for the per-layer table to lead instead of the global number, a DoD item
     and a blocking gate.
+
+## Nicolas (Claude)
+
+### What I used it for
+
+- **Price range (US-08b, #102).** First versions of the minimum/maximum
+  fields without the slider the range check and the URL, then the fixes for the
+  review comments: a click lost while the error line changed, the summary
+  when the minimum is above the maximum, and the slider's arrow keys. It
+  traced each comment to its cause in the code and proposed fixes that keep
+  the folder structure; I chose the smaller one after comparing them.
+- **Filter panel (US-08c, #110).** The filters in one side panel, style and
+  room tags as toggle chips, "Clear filters" in the panel header, and an
+  invalid price link that shows the catalog with the error instead of the
+  not-found page. I found that "Show all items" on that page did not bring
+  the items back (US-07); the fix is its own commit in the same PR.
+- **Room budget (US-12b, #85).** It compared where the budget could live and
+  where to enter it, and the team agreed on the room and the Edit room
+  dialog. Then first versions of the budget column with its CHECK, the PATCH
+  field, the form field, the budget line under the Total and the unit,
+  schema and acceptance tests. It broke the code on purpose (21 ways) to show
+  each test fails, and ran the API on a real database and the page in a
+  browser.
+- **Reviews.** For #107, #109 it ran the branches alone and merged
+  together, at phone and desktop widths, listed the edge cases from the ATs
+  and drafted the comments. I tested and kept only what I had
+  seen, and decided what to post as "Request changes" and what to leave as a
+  follow-up.
+
+### One place the model was wrong
+
+**What the model produced.** For the US-08b slider, a guide step to add the
+shadcn slider with the CLI (`npx shadcn add slider`).
+
+**What was wrong.** The repo already had a slider with a `thumbLabels` prop
+("Minimum price" / "Maximum price") and the project's `@/lib/utils` import.
+The CLI wrote its own version over it, without `thumbLabels` and with a
+different `cn` import, and 7 tests failed. The model had assumed the
+generated file would match the one in the repo.
+
+**What we changed.** Keep the CLI's file and add back `thumbLabels` and the
+`@/lib/utils` import, with a comment in the file saying what differs from
+the generated version. After any generator, run `git diff` on what it
+touched.
+
+**Why it matters.** A generator does not know what we changed in its files.
+Smaller misses:
+- In the #108 review, the model's own screenshot showed one item label
+  covering another, and it did not see it. I found it on my machine, and it
+  became a review point.
+- The first US-12b guide said #85 was "Blocked by CH-04"; the issue said
+  US-11b and I had to correct that.
+
+### What I checked before merging
+
+- `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`.
+- `npm run acceptance:check -- --issue <n>` for the story the PR closes.
+- Tests broken on purpose to see that they fail. For US-12b:
+  - an equal total counted as over budget (`<=` to `<`)
+  - the API refusing a body without the budget (`.optional()` removed)
+- On the PR branch:
+  - **US-08b (#102):** typing "abc" as the minimum still let the style and
+    room filters change the list. I found it in the browser, and it was
+    fixed before merge.
+  - **US-08c (#110):** the panel and chips at phone and desktop widths, a
+    shared link with an invalid range, and "Show all items" opening the
+    catalog in the same tab. That was my choice over the proposed button.
+  - **US-12b (#85):** setting, clearing and going over the budget, and the
+    page after a reload.
+  - **Reviews:** each PR's "How to verify". On #109, clicking Cancel seemed
+    to lose focus; it had only lost the focus ring.
