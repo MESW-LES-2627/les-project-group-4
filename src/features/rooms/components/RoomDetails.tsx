@@ -109,6 +109,7 @@ export function RoomDetails({
               selectedId={selectedId}
               onSelect={setSelectedId}
               onRemove={(id) => removeItem(room.id, id)}
+              budgetCents={room.budgetCents}
             />
           </div>
         </section>
