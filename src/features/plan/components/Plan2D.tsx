@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ComponentRef,
@@ -24,6 +25,7 @@ import type { OrthographicCamera as OrthographicCameraImpl } from 'three'
 import { Button } from '@/components/ui/button'
 import { usePlanDrag } from '@/features/plan/hooks/usePlanDrag'
 import type { Placement, Point, RoomSize } from '@/features/plan/model/geometry'
+import { itemStatuses, type ItemStatuses } from '@/features/plan/model/itemStatus'
 import type { PlacedItem as PlacedItemData } from '@/features/plan/model/layout'
 import type { PlacedItemSource } from '@/features/plan/types'
 
@@ -54,11 +56,17 @@ export interface Plan2DProps {
   onMoveItem?: (id: string, placement: Placement) => void
   /** US-10: rotate the selected item when it is clicked again without moving. */
   onRotateItem?: (id: string) => void
+  /**
+   * US-11b: the statuses of the items as drawn while one is being dragged (the preview is
+   * not in `items` until it is dropped), and null when no drag is in progress.
+   */
+  onDragStatuses?: (statuses: ItemStatuses | null) => void
 }
 
 export type Plan2DSceneProps = Plan2DProps &
   Pick<
     RoomSceneProps,
+    | 'statuses'
     | 'renderLabel'
     | 'onItemPointerDown'
     | 'onItemPointerMove'
@@ -74,6 +82,7 @@ export function Plan2DScene({
   room,
   items = [],
   selectedId = null,
+  statuses,
   onSelect,
   onItemPointerDown,
   onItemPointerMove,
@@ -86,6 +95,7 @@ export function Plan2DScene({
       room={room}
       items={items}
       selectedId={selectedId}
+      statuses={statuses}
       onSelect={onSelect}
       onItemPointerDown={onItemPointerDown}
       onItemPointerMove={onItemPointerMove}
@@ -189,6 +199,7 @@ export function Plan2D({
   onDropItem,
   onMoveItem,
   onRotateItem,
+  onDragStatuses,
 }: Plan2DProps) {
   const controlsRef = useRef<ComponentRef<typeof MapControls>>(null)
   const widthLabelRef = useRef<HTMLDivElement>(null)
@@ -257,6 +268,17 @@ export function Plan2D({
     handlePointerMissed,
     resetPointerMissed,
   } = planDrag
+
+  // US-11b: computed from the items as drawn, so the highlight follows a drag live (AT-3).
+  const statuses = useMemo(() => itemStatuses(displayItems, room), [displayItems, room])
+
+  // US-11b: the caption under the plan reads the dropped items, so while a drag is in
+  // progress it is given what the plan is drawing, and nothing once the drag ends.
+  const dragging = planDrag.drag !== null
+  useEffect(() => {
+    onDragStatuses?.(dragging ? statuses : null)
+  }, [dragging, statuses, onDragStatuses])
+  useEffect(() => () => onDragStatuses?.(null), [onDragStatuses])
 
   // While expanded, lock page scrolling and let Escape close the plan.
   useEffect(() => {
@@ -409,6 +431,7 @@ export function Plan2D({
           room={room}
           items={displayItems}
           selectedId={selectedId}
+          statuses={statuses}
           onSelect={onSelect}
           onItemPointerDown={handleItemPointerDown}
           onItemPointerMove={handleItemPointerMove}
@@ -432,6 +455,7 @@ export function Plan2D({
       <ItemLabels
         items={displayItems}
         selectedId={selectedId}
+        statuses={statuses}
         labelRefs={labelRefs}
       />
 

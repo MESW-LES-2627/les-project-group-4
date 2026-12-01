@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import type { RoomSize } from '@/features/plan/model/geometry'
+import { statusOf, type ItemStatuses } from '@/features/plan/model/itemStatus'
 import type { PlacedItem as PlacedItemData } from '@/features/plan/model/layout'
 
 import { PlacedItem } from './PlacedItem'
@@ -12,6 +13,8 @@ export interface RoomSceneProps {
   items?: PlacedItemData[]
   itemHeight?: number // Item box height in metres (defaults to the thin 2D footprint)
   selectedId?: string | null
+  /** US-11b: which items collide or are outside the room. Without it, every item looks normal. */
+  statuses?: ItemStatuses
   onSelect?: (id: string | null) => void
   /** US-10: forwarded to every item so the plan can drag it. */
   onItemPointerDown?: ItemPointerHandler
@@ -35,6 +38,7 @@ export function RoomScene({
   items = [],
   itemHeight,
   selectedId = null,
+  statuses,
   onSelect,
   onItemPointerDown,
   onItemPointerMove,
@@ -53,6 +57,7 @@ export function RoomScene({
             item={item}
             height={itemHeight}
             selected={item.id === selectedId}
+            status={statusOf(statuses, item.id)}
             onSelect={onSelect}
             onPointerDown={onItemPointerDown}
             onPointerMove={onItemPointerMove}
