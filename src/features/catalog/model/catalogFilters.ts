@@ -1,7 +1,7 @@
 // US-08: catalog filter helpers shared by the page, the filter UI and the API client.
 // Pure functions (no React, no fetch), so the acceptance tests can call them directly.
 
-import { listItemsQuerySchema } from '@/features/catalog/schema'
+import { listItemsQuerySchema, readListItemsQuery } from '@/features/catalog/schema'
 import type { ListItemsQuery } from '@/features/catalog/schema'
 import { formatPriceCents } from '@/lib/utils'
 
@@ -133,4 +133,55 @@ export function rangeToSlider(
 /** The field texts for two thumb positions; a thumb at its end of the span is "no bound" (""). */
 export function sliderToFieldTexts(low: number, high: number, span: PriceSpan): [string, string] {
   return [low <= span.minEuros ? '' : String(low), high >= span.maxEuros ? '' : String(high)]
+}
+
+/** US-08c AT-4: what /catalog shows for its URL. */
+export interface CatalogUrlState {
+  /** The filters to load the list with (an invalid price range is left out). */
+  query: ListItemsQuery
+  /** The price fields as they were in the URL, so the user sees what was wrong. */
+  priceTexts: { minText: string; maxText: string }
+  /** The field at fault when the URL's price range is invalid, otherwise null. */
+  priceError: { field: 'minPrice' | 'maxPrice'; message: string } | null
+}
+
+/**
+ * US-08c AT-4: reads /catalog's search params. A valid URL gives its query. An invalid price
+ * range (?minPrice=600&maxPrice=300, ?maxPrice=abc) still shows the catalog: the list is loaded
+ * without the price, and the form shows the URL's texts with the error on the field at fault,
+ * with the same messages as typing them. Any other invalid filter (an unknown category, a
+ * malformed tag) gives null, and the page keeps its not-found page.
+ */
+export function readCatalogUrl(params: URLSearchParams): CatalogUrlState | null {
+  const raw = readListItemsQuery(params)
+  // A repeated bound (?minPrice=1&minPrice=2) reads as "1 2": not a price, so its field errs.
+  const text = (value: string | string[] | undefined) =>
+    Array.isArray(value) ? value.join(' ') : (value ?? '')
+  const priceTexts = { minText: text(raw.minPrice), maxText: text(raw.maxPrice) }
+
+  const parsed = listItemsQuerySchema.safeParse(raw)
+  if (parsed.success) return { query: parsed.data, priceTexts, priceError: null }
+
+  const withoutPrice = listItemsQuerySchema.safeParse({
+    ...raw,
+    minPrice: undefined,
+    maxPrice: undefined,
+  })
+  if (!withoutPrice.success) return null
+
+  // The form's reading of the texts: an error, or a range the form accepts (e.g. "499,99").
+  const range = parsePriceRange(priceTexts.minText, priceTexts.maxText)
+  if (!range.ok) {
+    return {
+      query: withoutPrice.data,
+      priceTexts,
+      priceError: { field: range.field, message: range.message },
+    }
+  }
+  const query = {
+    ...withoutPrice.data,
+    minPriceCents: range.minPriceCents,
+    maxPriceCents: range.maxPriceCents,
+  }
+  return { query, priceTexts, priceError: null }
 }

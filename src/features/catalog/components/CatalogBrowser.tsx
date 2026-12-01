@@ -26,28 +26,40 @@ interface CatalogBrowserProps {
   tagOptions: { style: string[]; room: string[] }
   /** US-08b: the catalog's price span for the slider (null for an empty catalog). */
   priceSpan?: PriceSpan | null
+  /** US-08c AT-4: an invalid price range from the URL: its texts and the field at fault. */
+  initialPriceTexts?: { minText: string; maxText: string }
+  initialPriceError?: { field: 'minPrice' | 'maxPrice'; message: string } | null
 }
 
 /**
  * US-08: category links, price and tag filters over the catalog list. US-08b: the price is a
- * range (minimum and maximum, either may be empty). The server renders the first list from
- * the URL; each filter change updates the URL (replaceState, no server round trip) and reloads
- * the list from GET /api/items, keeping only the latest response.
+ * range (minimum and maximum, either may be empty). US-08c: the filters sit in a side panel,
+ * tags are toggle chips and "Clear filters" is in the panel header. The server renders the
+ * first list from the URL; each filter change updates the URL (replaceState, no server round
+ * trip) and reloads the list from GET /api/items, keeping only the latest response.
  */
 export function CatalogBrowser({
   initialQuery,
   initialItems,
   tagOptions,
   priceSpan = null,
+  initialPriceTexts,
+  initialPriceError = null,
 }: CatalogBrowserProps) {
+  // US-08c AT-4: a shared link with an invalid range shows what it asked for, with the error.
+  const invalidUrlRange = initialPriceError !== null && initialPriceTexts !== undefined
   const [query, setQuery] = useState(initialQuery)
   // US-08b AT-5: the fields start from the URL, so a reload shows the range that is applied.
-  const [minText, setMinText] = useState(priceFieldText(initialQuery.minPriceCents))
-  const [maxText, setMaxText] = useState(priceFieldText(initialQuery.maxPriceCents))
+  const [minText, setMinText] = useState(
+    invalidUrlRange ? initialPriceTexts.minText : priceFieldText(initialQuery.minPriceCents),
+  )
+  const [maxText, setMaxText] = useState(
+    invalidUrlRange ? initialPriceTexts.maxText : priceFieldText(initialQuery.maxPriceCents),
+  )
   const [priceError, setPriceError] = useState<{
     field: 'minPrice' | 'maxPrice'
     message: string
-  } | null>(null)
+  } | null>(initialPriceError)
   const { items, isLoading, error, load } = useCatalogItems(initialItems)
 
   function apply(next: ListItemsQuery) {
@@ -89,10 +101,29 @@ export function CatalogBrowser({
   }
 
   return (
-    <div className="grid gap-6">
-      <CategoryFilter query={linkQuery} />
+    // US-08c AT-1: filters in a card beside the results on large screens, above them below lg.
+    <div className="grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start">
+      <aside
+        aria-labelledby="filters-heading"
+        className="grid gap-5 rounded-lg border border-border bg-card p-4 lg:sticky lg:top-4"
+      >
+        <div className="flex min-h-8 items-center justify-between gap-2">
+          <h2 id="filters-heading" className="text-sm font-semibold text-foreground">
+            Filters
+          </h2>
+          {/* US-08c AT-3/AT-4: also offered for an invalid range, which is not applied. */}
+          {(hasFilters(query) || priceError !== null) && (
+            <Button type="button" variant="ghost" size="sm" onClick={clear}>
+              Clear filters
+            </Button>
+          )}
+        </div>
 
-      <div className="grid gap-4 rounded-lg border border-border p-4">
+        <div className="grid gap-2">
+          <span className="text-sm font-medium text-foreground">Category</span>
+          <CategoryFilter query={linkQuery} />
+        </div>
+
         <PriceRangeFilter
           span={priceSpan}
           minText={minText}
@@ -118,36 +149,38 @@ export function CatalogBrowser({
           selected={query.room}
           onToggle={(tag) => apply({ ...query, room: toggleTag(query.room, tag) })}
         />
+      </aside>
 
-        {hasFilters(query) && (
-          <Button type="button" variant="ghost" className="justify-self-start" onClick={clear}>
-            Clear filters
-          </Button>
+      <div className="grid gap-4">
+        {error !== null && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}{' '}
+            <button type="button" className="underline" onClick={() => void load(query)}>
+              Try again
+            </button>
+          </p>
         )}
-      </div>
-
-      {error !== null && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}{' '}
-          <button type="button" className="underline" onClick={() => void load(query)}>
-            Try again
-          </button>
-        </p>
-      )}
-      <div aria-busy={isLoading}>
-        <CatalogList
-          items={items}
-          category={query.category}
-          filtered={hasFilters({ ...query, category: undefined })}
-          onClearFilters={clear}
-          renderAction={(item) => <AddToLayoutButton item={item} />}
-        />
+        <div aria-busy={isLoading}>
+          <CatalogList
+            items={items}
+            category={query.category}
+            filtered={hasFilters({ ...query, category: undefined })}
+            onClearFilters={clear}
+            renderAction={(item) => <AddToLayoutButton item={item} />}
+          />
+        </div>
       </div>
     </div>
   )
 }
 
-/** US-08: one checkbox per tag of a facet (style or room type); several can be selected (OR). */
+const CHIP_CLASS =
+  'rounded-full border border-border px-3 py-1 text-sm transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background'
+
+/**
+ * US-08c AT-2: one toggle chip per tag of a facet (style or room type); several can be on
+ * (OR within the facet, US-08). aria-pressed tells assistive technology which chips are on.
+ */
 function TagFilter({
   legend,
   tags,
@@ -159,21 +192,25 @@ function TagFilter({
   selected: string[] | undefined
   onToggle: (tag: string) => void
 }) {
+  const headingId = `tag-filter-${legend.toLowerCase().replaceAll(' ', '-')}`
   return (
-    <fieldset className="grid gap-2">
-      <legend className="text-sm font-medium text-foreground">{legend}</legend>
-      <div className="flex flex-wrap gap-3">
+    <div role="group" aria-labelledby={headingId} className="grid gap-2">
+      <span id={headingId} className="text-sm font-medium text-foreground">
+        {legend}
+      </span>
+      <div className="flex flex-wrap gap-2">
         {tags.map((tag) => (
-          <label key={tag} className="flex items-center gap-1.5 text-sm">
-            <input
-              type="checkbox"
-              checked={selected?.includes(tag) ?? false}
-              onChange={() => onToggle(tag)}
-            />
+          <button
+            key={tag}
+            type="button"
+            aria-pressed={selected?.includes(tag) ?? false}
+            onClick={() => onToggle(tag)}
+            className={CHIP_CLASS}
+          >
             {tagLabel(tag)}
-          </label>
+          </button>
         ))}
       </div>
-    </fieldset>
+    </div>
   )
 }

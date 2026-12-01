@@ -12,6 +12,7 @@ import {
   PRICE_INPUT_ERROR,
   PRICE_RANGE_INPUT_ERROR,
   rangeToSlider,
+  readCatalogUrl,
   sliderToFieldTexts,
   tagLabel,
   toPriceSpan,
@@ -281,5 +282,47 @@ describe('sliderToFieldTexts', () => {
     expect(sliderToFieldTexts(29, 499, span)).toEqual(['', ''])
     expect(sliderToFieldTexts(300, 499, span)).toEqual(['300', ''])
     expect(sliderToFieldTexts(29, 600, { minEuros: 29, maxEuros: 1000 })).toEqual(['', '600'])
+  })
+})
+
+describe('readCatalogUrl', () => {
+  const read = (search: string) => readCatalogUrl(new URLSearchParams(search))
+
+  it('gives the query of a valid URL, with no price error', () => {
+    expect(read('minPrice=300&style=nordic')).toEqual({
+      query: { minPriceCents: 30000, style: ['nordic'] },
+      priceTexts: { minText: '300', maxText: '' },
+      priceError: null,
+    })
+  })
+
+  it('drops an invalid price range from the query and names the field at fault', () => {
+    expect(read('minPrice=600&maxPrice=300')?.priceError).toEqual({
+      field: 'minPrice',
+      message: PRICE_RANGE_INPUT_ERROR,
+    })
+    expect(read('maxPrice=abc')).toMatchObject({
+      query: {},
+      priceError: { field: 'maxPrice', message: PRICE_INPUT_ERROR },
+    })
+  })
+
+  it('reads a repeated bound as one text that is not a price', () => {
+    expect(read('minPrice=1&minPrice=2')).toMatchObject({
+      priceTexts: { minText: '1 2', maxText: '' },
+      priceError: { field: 'minPrice' },
+    })
+  })
+
+  it('applies a price the form accepts but the API does not (a decimal comma)', () => {
+    expect(read('maxPrice=499,99')).toMatchObject({
+      query: { maxPriceCents: 49999 },
+      priceError: null,
+    })
+  })
+
+  it('gives null for any other invalid filter (the page shows not-found)', () => {
+    expect(read('category=spaceship')).toBeNull()
+    expect(read('room=Not_A_Tag&maxPrice=abc')).toBeNull()
   })
 })
