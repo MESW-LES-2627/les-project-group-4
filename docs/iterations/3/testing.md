@@ -51,19 +51,25 @@ lost in the feature-folder refactor ([#65]) were restored:
 
 | Project | Files | Tests |
 | --- | ---: | ---: |
-| `unit` | 44 | 583 |
+| `unit` | 44 | 584 |
 | `acceptance` | 101 | 432 |
 | `components` | 24 | 79 |
-| **Total** | **169** | **1094** |
+| **Total** | **169** | **1095** |
 
-Product coverage from the `unit` project:
+What the unit gate measures, layer by layer — the numbers that say whether
+logic that can break is covered:
 
-| Metric | Coverage |
-| --- | ---: |
-| Statements | 43.19% (743/1720) |
-| Branches | 42.99% (405/942) |
-| Functions | 42.10% (200/475) |
-| Lines | 42.85% (675/1575) |
+| Layer | Statements | Branches | Functions | Lines |
+| --- | ---: | ---: | ---: | ---: |
+| `src/features/*/model/**` | 92.30% | 92.59% | 90.69% | 92.24% |
+| `src/lib/**` | 56.14% | 40.90% | 58.33% | 55.35% |
+| `src/app/api/**` | 79.54% | 68.62% | 94.44% | 79.20% |
+| All of `src/` (the floor) | 43.19% | 42.99% | 42.10% | 42.85% |
+
+The floor is low on purpose: the `unit` project does not test rendering, and its
+denominator is all of `src/`. Measured across all three projects
+(`npx vitest run --coverage`), the same tree is at 78.72% statements, 78.34%
+branches, 77.47% functions and 79.87% lines.
 
 These are a snapshot, not a target. The thresholds below fail the run if the
 number falls.
@@ -122,9 +128,9 @@ blocking: a failing test must be reported as a failing test, not as a coverage
 calculation. It then runs the coverage command a second time to publish the
 number:
 
-- The coverage step is **advisory for Iteration 3** (`continue-on-error: true`).
-  A threshold breach is visible in the summary and the artefact but does not
-  turn `develop` red while the baseline is still being raised.
+- The coverage step is **blocking**. Every minimum passes today, and the ratchet
+  means a pull request that drops below one is fixed, not accommodated; the
+  summary and the artefact make the reason obvious.
 - `npm run coverage:report` turns `coverage/coverage-summary.json` into the job
   summary: one row per layer with the measured value and its minimum, one
   explicit line per metric below its minimum, and the ten files with the most
@@ -138,8 +144,6 @@ number:
   test count and the duration. A suite that silently stops running, or doubles
   in time, shows up next to the coverage number.
 - `coverage/` is uploaded as the `coverage` artefact, which the summary links.
-- Making the threshold blocking is a follow-up, once the advisory number has
-  been stable for a full iteration.
 
 The coverage step replaces the default reporters with `--reporter=default` so the
 second run does not write a duplicate test report to the job summary. The extra

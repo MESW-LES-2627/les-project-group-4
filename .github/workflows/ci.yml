@@ -108,14 +108,12 @@ jobs:
       - name: Unit tests
         run: npm test -- --project unit
       # CH-06: measure coverage on the unit project and publish the number. The
-      # suite runs twice because the blocking step above must report a test
-      # failure as a test failure, not as a coverage-threshold breach.
-      # Iteration 3 keeps the threshold advisory: a floor breach is reported in
-      # the job summary and the artefact, but must not turn `develop` red while
-      # the baseline is still being raised. Making it blocking is a follow-up.
+      # suite runs twice so a test failure is reported by the blocking step
+      # above as a test failure, not as a coverage-threshold breach here. This
+      # step is blocking too: the thresholds are a ratchet, so a PR that loses
+      # coverage is fixed, not accommodated.
       - name: Coverage
         id: coverage
-        continue-on-error: true
         # `--reporter=default` replaces the reporters config, which in CI
         # includes the github-actions reporter. Without it this second run
         # writes a duplicate "Vitest Test Report" to the job summary; the
@@ -132,9 +130,8 @@ jobs:
         if: always() && steps.coverage.outcome != 'skipped'
         # Renders coverage/coverage-summary.json by layer, with the same minima
         # the gate reads, and lists the files with the most uncovered lines. The
-        # CLI never fails on a breach: CH-06 keeps the threshold advisory this
-        # iteration, so the step above owns the outcome. The GITHUB_* variables
-        # only build the link to the run's artefacts.
+        # CLI never fails on a breach; the blocking Coverage step above owns the
+        # outcome. The GITHUB_* variables only build the link to the artefacts.
         env:
           GITHUB_SERVER_URL: ${{ github.server_url }}
           GITHUB_REPOSITORY: ${{ github.repository }}

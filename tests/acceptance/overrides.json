@@ -281,11 +281,11 @@
   },
   "CH-06/AT-2": {
     "status": "manual",
-    "note": "a floor breach exits non-zero and names the metric; thresholds live in vitest.config.mts and stay advisory in CI for Iteration 3"
+    "note": "a floor breach exits non-zero and names the metric; the thresholds live in tools/coverage/layers.mts and the CI coverage step is blocking"
   },
   "CH-06/AT-3": {
     "status": "manual",
-    "note": "the unit job uploads the coverage artefact and writes the four totals to the job summary; verified on the PR run"
+    "note": "the unit job uploads the coverage artefact and writes the per-layer table, the breaches, the biggest gaps and the run counts to the job summary; verified on the PR run"
   },
   "CH-06/AT-4": {
     "status": "manual",

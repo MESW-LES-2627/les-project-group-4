@@ -22,6 +22,9 @@ Nothing here replaces the acceptance criteria of a story; it is what applies _on
 5. **Team-done.** Any teammate could pull the change and reproduce it without the author present. If only the author can open it, it is not
    team-done.
 
+6. **Unit tests are measured.** `npm run test:coverage` clears every threshold, and a change may raise one but never lower it. What is and
+   is not unit-tested is in [`docs/iterations/3/testing.md`](../iterations/3/testing.md).
+
 ## Per iteration (tagged increment)
 
 1. **It runs from the tag.** From a clean clone following only `README.md`: `npm install`, then `npm run dev` — from the `iter-N` tag, not only on
