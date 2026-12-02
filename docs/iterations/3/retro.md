@@ -31,8 +31,8 @@ wrote that difference down, so the iteration had two plans.
 | **Total** | **45** | **45 merged** |
 
 Outside the 45: US-08b (#91, 3) and US-08c (#106, 3) shipped; CH-06 (#103, 8)
-shipped in #105; US-12b (#85, 8) was in the milestone and shipped last. That is
-**67 points delivered**, 45 committed and 22 added or already in the milestone.
+shipped in #105; US-12b (#85, 8) was in the milestone and shipped last in
+#112. That is **67 issue points delivered**, 45 committed and 22 outside.
 
 ## How the Iteration 2 changes went
 
@@ -67,10 +67,10 @@ shipped in #105; US-12b (#85, 8) was in the milestone and shipped last. That is
   and dashed highlight, the caption and the budget all shipped. The total now
   reads against the room's budget, which is what US-12b was for.
 - **The suite grew with the product.** Iteration 2 closed at 98 test files /
-  588 tests. CH-06 brings the three projects to **169 files / 1,095 tests**,
-  and US-11b adds its own suites on top. Coverage is measured and ratcheted:
-  `model/` at 92.24% lines, `api/` at 79.20%, `lib/` at 55.35% and a global
-  floor at 42.85%.
+  588 tests. Iteration 3 closes at **185 files / 1,205 tests** (48 unit, 107
+  acceptance, 30 components). Coverage is measured and ratcheted: `model/` at
+  93.38% lines, `api/` at 79.20%, `lib/` at 55.35% and all of `src/` at
+  51.56% (floor 41).
 - **Small fixes stayed small.** The plan-caption jump (#107), the remove-all
   button (#109) and the missing save-back flow (#96, written up as an issue
   instead of being forced into US-10) each had their own change.

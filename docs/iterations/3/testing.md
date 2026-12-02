@@ -46,30 +46,30 @@ not part of the coverage denominator.
 
 ## Current numbers
 
-Measured on the CH-06 branch ([#103]), after `develop` was merged and the suites
-lost in the feature-folder refactor ([#65]) were restored:
+Measured at the Iteration 3 close, after the CH-06 suites and the US-11b and
+US-12b tests landed:
 
 | Project | Files | Tests |
 | --- | ---: | ---: |
-| `unit` | 44 | 584 |
-| `acceptance` | 101 | 432 |
-| `components` | 24 | 79 |
-| **Total** | **169** | **1095** |
+| `unit` | 48 | 642 |
+| `acceptance` | 107 | 457 |
+| `components` | 30 | 106 |
+| **Total** | **185** | **1,205** |
 
 What the unit gate measures, layer by layer — the numbers that say whether
 logic that can break is covered:
 
 | Layer | Statements | Branches | Functions | Lines |
 | --- | ---: | ---: | ---: | ---: |
-| `src/features/*/model/**` | 92.30% | 92.59% | 90.69% | 92.24% |
+| `src/features/*/model/**` | 94.00% | 93.80% | 93.91% | 93.38% |
 | `src/lib/**` | 56.14% | 40.90% | 58.33% | 55.35% |
 | `src/app/api/**` | 79.54% | 68.62% | 94.44% | 79.20% |
-| All of `src/` (the floor) | 43.19% | 42.99% | 42.10% | 42.85% |
+| All of `src/` (the floor) | 51.76% | 48.77% | 49.11% | 51.56% |
 
 The floor is low on purpose: the `unit` project does not test rendering, and its
 denominator is all of `src/`. Measured across all three projects
-(`npx vitest run --coverage`), the same tree is at 78.72% statements, 78.34%
-branches, 77.47% functions and 79.87% lines.
+(`npx vitest run --coverage`), the same tree is at 81.04% statements, 81.75%
+branches, 80.23% functions and 82.10% lines.
 
 These are a snapshot, not a target. The thresholds below fail the run if the
 number falls.
@@ -139,7 +139,7 @@ number:
 - The gap list leaves out `**/components/**`. Rendering is the `components`
   project's job (CH-05), so a component at 0% in this run is not a missing unit
   test; it still counts in the denominator, which is why the global number sits
-  in the forties.
+  just over 50%.
 - The same report reads `reports/unit.json` for the number of test files, the
   test count and the duration. A suite that silently stops running, or doubles
   in time, shows up next to the coverage number.

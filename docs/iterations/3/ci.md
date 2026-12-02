@@ -47,12 +47,13 @@ gap with measurement, a ratchet, visible CI output and the restored suites.
 | **Restored suites** | `src/features/**/model/*.test.ts`, `src/lib/*.test.ts` | `roomValidation`, `roomEdit`, `catalogFilters`, `catalog`, `location`, `lastLocation`, `lib/validation` and `lib/env`, with boundary and failure cases. |
 | **The policy in writing** | `docs/iterations/3/testing.md` | The three projects, how to run each, the current numbers, every exclusion with its reason, and what is deliberately not unit-tested. |
 
-The unit project closes at 44 files / 584 tests. The three projects at that
-point are 169 files / 1,095 tests (101 acceptance, 24 components); US-11b adds
-its own four acceptance ATs and unit tests on top. `model/` is at 92.24% lines,
-`api/` at 79.20%, `lib/` at 55.35% and the global floor at 42.85%. Across all
-three projects the tree reaches 79.87% lines. The global number is a floor, not
-the headline: the per-layer table is what the rubric asks for.
+The iteration closes at **185 files / 1,205 tests**: 48 unit files / 642
+tests, 107 acceptance files / 457 tests and 30 components files / 106 tests.
+The unit gate is `model/` at 93.38% lines (minimum 91), `api/` at 79.20%
+(minimum 79), `lib/` at 55.35% (minimum 55) and all of `src/` at 51.56%
+(minimum 41). Across all three projects the tree reaches 82.10% lines, 81.04%
+statements, 81.75% branches and 80.23% functions. The global number is a floor,
+not the headline: the per-layer table is what the rubric asks for.
 
 ## What is still manual
 

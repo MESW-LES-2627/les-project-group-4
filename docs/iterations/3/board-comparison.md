@@ -97,8 +97,7 @@ No Iteration 3 story is open. The milestone is complete.
   story is open.
 - **One PR is a card.** #102 (US-08b) was added to the project after the before
   snapshot and is counted in `Done`, which is why the total grows by six cards
-  rather than five and `Done` reaches 39 rather than 38. It carries 3 of the
-  236 Done points; US-08c (#106) has no estimate.
+  rather than five and `Done` reaches 39 rather than 38.
 - **The before snapshot is one day into the iteration.** It was taken on
   21 Nov, after the estimation scale landed, so it shows #91 and CH-04 already
   in `Ready`. As in Iterations 1 and 2, the two boundary snapshots do not show
