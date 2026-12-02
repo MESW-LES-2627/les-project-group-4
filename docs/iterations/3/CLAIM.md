@@ -2,7 +2,7 @@
 
 Team: FurniMi — Team D (LES, FEUP 2026/27)
 
-Tag: `iter-3`
+Tag: [`iter-3`](https://github.com/MESW-LES-2627/les-project-group-4/tree/iter-3)
 
 Previous tag: [`iter-2`](https://github.com/MESW-LES-2627/les-project-group-4/tree/iter-2)
 
