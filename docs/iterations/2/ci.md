@@ -48,6 +48,9 @@ npm run acceptance:check -- --offline          # skip the GitHub registry read
 npm run acceptance:report -- --head reports/head.json
 ```
 
+Unit coverage — how to run it, the current numbers, the ratchet policy and every
+exclusion — is documented in [Iteration 3's testing.md](../3/testing.md).
+
 See [tests/acceptance/README.md](../../../tests/acceptance/README.md) for the
 report and baseline commands, and [tests/registry.json](../../../tests/registry.json)
 for the current story/AT mapping.

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { Room, ValidationErrorBody } from '@/api/types'
+import type { Room } from '@/features/rooms/types'
+import type { ValidationErrorBody } from '@/lib/http'
 import { GET } from '@/app/api/rooms/[id]/route'
 
 const { findRoom } = vi.hoisted(() => ({ findRoom: vi.fn() }))
@@ -17,6 +18,7 @@ const room: Room = {
   city: { id: 1, name: 'Porto', latitude: 41.1579, longitude: -8.6291 },
   latitude: null,
   longitude: null,
+  budgetCents: null,
 }
 
 /** Calls the handler the way Next.js does: `params` is a Promise. */
@@ -58,6 +60,7 @@ describe(
         city: expect.any(Object),
         latitude: null,
         longitude: null,
+        budgetCents: null,
       } satisfies Record<keyof Room, unknown>)
     })
 

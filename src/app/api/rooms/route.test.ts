@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { City, Room } from '@/api/types'
+import type { Room } from '@/features/rooms/types'
+import type { City } from '@/features/locations/types'
 
 import { GET, POST } from './route'
 
@@ -20,6 +21,8 @@ vi.mock('@/lib/db', () => ({
 
 const validBody = { name: 'Bedroom', widthCm: 300, lengthCm: 400 }
 const noLocation = { city: null, latitude: null, longitude: null }
+// US-12b: a room without a budget, as the database returns it.
+const noBudget = { budgetCents: null }
 const porto = { id: 1, name: 'Porto', latitude: 41.1579, longitude: -8.6291 }
 
 function postRequest(body: unknown): Request {
@@ -57,8 +60,16 @@ describe('POST /api/rooms error handling', () => {
 describe('GET /api/rooms', () => {
   it('returns 200 with every room', async () => {
     const rooms = [
-      { id: 2, name: 'Office', widthCm: 250, lengthCm: 300, ...noLocation, city: porto },
-      { id: 1, ...validBody, ...noLocation },
+      {
+        id: 2,
+        name: 'Office',
+        widthCm: 250,
+        lengthCm: 300,
+        ...noLocation,
+        city: porto,
+        ...noBudget,
+      },
+      { id: 1, ...validBody, ...noLocation, ...noBudget },
     ]
     findRooms.mockResolvedValue(rooms as never)
 
@@ -111,10 +122,11 @@ describe('response shape matches src/api/types.ts', () => {
     city: null,
     latitude: null,
     longitude: null,
+    budgetCents: null,
   } satisfies Record<keyof Room, unknown>
 
   it('GET items have exactly the Room fields', async () => {
-    findRooms.mockResolvedValue([{ id: 7, ...validBody, ...noLocation }] as never)
+    findRooms.mockResolvedValue([{ id: 7, ...validBody, ...noLocation, ...noBudget }] as never)
 
     const body: unknown = await (await GET()).json()
 
@@ -122,7 +134,9 @@ describe('response shape matches src/api/types.ts', () => {
   })
 
   it('a room with a city has the City fields inside it', async () => {
-    findRooms.mockResolvedValue([{ id: 7, ...validBody, ...noLocation, city: porto }] as never)
+    findRooms.mockResolvedValue([
+      { id: 7, ...validBody, ...noLocation, city: porto, ...noBudget },
+    ] as never)
 
     const body: unknown = await (await GET()).json()
 

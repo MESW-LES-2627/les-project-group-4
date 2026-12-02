@@ -107,6 +107,43 @@ jobs:
         run: npm ci
       - name: Unit tests
         run: npm test -- --project unit
+      # CH-06: measure coverage on the unit project and publish the number. The
+      # suite runs twice so a test failure is reported by the blocking step
+      # above as a test failure, not as a coverage-threshold breach here. This
+      # step is blocking too: the thresholds are a ratchet, so a PR that loses
+      # coverage is fixed, not accommodated.
+      - name: Coverage
+        id: coverage
+        # `--reporter=default` replaces the reporters config, which in CI
+        # includes the github-actions reporter. Without it this second run
+        # writes a duplicate "Vitest Test Report" to the job summary; the
+        # blocking step above already produces the one with the test counts,
+        # and the annotations that matter come from it too. The json reporter
+        # writes only `reports/unit.json`, which the summary reads for the test
+        # count and the duration.
+        run: >-
+          npm run test:coverage --
+          --reporter=default
+          --reporter=json
+          --outputFile.json=reports/unit.json
+      - name: Coverage summary
+        if: always() && steps.coverage.outcome != 'skipped'
+        # Renders coverage/coverage-summary.json by layer, with the same minima
+        # the gate reads, and lists the files with the most uncovered lines. The
+        # CLI never fails on a breach; the blocking Coverage step above owns the
+        # outcome. The GITHUB_* variables only build the link to the artefacts.
+        env:
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: npm run coverage:report -- --json reports/unit.json
+      - name: Upload the coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage/
+          if-no-files-found: ignore
 
   build:
     name: Build
@@ -182,7 +219,7 @@ jobs:
         id: acceptance
         run: |
           mkdir -p reports
-          npx vitest run --project acceptance \
+          npx vitest run --project acceptance --project components \
             --reporter=default \
             --reporter=json \
             --reporter=junit \

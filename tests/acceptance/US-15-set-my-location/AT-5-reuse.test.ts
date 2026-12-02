@@ -1,15 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { Room } from '@/api/types'
+import type { Room } from '@/features/rooms/types'
 import { GET } from '@/app/api/rooms/[id]/route'
 import {
-  getRoomCoordinates,
   loadLastLocation,
   parseSavedLocation,
+} from '@/features/locations/model/lastLocation'
+import {
+  getRoomCoordinates,
   resolveRoomLocation,
   toLocationInput,
-} from '@/lib/location'
-import { roomLocationSchema } from '@/lib/schemas/room'
+} from '@/features/locations/model/location'
+import { roomLocationSchema } from '@/features/locations/schema'
 
 const { findRoom } = vi.hoisted(() => ({ findRoom: vi.fn() }))
 
@@ -19,7 +21,7 @@ vi.mock('@/lib/db', () => ({
 
 const porto = { id: 1, name: 'Porto', latitude: 41.1579, longitude: -8.6291 }
 const noLocation = { city: null, latitude: null, longitude: null }
-const withCity = { ...noLocation, city: porto }
+const withCity = { ...noLocation, city: porto, budgetCents: null }
 const withCoordinates = { city: null, latitude: 41.15, longitude: -8.61 }
 
 const room: Room = {
@@ -30,6 +32,7 @@ const room: Room = {
   city: porto,
   latitude: null,
   longitude: null,
+  budgetCents: null,
 }
 
 /** Calls the handler the way Next.js does: `params` is a Promise. */

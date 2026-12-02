@@ -193,6 +193,32 @@
         }
       ]
     },
+    "CH-06": {
+      "issue": 103,
+      "title": "Measure unit-test coverage and restore the suites lost in the feature refactor",
+      "ats": [
+        {
+          "id": "AT-1",
+          "title": "Coverage report"
+        },
+        {
+          "id": "AT-2",
+          "title": "Thresholds fail the run"
+        },
+        {
+          "id": "AT-3",
+          "title": "Visible on a PR"
+        },
+        {
+          "id": "AT-4",
+          "title": "Restored suites"
+        },
+        {
+          "id": "AT-5",
+          "title": "Strategy documented"
+        }
+      ]
+    },
     "US-01": {
       "issue": 23,
       "title": "Create a room by name and dimensions",
@@ -525,6 +551,28 @@
         }
       ]
     },
+    "US-08c": {
+      "issue": 106,
+      "title": "Catalog filter side panel with toggle chips",
+      "ats": [
+        {
+          "id": "AT-1",
+          "title": "Panel"
+        },
+        {
+          "id": "AT-2",
+          "title": "Chips"
+        },
+        {
+          "id": "AT-3",
+          "title": "Clear"
+        },
+        {
+          "id": "AT-4",
+          "title": "Invalid link"
+        }
+      ]
+    },
     "US-09": {
       "issue": 31,
       "title": "Add a selected item to the layout",
@@ -660,6 +708,54 @@
         {
           "id": "AT-5",
           "title": "Out of bounds"
+        }
+      ]
+    },
+    "US-11a": {
+      "issue": 97,
+      "title": "Collision detection model",
+      "ats": [
+        {
+          "id": "AT-1",
+          "title": "Overlap"
+        },
+        {
+          "id": "AT-2",
+          "title": "No overlap"
+        },
+        {
+          "id": "AT-3",
+          "title": "Touching"
+        },
+        {
+          "id": "AT-4",
+          "title": "Rotated rectangles"
+        },
+        {
+          "id": "AT-5",
+          "title": "Out of bounds"
+        }
+      ]
+    },
+    "US-11b": {
+      "issue": 98,
+      "title": "Highlight collisions on the plan",
+      "ats": [
+        {
+          "id": "AT-1",
+          "title": "Highlight"
+        },
+        {
+          "id": "AT-2",
+          "title": "Normal colour"
+        },
+        {
+          "id": "AT-3",
+          "title": "Resolve"
+        },
+        {
+          "id": "AT-4",
+          "title": "Invalid"
         }
       ]
     },
@@ -976,6 +1072,36 @@
         {
           "id": "AT-5",
           "title": "Filters only"
+        }
+      ]
+    },
+    "US-19": {
+      "issue": 96,
+      "title": "Update a saved layout",
+      "ats": [
+        {
+          "id": "AT-1",
+          "title": "Update"
+        },
+        {
+          "id": "AT-2",
+          "title": "Save a copy"
+        },
+        {
+          "id": "AT-3",
+          "title": "No layout open"
+        },
+        {
+          "id": "AT-4",
+          "title": "Empty plan"
+        },
+        {
+          "id": "AT-5",
+          "title": "Failure"
+        },
+        {
+          "id": "AT-6",
+          "title": "Missing layout"
         }
       ]
     }
