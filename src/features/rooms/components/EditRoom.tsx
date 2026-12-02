@@ -50,7 +50,9 @@ export function EditRoom({ room, placedItems, savedLayouts }: EditRoomProps) {
       <DialogContent showCloseButton={!saving}>
         <DialogHeader>
           <DialogTitle>Edit room</DialogTitle>
-          <DialogDescription>Change the name or the dimensions in centimetres.</DialogDescription>
+          <DialogDescription>
+            Change the name, the dimensions in centimetres or the budget in euros.
+          </DialogDescription>
         </DialogHeader>
         <EditRoomForm
           room={room}

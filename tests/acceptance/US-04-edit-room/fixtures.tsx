@@ -29,6 +29,7 @@ export const room: Room = {
   city: null,
   latitude: null,
   longitude: null,
+  budgetCents: null,
 }
 
 /** A 200 × 90 cm sofa against the top wall: it needs a room at least 200 cm wide. */

@@ -17,6 +17,8 @@ export const ROOM_SELECT = {
   city: { select: CITY_SELECT },
   latitude: true,
   longitude: true,
+  // US-12b: the room's budget in cents, or null.
+  budgetCents: true,
 } as const
 
 /** US-02: every room, newest first. Used by GET /api/rooms and the /rooms page. */
@@ -53,7 +55,10 @@ export async function deleteRoom(id: number): Promise<boolean> {
   return count > 0
 }
 
-/** US-04: saves the new name and dimensions. The updated room, or null if it does not exist. */
+/**
+ * US-04: saves the new name and dimensions; US-12b: and the budget when the body has one (null
+ * removes it). The updated room, or null if it does not exist.
+ */
 export async function updateRoom(id: number, input: UpdateRoomInput): Promise<Room | null> {
   const { count } = await getDb().room.updateMany({ where: { id }, data: input })
   return count > 0 ? findRoomById(id) : null

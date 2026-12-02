@@ -30,6 +30,7 @@ export const studio: Room = {
   city: null,
   latitude: null,
   longitude: null,
+  budgetCents: null,
 }
 
 /** The room plan with `items` in its unsaved draft, as the room page shows it. */

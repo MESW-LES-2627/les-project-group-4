@@ -29,6 +29,7 @@ export const room: Room = {
   city: null,
   latitude: null,
   longitude: null,
+  budgetCents: null,
 }
 
 export const sofa: PlacedItem = {

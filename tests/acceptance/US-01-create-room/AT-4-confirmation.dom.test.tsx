@@ -14,6 +14,7 @@ const createdRoom: Room = {
   city: null,
   latitude: null,
   longitude: null,
+  budgetCents: null,
 }
 
 /** Replaces the browser's fetch, so the form talks to a fake API instead of a server. */

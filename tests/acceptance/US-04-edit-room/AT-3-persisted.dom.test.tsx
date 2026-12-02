@@ -38,6 +38,8 @@ describe(
         name: 'Guest room',
         widthCm: 280,
         lengthCm: 400,
+        // US-12b: the form always sends the budget; this room has none, so null.
+        budgetCents: null,
       })
       expect(router.refresh).toHaveBeenCalledTimes(1)
       expect(editForm()).not.toBeInTheDocument()

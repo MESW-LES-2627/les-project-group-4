@@ -40,10 +40,25 @@ export const createRoomSchema = z
 export type CreateRoomInput = z.infer<typeof createRoomSchema>
 
 /**
+ * US-12b: a room's budget in whole cents (the same unit as Item.priceCents), or null for no
+ * budget. Above 0, like the CHECK in the room_budget_check migration.
+ */
+const budgetCents = z
+  .int({ error: 'must be a whole number of cents' })
+  .positive({ error: 'must be greater than 0' })
+  .max(MAX_INT, { error: 'is too large' })
+  .nullable()
+
+/**
  * US-04: the body of PATCH /api/rooms/[id]. The edit form always sends the name and both
  * dimensions, with the same rules as create (AT-2). The location is not edited here.
+ * US-12b AT-1: plus the budget. null removes it; leaving it out keeps the stored one, so a
+ * client that does not know the budget cannot wipe it.
  */
-export const updateRoomSchema = z.object(roomFields, { error: 'must be a JSON object' })
+export const updateRoomSchema = z.object(
+  { ...roomFields, budgetCents: budgetCents.optional() },
+  { error: 'must be a JSON object' },
+)
 
 export type UpdateRoomInput = z.infer<typeof updateRoomSchema>
 
