@@ -22,6 +22,11 @@ export interface UpdateRoomRequest {
   name: string
   widthCm: number
   lengthCm: number
+  /**
+   * US-12b: the budget in whole cents, or null to remove it. Left out, the stored budget is
+   * kept (the edit form always sends it).
+   */
+  budgetCents?: number | null
 }
 
 /** Body returned by POST /api/rooms with 201 Created, GET /api/rooms and GET /api/rooms/[id]. */
@@ -35,6 +40,8 @@ export interface Room {
   /** US-15: the browser's coordinates when the user chose "Use my location", otherwise null. */
   latitude: number | null
   longitude: number | null
+  /** US-12b: the room's budget in whole cents, or null when it has none. */
+  budgetCents: number | null
 }
 
 /** US-13: one placed item in the body of POST /api/rooms/[id]/layouts. Sizes and price come from the catalog. */

@@ -13,6 +13,7 @@ const room: Room = {
   city: { id: 1, name: 'Porto', latitude: 41.1579, longitude: -8.6291 },
   latitude: null,
   longitude: null,
+  budgetCents: null,
 }
 
 describe(

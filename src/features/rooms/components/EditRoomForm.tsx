@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LoaderCircle, TriangleAlert } from 'lucide-react'
 
 import { TextField } from '@/components/form/TextField'
@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import type { PlacedItem } from '@/features/plan/model/layout'
 import { useRoomForm } from '@/features/rooms/hooks/useRoomForm'
 import { useUpdateRoom } from '@/features/rooms/hooks/useUpdateRoom'
+import { budgetFieldText, parseBudgetInput } from '@/features/rooms/model/roomBudget'
 import {
   describeItemsOutside,
   findItemsOutside,
@@ -36,6 +37,9 @@ interface EditRoomFormProps {
  * uses the create-room validation, so nothing is sent while a field is invalid (AT-2). Saving
  * is useUpdateRoom (AT-3). Dimensions that would leave placed items outside the room, in the
  * current plan or in a saved layout, ask for confirmation first (AT-4).
+ * US-12b AT-1: also the room's budget, in euros. It is not a create-room field, so it is kept
+ * here rather than in useRoomForm (shared with CreateRoomForm). Empty means no budget, and
+ * clearing a stored budget sends null, which removes it.
  */
 export function EditRoomForm({
   room,
@@ -46,6 +50,17 @@ export function EditRoomForm({
   onCancel,
 }: EditRoomFormProps) {
   const form = useRoomForm(toRoomFormValues(room))
+  // US-12b: the budget field, pre-filled from the room ("600", "1250,50" or empty).
+  const [budgetText, setBudgetText] = useState(() => budgetFieldText(room.budgetCents))
+  const [budgetTouched, setBudgetTouched] = useState(false)
+  const [budgetSubmitted, setBudgetSubmitted] = useState(false)
+  const [budgetServerError, setBudgetServerError] = useState<string | null>(null)
+  const budgetRef = useRef<HTMLInputElement>(null)
+  const budget = parseBudgetInput(budgetText)
+  // Like the other fields: shown once the field was left or the form was submitted.
+  const budgetError =
+    budgetServerError ??
+    (!budget.ok && (budgetTouched || budgetSubmitted) ? budget.message : undefined)
   // AT-4: the request waiting for "Save anyway", with the warning to show.
   const [pending, setPending] = useState<{ request: UpdateRoomRequest; lines: string[] } | null>(
     null,
@@ -54,6 +69,11 @@ export function EditRoomForm({
     onFieldErrors: (errors) => {
       setPending(null)
       form.applyServerErrors(errors)
+    },
+    onBudgetError: (message) => {
+      setPending(null)
+      setBudgetServerError(message)
+      budgetRef.current?.focus()
     },
     onSaved,
   })
@@ -79,17 +99,28 @@ export function EditRoomForm({
       aria-label="Edit room"
       className="grid gap-3"
       noValidate
-      onSubmit={form.handleSubmit((values) => {
-        const request = toUpdateRoomRequest(values)
-        if (request === null) return
-        const report = findItemsOutside(placedItems, savedLayouts, room, request)
-        if (hasItemsOutside(report)) {
-          clearError()
-          setPending({ request, lines: describeItemsOutside(report) })
-          return
-        }
-        return save(request)
-      })}
+      onSubmit={(event) => {
+        setBudgetSubmitted(true)
+        form.handleSubmit((values) => {
+          // The room fields are valid here (useRoomForm focuses the first invalid one
+          // otherwise); the budget field comes after them, so it is checked last.
+          if (!budget.ok) {
+            budgetRef.current?.focus()
+            return
+          }
+          const fields = toUpdateRoomRequest(values)
+          if (fields === null) return
+          // Always sent: null removes a stored budget.
+          const request: UpdateRoomRequest = { ...fields, budgetCents: budget.budgetCents }
+          const report = findItemsOutside(placedItems, savedLayouts, room, request)
+          if (hasItemsOutside(report)) {
+            clearError()
+            setPending({ request, lines: describeItemsOutside(report) })
+            return
+          }
+          return save(request)
+        })(event)
+      }}
     >
       <TextField
         {...fieldProps('name')}
@@ -119,6 +150,23 @@ export function EditRoomForm({
           required
         />
       </div>
+
+      <TextField
+        id="room-budget"
+        name="budget"
+        label="Budget in euros (optional)"
+        inputMode="decimal"
+        autoComplete="off"
+        value={budgetText}
+        error={budgetError}
+        inputRef={budgetRef}
+        onValueChange={(value) => {
+          setPending(null)
+          setBudgetServerError(null)
+          setBudgetText(value)
+        }}
+        onBlur={() => setBudgetTouched(true)}
+      />
 
       {pending !== null ? (
         <Alert>

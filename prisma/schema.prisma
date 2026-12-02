@@ -25,6 +25,10 @@ model Room {
   latitude  Float?
   longitude Float?
 
+  // US-12b: the room's budget in whole cents (like Item.priceCents), or null for no budget.
+  // A CHECK in the migration keeps it above 0.
+  budgetCents Int? @map("budget_cents")
+
   // US-13: deleting a room deletes its saved layouts (and, through them, their items).
   layouts Layout[]
 

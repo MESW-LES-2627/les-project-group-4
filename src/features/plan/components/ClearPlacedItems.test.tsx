@@ -33,6 +33,7 @@ const room: Room = {
   city: null,
   latitude: null,
   longitude: null,
+  budgetCents: null,
 }
 
 function placed(id: string): PlacedItem {

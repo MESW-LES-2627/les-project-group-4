@@ -18,6 +18,7 @@ const room: Room = {
   city: { id: 1, name: 'Porto', latitude: 41.1579, longitude: -8.6291 },
   latitude: null,
   longitude: null,
+  budgetCents: null,
 }
 
 /** Calls the handler the way Next.js does: `params` is a Promise. */
@@ -59,6 +60,7 @@ describe(
         city: expect.any(Object),
         latitude: null,
         longitude: null,
+        budgetCents: null,
       } satisfies Record<keyof Room, unknown>)
     })
 
