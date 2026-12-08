@@ -37,6 +37,9 @@ Must that is not in the point total cannot stay in the milestone.
 selected items and turns a sentence into catalog filters, with an honest
 fallback — and make the E2E suite gate the full-stack flows.
 
+Board snapshots: [board-comparison.md](board-comparison.md) records the before
+board (8 Dec, planning) and the target for the after board (18 Dec, closeout).
+
 ## Public cut — not in Iteration 4
 
 | Issue | Points | Why it is not here | Where it goes |
