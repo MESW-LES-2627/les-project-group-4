@@ -98,10 +98,23 @@ Delivered in Iteration 3:
 
 O3 is complete. Explicitly not done in Iter 3, and where they went:
 
-- US-19 (#96), update a saved layout → Iter 4 backlog
+- US-19 (#96), update a saved layout → Iter 5
 - US-17 (#39), nearest stores     → Iter 4
 - US-16 (#38) and US-18 (#45), natural-language filters → Iter 4
-- The old manual ATs (US-09b, US-13b/US-14b, US-07) → Iter 4
+- The old manual ATs (US-09b, US-13b/US-14b, US-07) → Iter 5
+
+## Iteration 4 - Public cut
+
+Committed in Iteration 4 (42 points):
+
+- US-16 and US-18 (O5, natural-language filters and the honest fallback).
+- US-17 (O2, nearby stores for the selected items).
+- CH-07a/CH-07b (Playwright E2E harness, traceability and lifecycle coverage).
+
+Explicitly not in Iteration 4, and where they went:
+
+- CH-08a/CH-08b (SonarQube Cloud setup and the blocking gate) → Iteration 5.
+- US-19 (update a saved layout) → Iteration 5.
 
 ## Full backlog
 
@@ -124,6 +137,7 @@ O3 is complete. Explicitly not done in Iter 3, and where they went:
 | US-16 | As a user, I can type "Nordic bedroom under €500" and get filters.  | O5      | Must     | 4    |
 | US-17 | As a user, I can see the stores nearest to my room's location that stock an item. | O2      | Must   | 4    |
 | US-18 | As a user, if my sentence can't be understood, I'm told and can still filter manually. | O5      | Must     | 4    |
+| US-19 | As a user, I can update a saved layout I previously opened.         | O4      | Should   | 5    |
 
 ## Iteration 0 slice
 

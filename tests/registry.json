@@ -189,7 +189,7 @@
         },
         {
           "id": "AT-6",
-          "title": "Registry and no new CI job"
+          "title": "Registry and CI wiring"
         }
       ]
     },
@@ -216,6 +216,98 @@
         {
           "id": "AT-5",
           "title": "Strategy documented"
+        }
+      ]
+    },
+    "CH-07a": {
+      "issue": 115,
+      "title": "Add the Playwright harness, an isolated E2E database and a CI job",
+      "ats": [
+        {
+          "id": "AT-1",
+          "title": "Harness"
+        },
+        {
+          "id": "AT-2",
+          "title": "Isolated database"
+        },
+        {
+          "id": "AT-3",
+          "title": "CI job"
+        },
+        {
+          "id": "AT-4",
+          "title": "CH-05 gate updated"
+        },
+        {
+          "id": "AT-5",
+          "title": "Runnable by a newcomer"
+        }
+      ]
+    },
+    "CH-07b": {
+      "issue": 116,
+      "title": "Count the E2E specs in US/AT traceability and cover the room lifecycle",
+      "ats": [
+        {
+          "id": "AT-1",
+          "title": "Scanner reads Playwright specs"
+        },
+        {
+          "id": "AT-2",
+          "title": "Tag enforcement"
+        },
+        {
+          "id": "AT-3",
+          "title": "Lifecycle specs and retired overrides"
+        },
+        {
+          "id": "AT-4",
+          "title": "Traceability documented"
+        }
+      ]
+    },
+    "CH-08a": {
+      "issue": 118,
+      "title": "Set up SonarQube Cloud and a coverage-aware advisory analysis job",
+      "ats": [
+        {
+          "id": "AT-1",
+          "title": "Analysis scope"
+        },
+        {
+          "id": "AT-2",
+          "title": "Coverage and test reports"
+        },
+        {
+          "id": "AT-3",
+          "title": "Advisory CI job"
+        },
+        {
+          "id": "AT-4",
+          "title": "Local run documented"
+        }
+      ]
+    },
+    "CH-08b": {
+      "issue": 119,
+      "title": "Turn the SonarQube Cloud quality gate into a required CI check",
+      "ats": [
+        {
+          "id": "AT-1",
+          "title": "Blocking gate"
+        },
+        {
+          "id": "AT-2",
+          "title": "Required check"
+        },
+        {
+          "id": "AT-3",
+          "title": "New-code baseline"
+        },
+        {
+          "id": "AT-4",
+          "title": "Rollout documented"
         }
       ]
     },
