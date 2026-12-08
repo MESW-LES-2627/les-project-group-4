@@ -14,22 +14,22 @@ the screenshot at the close and replace the placeholder below).
 
 | Column      | Before | After (target) | Change |
 | ----------- | :----: | :------------: | ------ |
-| Backlog     |   5    |       5        | -      |
+| Backlog     |   5    |       4        | -1     |
 | Ready       |   5    |       0        | -5     |
 | In progress |   0    |       0        | -      |
 | In review   |   0    |       0        | -      |
-| Done        |   38   |       43       | +5     |
+| Done        |   38   |       44       | +6     |
 | **Total**   | **48** |     **48**     | **-**  |
 
 The before board is the first board in the project where **Ready is exactly the
-commitment**: five cards, **42 estimate points**. That is the Iteration 3 retro
-action — the board and `docs/iterations/4/estimation.md` agree on day one.
+commitment**: **42 estimate points** across five cards (plus the CH-07 parent
+container). That is the Iteration 3 retro action — the board and
+`docs/iterations/4/estimation.md` agree on day one.
 
-If the iteration closes honestly, all five Ready cards move to `Done`, and
-`Ready`, `In progress` and `In review` are empty. The five Backlog cards stay:
-the three cut items (US-19, CH-08a, CH-08b) and the two parent containers
-(CH-07, CH-08). The column count does not change because nothing is added or
-removed, only moved.
+If the iteration closes honestly, the five committed cards and the CH-07 parent
+move to `Done`, and `Ready`, `In progress` and `In review` are empty. The four
+Backlog cards stay: the three cut items (US-19, CH-08a, CH-08b) and the CH-08
+parent. The total stays 48; Backlog loses the CH-07 parent and Done gains it.
 
 ## Estimate totals
 
@@ -67,27 +67,27 @@ Fill the `Linked PR(s)` column at the closeout, the way Iterations 2 and 3 did.
 | #118 | CH-08a: Set up SonarQube Cloud and a coverage-aware advisory analysis job | 8 | Iteration 5 | Quality tooling, not an MVP outcome |
 | #119 | CH-08b: Turn the SonarQube Cloud quality gate into a required CI check | 5 | Iteration 5 | Depends on CH-08a |
 | #120 | CH-08: SonarQube Cloud code-quality gate | — | Iteration 5 | Parent container |
-| #117 | CH-07: Playwright end-to-end suite | — | Iteration 4 | Parent container; move it with its children |
 
-#117 is a parent in `Backlog` while its children #115 and #116 are in `Ready`.
-It carries no estimate, so the 42-point total is correct, but the board
-understates the E2E track. **Recommended:** move #117 to `Ready` at the start
-(or `In progress` once the work starts) so the parent sits with its children.
-If it also moves to `Done` when they close, `Backlog` becomes 4 and `Done`
-becomes 44; the estimate totals do not change because parents have no estimate.
+#117 is not in this table. The planning snapshot shows it in `Backlog` with 0/2
+while its children #115 and #116 were in `Ready`; it was moved to `Ready` on
+8 Dec, after the snapshot, so the parent sits with its children. It carries no
+estimate, so the 42-point total is unchanged. When #115 and #116 close, move
+#117 to `Done` as well; `Backlog` becomes 4 and `Done` becomes 44.
 
 ## Before observations
 
-- **The board and the commitment match.** `Ready` is 5 cards / 42 points, the
-  same five cards and the same total as `docs/iterations/4/estimation.md`.
+- **The board and the commitment match.** `Ready` holds the five committed cards
+  and **42 estimate points**, the same five cards and the same total as
+  `docs/iterations/4/estimation.md`.
 - **The cut is visible.** The 18 points in `Backlog` are exactly CH-08a (8),
   CH-08b (5) and US-19 (5). Nothing uncommitted sits in `Ready`.
 - **No work is in flight.** The snapshot is a planning snapshot taken before the
   first card is pulled, so `In progress` and `In review` are empty. As in
   Iterations 1–3, the two boundary snapshots do not show the work flowing
   through those columns; the retro covers that.
-- **The parent is the one inconsistency.** #117 is in `Backlog` with 0/2 while
-  its children are committed. Fix it at the start, not at the close.
+- **The parent was the one inconsistency.** The snapshot shows #117 in `Backlog`
+  with 0/2 while its children were committed. It was moved to `Ready` on 8 Dec,
+  after the snapshot, so the E2E track is visible beside its children.
 
 ## What would fail the comparison
 
