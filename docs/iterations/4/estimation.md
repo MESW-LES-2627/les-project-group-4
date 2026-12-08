@@ -21,17 +21,19 @@ is the commitment, and nothing outside it stays in the milestone.
 
 ## Commitment — 42 points
 
-| Issue | Story | Outcome | Priority | Points | Track |
-| --- | --- | --- | --- | ---: | --- |
-| [#39](https://github.com/MESW-LES-2627/les-project-group-4/issues/39) | US-17 nearby stores stocking selected items | O2 | Must | 13 | A — stores |
-| [#38](https://github.com/MESW-LES-2627/les-project-group-4/issues/38) | US-16 natural-language filter input | O5 | Must | 13 | B — language |
-| [#45](https://github.com/MESW-LES-2627/les-project-group-4/issues/45) | US-18 fallback when a sentence is not understood | O5 | Must | 3 | B — language |
-| [#115](https://github.com/MESW-LES-2627/les-project-group-4/issues/115) | CH-07a Playwright harness, isolated database and CI job | quality | Should | 8 | C — E2E |
-| [#116](https://github.com/MESW-LES-2627/les-project-group-4/issues/116) | CH-07b E2E traceability and room-lifecycle coverage | quality | Should | 5 | C — E2E |
-| | **Committed total** | | | **42** | |
+| Issue | Story | Outcome | Priority | Points | Owner | Track |
+| --- | --- | --- | --- | ---: | --- | --- |
+| [#39](https://github.com/MESW-LES-2627/les-project-group-4/issues/39) | US-17 nearby stores stocking selected items | O2 | Must | 13 | João | A — stores |
+| [#38](https://github.com/MESW-LES-2627/les-project-group-4/issues/38) | US-16 natural-language filter input | O5 | Must | 13 | Nicolas | B1 — parser |
+| [#45](https://github.com/MESW-LES-2627/les-project-group-4/issues/45) | US-18 fallback when a sentence is not understood | O5 | Must | 3 | Francisca | B2 — fallback |
+| [#115](https://github.com/MESW-LES-2627/les-project-group-4/issues/115) | CH-07a Playwright harness, isolated database and CI job | quality | Should | 8 | Francisca | C — E2E |
+| [#116](https://github.com/MESW-LES-2627/les-project-group-4/issues/116) | CH-07b E2E traceability and room-lifecycle coverage | quality | Should | 5 | Francisca | C — E2E |
+| | **Committed total** | | | **42** | **Francisca 16 · Nicolas 13 · João 13** | |
 
 **All three Must stories are in the commitment.** The retro rule is explicit: a
-Must that is not in the point total cannot stay in the milestone.
+Must that is not in the point total cannot stay in the milestone. The load is
+**Francisca 16** (US-18 + CH-07a + CH-07b), **Nicolas 13** (US-16) and
+**João 13** (US-17). Francisca owns one user story, not only chores.
 
 **Sprint goal:** close O2 and O5 — a user sees the nearby stores that stock the
 selected items and turns a sentence into catalog filters, with an honest
@@ -55,11 +57,12 @@ estimate.
 
 ## Tracks
 
-| Track | Work | Main files | Risk |
-| --- | --- | --- | --- |
-| **A — Stores (13)** | `Store` model, migration, seeded stores, distance from the room's location, stores API/view, no-location and empty states, sample-data label | `prisma/schema.prisma`, a new migration, `prisma/seed-data/`, `src/features/locations/model/`, a stores feature or catalog extension | **Highest.** One migration and one new data model. Start day 1. |
-| **B — Language (16)** | Deterministic sentence → filters mapper with tests, catalog integration, then US-18's fallback and the manual-filter proof | `src/features/catalog/model/`, `schema.ts`, `api.ts`, `CatalogBrowser.tsx`, `hooks/useCatalogItems.ts` | Scope creep into layout generation. The boundary is "filters only". |
-| **C — E2E (13)** | Playwright config, `furnimi_e2e`, CI job, smoke + create-room specs, then CH-07b traceability and lifecycle specs | `playwright.config.ts`, `tests/e2e/`, `.github/workflows/ci.yml`, `tools/acceptance/`, the CH-05/AT-6 test | CI and database setup. Timebox CH-07a. |
+| Track | Owner | Work | Main files | Risk |
+| --- | --- | --- | --- | --- |
+| **A — Stores (13)** | **João** | `Store` model, migration, seeded stores, distance from the room's location, stores API/view, no-location and empty states, sample-data label | `prisma/schema.prisma`, a new migration, `prisma/seed-data/`, `src/features/locations/model/`, a stores feature or catalog extension | **Highest.** One migration and one new data model. Start day 1. |
+| **B1 — Parser (13)** | **Nicolas** | Deterministic sentence → filters mapper with tests, catalog schema/API integration, applied filters, the "filters only" guard | `src/features/catalog/model/`, `schema.ts`, `api.ts`, `hooks/useCatalogItems.ts` | Scope creep into layout generation. The boundary is "filters only". |
+| **B2 — Fallback (3)** | **Francisca** | US-18's fallback message, the manual-filter proof and its tests; starts after B1 freezes the parser contract | `CatalogBrowser.tsx`, a fallback component, US-18 tests | Shares `CatalogBrowser` with B1. Sequence B1 first and keep the fallback in its own component. |
+| **C — E2E (13)** | **Francisca** | Playwright config, `furnimi_e2e`, CI job, smoke + create-room specs, then CH-07b traceability and lifecycle specs | `playwright.config.ts`, `tests/e2e/`, `.github/workflows/ci.yml`, `tools/acceptance/`, the CH-05/AT-6 test | CI and database setup. Timebox CH-07a. |
 
 CH-07a must also rewrite `tests/acceptance/CH-05-dom-harness/AT-6-registry-and-ci.test.ts`
 and edit CH-05/AT-6 on issue #66, or its PR stays red on the "no browser runner"
@@ -72,8 +75,8 @@ registry is synced.
 | --- | --- |
 | **9 Dec (day 1)** | Refinement of US-16/17/19; board `Ready` total is 42; `acceptance:sync` committed; CH-07a first commit. |
 | **11 Dec** | US-17 schema + seed + API merged; US-16 mapper + API merged; CH-07a smoke spec green locally. |
-| **12 Dec** | Mid-iteration demo: one Must flow end to end on `develop`. |
-| **15 Dec** | US-17 UI + distance done; US-16 UI integration done; US-18 in review; CH-07a merged; CH-07b started. |
+| **12 Dec** | Mid-iteration demo: one Must flow end to end on `develop`. US-16's parser contract is frozen so US-18 can start. |
+| **15 Dec** | US-17 UI + distance done; US-16 merged; US-18 in review; CH-07a merged; CH-07b started. |
 | **17 Dec** | All Must stories and CH-07b merged or in review. **No new Must after 10 Dec.** |
 | **18 Dec** | `develop` release, non-author walkthrough, retro, `develop → main`, `iter-4` tag. |
 
@@ -83,6 +86,7 @@ registry is synced.
 | --- | --- |
 | **US-17 grows past 13** | Spike the `Store` model on day 1. If it needs a split, split into `a` (schema/seed/API) and `b` (UI) at refinement, not in the last week. |
 | **US-16 becomes an LLM story** | Keep a deterministic mapper. AT-5 is the boundary: no layout, no placement, filters only. If an LLM is used, it is optional and must fall back honestly. |
+| **US-16 and US-18 share `CatalogBrowser`** | Freeze the parser contract by 12 Dec, merge US-16 first, and keep US-18's fallback in its own component. If CH-07a slips, US-18 (Must) takes priority and CH-07b moves to Iteration 5. |
 | **CH-07a CI/DB debugging eats the iteration** | Timebox CH-07a to 15 Dec. If the E2E database/CI is not green, merge CH-07a alone and move CH-07b to Iteration 5. |
 | **Back-loading** | The two Must tracks start day 1; mid-iteration demo on 12 Dec; every PR reviewed by a non-author; no new Must after 10 Dec. |
 | **Registry drift** | `acceptance:sync` is a day-1 task, not a last-PR task. The CH-07/CH-08 issues made the registry stale; it is synced now. |
