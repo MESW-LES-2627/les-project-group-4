@@ -38,6 +38,11 @@ tmp/
 # JSON and JUnit reports written by the acceptance and coverage commands
 /reports/
 
+# Playwright HTML report, per-test artefacts and blob report
+/playwright-report/
+/test-results/
+/blob-report/
+
 # vercel project link (team/project IDs; machine-specific)
 .vercel/
 
