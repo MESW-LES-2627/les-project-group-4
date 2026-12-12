@@ -46,13 +46,13 @@ board (8 Dec, planning) and the target for the after board (18 Dec, closeout).
 
 | Issue | Points | Why it is not here | Where it goes |
 | --- | ---: | --- | --- |
-| [#118](https://github.com/MESW-LES-2627/les-project-group-4/issues/118) CH-08a | 8 | Sonar is quality tooling, not an MVP outcome. One infrastructure track (CH-07) is enough for this iteration. | Iteration 5 |
-| [#119](https://github.com/MESW-LES-2627/les-project-group-4/issues/119) CH-08b | 5 | Depends on CH-08a. | Iteration 5 |
-| [#96](https://github.com/MESW-LES-2627/les-project-group-4/issues/96) US-19 | 5 | O4 is already complete; update-in-place is a Should. | Iteration 5, or pulled if the Must track is green by 15 Dec |
+| [#118](https://github.com/MESW-LES-2627/les-project-group-4/issues/118) CH-08a | 8 | Sonar is quality tooling, not an MVP outcome. One infrastructure track (CH-07) is enough for this iteration. | not delivered (post-MVP backlog) |
+| [#119](https://github.com/MESW-LES-2627/les-project-group-4/issues/119) CH-08b | 5 | Depends on CH-08a. | not delivered (post-MVP backlog) |
+| [#96](https://github.com/MESW-LES-2627/les-project-group-4/issues/96) US-19 | 5 | O4 is already complete; update-in-place is a Should. | not delivered (post-MVP backlog), unless pulled in if the Must track is green by 15 Dec |
 
 `tests/registry.json` is synced. CH-07a/CH-07b and CH-08a/CH-08b are in the
-registry; CH-08a/CH-08b are not started, so `acceptance:check` ignores their ATs
-until the Iteration 5 work begins. The parent issues #117 and #120 carry no
+registry; CH-08a/CH-08b are not started, so `acceptance:check` ignores their ATs.
+They are not delivered (post-MVP backlog). The parent issues #117 and #120 carry no
 estimate.
 
 ## Tracks
@@ -86,15 +86,22 @@ registry is synced.
 | --- | --- |
 | **US-17 grows past 13** | Spike the `Store` model on day 1. If it needs a split, split into `a` (schema/seed/API) and `b` (UI) at refinement, not in the last week. |
 | **US-16 becomes an LLM story** | Keep a deterministic mapper. AT-5 is the boundary: no layout, no placement, filters only. If an LLM is used, it is optional and must fall back honestly. |
-| **US-16 and US-18 share `CatalogBrowser`** | Freeze the parser contract by 12 Dec, merge US-16 first, and keep US-18's fallback in its own component. If CH-07a slips, US-18 (Must) takes priority and CH-07b moves to Iteration 5. |
-| **CH-07a CI/DB debugging eats the iteration** | Timebox CH-07a to 15 Dec. If the E2E database/CI is not green, merge CH-07a alone and move CH-07b to Iteration 5. |
+| **US-16 and US-18 share `CatalogBrowser`** | Freeze the parser contract by 12 Dec, merge US-16 first, and keep US-18's fallback in its own component. If CH-07a slips, US-18 (Must) takes priority and CH-07b is not delivered (post-MVP backlog). |
+| **CH-07a CI/DB debugging eats the iteration** | Timebox CH-07a to 15 Dec. If the E2E database/CI is not green, merge CH-07a alone; CH-07b is then not delivered (post-MVP backlog). |
 | **Back-loading** | The two Must tracks start day 1; mid-iteration demo on 12 Dec; every PR reviewed by a non-author; no new Must after 10 Dec. |
 | **Registry drift** | `acceptance:sync` is a day-1 task, not a last-PR task. The CH-07/CH-08 issues made the registry stale; it is synced now. |
 
-## Iteration 5 preview
+## Release and hardening
 
-The final iteration is deliberately lighter because the release, the
-non-author walkthrough and `CLAIM.md` are non-negotiable DoD items.
+The walkthrough, the `stories.md` final cut, `CLAIM.md`, the retro, the AI log
+and doc fixes can happen at any point in the iteration. Only the last steps are
+fixed: `develop → main`, the production smoke test and the final tag on 18
+December. It is DoD work, not a story, so it carries no estimate.
+
+## Not delivered (post-MVP backlog)
+
+These items are not delivered. They are listed here so the cut is public, not
+silent.
 
 | Item | Points |
 | --- | ---: |
@@ -102,8 +109,6 @@ non-author walkthrough and `CLAIM.md` are non-negotiable DoD items.
 | CH-08b blocking quality gate | 5 |
 | US-19 update a saved layout | 5 |
 | Manual AT cleanup: US-07, US-09b, US-13b, US-14b overrides | 5 |
-| Release/hardening: walkthrough, `stories.md` final cut, `CLAIM.md`, retro, AI log, `develop → main`, production smoke, final tag | 8 |
-| **Total** | **31** + buffer |
 
-If any Must slips from Iteration 4, it goes first in Iteration 5 and US-19,
-CH-08 or the extra cleanup is cut publicly.
+If a Must slips, it is cut publicly in `stories.md` and `CLAIM.md` with what
+is missing.
