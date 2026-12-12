@@ -1,11 +1,19 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { LoaderCircle, TriangleAlert } from 'lucide-react'
 
 import { TextField } from '@/components/form/TextField'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { LocationField } from '@/features/locations/components/LocationField'
+import {
+  isSameLocation,
+  toLocationInput,
+  toLocationUpdateRequest,
+} from '@/features/locations/model/location'
+import type { RoomLocationInput } from '@/features/locations/schema'
+import type { City } from '@/features/locations/types'
 import type { PlacedItem } from '@/features/plan/model/layout'
 import { useRoomForm } from '@/features/rooms/hooks/useRoomForm'
 import { useUpdateRoom } from '@/features/rooms/hooks/useUpdateRoom'
@@ -25,6 +33,8 @@ import type { LayoutWithItems, Room, UpdateRoomRequest } from '@/features/rooms/
 
 interface EditRoomFormProps {
   room: Room
+  /** US-04b: the seeded cities for the location field, or null when they could not be loaded. */
+  cities: City[] | null
   placedItems: readonly PlacedItem[]
   savedLayouts: readonly LayoutWithItems[]
   onSavingChange: (saving: boolean) => void
@@ -40,9 +50,13 @@ interface EditRoomFormProps {
  * US-12b AT-1: also the room's budget, in euros. It is not a create-room field, so it is kept
  * here rather than in useRoomForm (shared with CreateRoomForm). Empty means no budget, and
  * clearing a stored budget sends null, which removes it.
+ * US-04b: also the room's location, with the create-room location field (US-15). It is sent
+ * only when it changed, so an edit that leaves it alone keeps the stored one (AT-5); "No
+ * location" sends nulls, which remove it (AT-4).
  */
 export function EditRoomForm({
   room,
+  cities,
   placedItems,
   savedLayouts,
   onSavingChange,
@@ -57,6 +71,18 @@ export function EditRoomForm({
   const [budgetServerError, setBudgetServerError] = useState<string | null>(null)
   const budgetRef = useRef<HTMLInputElement>(null)
   const budget = parseBudgetInput(budgetText)
+  // US-04b: the location field, pre-filled from the room (a city, coordinates or nothing).
+  const savedLocation = useMemo(() => toLocationInput(room), [room])
+  const [location, setLocation] = useState<RoomLocationInput>(savedLocation)
+  const [isLocating, setIsLocating] = useState(false)
+  const [locationError, setLocationError] = useState<string | null>(null)
+  // The room's own city is always an option, even when the city list could not be loaded.
+  const cityOptions = useMemo(() => {
+    const list = cities ?? []
+    const city = room.city
+    if (city === null || list.some((option) => option.id === city.id)) return list
+    return [city, ...list]
+  }, [cities, room.city])
   // Like the other fields: shown once the field was left or the form was submitted.
   const budgetError =
     budgetServerError ??
@@ -74,6 +100,10 @@ export function EditRoomForm({
       setPending(null)
       setBudgetServerError(message)
       budgetRef.current?.focus()
+    },
+    onLocationError: (message) => {
+      setPending(null)
+      setLocationError(message)
     },
     onSaved,
   })
@@ -102,6 +132,8 @@ export function EditRoomForm({
       onSubmit={(event) => {
         setBudgetSubmitted(true)
         form.handleSubmit((values) => {
+          // US-04b: no saving while "Use my location" is still waiting for the browser.
+          if (isLocating) return
           // The room fields are valid here (useRoomForm focuses the first invalid one
           // otherwise); the budget field comes after them, so it is checked last.
           if (!budget.ok) {
@@ -111,7 +143,12 @@ export function EditRoomForm({
           const fields = toUpdateRoomRequest(values)
           if (fields === null) return
           // Always sent: null removes a stored budget.
-          const request: UpdateRoomRequest = { ...fields, budgetCents: budget.budgetCents }
+          const request: UpdateRoomRequest = {
+            ...fields,
+            budgetCents: budget.budgetCents,
+            // US-04b: only a changed location is sent; left out, the stored one is kept.
+            ...(isSameLocation(location, savedLocation) ? {} : toLocationUpdateRequest(location)),
+          }
           const report = findItemsOutside(placedItems, savedLayouts, room, request)
           if (hasItemsOutside(report)) {
             clearError()
@@ -168,6 +205,20 @@ export function EditRoomForm({
         onBlur={() => setBudgetTouched(true)}
       />
 
+      <LocationField
+        id="edit-room-location"
+        cities={cityOptions}
+        value={location}
+        onChange={(next) => {
+          setPending(null)
+          setLocationError(null)
+          setLocation(next)
+        }}
+        onLocatingChange={setIsLocating}
+        serverError={locationError}
+        citiesFailed={cities === null}
+      />
+
       {pending !== null ? (
         <Alert>
           <TriangleAlert aria-hidden="true" />
@@ -209,7 +260,7 @@ export function EditRoomForm({
             <Button type="button" variant="outline" disabled={isSaving} onClick={onCancel}>
               Cancel
             </Button>
-            <Button type="submit" aria-busy={isSaving} disabled={isSaving}>
+            <Button type="submit" aria-busy={isSaving} disabled={isSaving || isLocating}>
               {isSaving ? (
                 <>
                   <LoaderCircle className="animate-spin" aria-hidden="true" />
