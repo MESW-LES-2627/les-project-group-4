@@ -1,13 +1,13 @@
 // CH-02: sample catalog and cities for development, staging and demos.
 // Every row has a stable `slug`: the seed upserts by slug, so running it again
 // updates rows in place and never duplicates them or breaks saved layouts.
-// All retailers and items are fictional SAMPLE DATA (the UI labels them as such).
-// Physical stores are NOT seeded: they arrive with US-17 in Iteration 4 and are
-// linked to items through `source`.
+// All retailers, items and stores are fictional SAMPLE DATA (the UI labels them as such).
+// US-17a: physical stores are linked to items through `source`: a store stocks every
+// item its retailer sells.
 
 import type { ItemCategory } from '../../src/features/catalog/model/catalog'
 
-/** Fictional retailers. A retailer can have many physical shops (added in Iteration 4). */
+/** Fictional retailers. A retailer can have many physical shops (SEED_STORES, US-17a). */
 export const SAMPLE_SOURCES = ['sample-nordic-home', 'sample-casa-moderna', 'sample-atelier-classico'] as const
 export type SampleSource = (typeof SAMPLE_SOURCES)[number]
 
@@ -33,10 +33,26 @@ export interface SeedItem {
   priceCents: number
   styleTags: string[]
   roomTypeTags: string[]
-  /** Key of the (fictional) retailer that sells the item. Iteration 4 links Store rows by it. */
+  /** Key of the (fictional) retailer that sells the item. Store rows link to items by it (US-17a). */
   source: SampleSource
   /** Product page at that retailer. example.com is reserved, so no real shop is implied. */
   sourceUrl: string
+}
+
+/**
+ * US-17a: a physical shop of a sample retailer. Only who, where and which retailer:
+ * no stock, price or opening hours (US-17 AT-5: no live claims).
+ */
+export interface SeedStore {
+  slug: string
+  name: string
+  source: SampleSource
+  /** A made-up street address, so no real shop is implied. */
+  address: string
+  /** Slug of the SEED_CITIES entry the store is in. */
+  citySlug: string
+  latitude: number
+  longitude: number
 }
 
 export const SEED_CITIES: SeedCity[] = [
@@ -65,4 +81,20 @@ export const SEED_ITEMS: SeedItem[] = [
   { slug: 'storage-bookcase-5-shelf', name: '5-shelf bookcase', category: 'storage', widthCm: 80, depthCm: 30, heightCm: 180, priceCents: 9900, styleTags: ['industrial'], roomTypeTags: ['living-room', 'office'], source: 'sample-casa-moderna', sourceUrl: urlFor('sample-casa-moderna', 'storage-bookcase-5-shelf') },
   { slug: 'lighting-floor-lamp', name: 'Arc floor lamp', category: 'lighting', widthCm: 40, depthCm: 40, heightCm: 180, priceCents: 7900, styleTags: ['modern'], roomTypeTags: ['living-room'], source: 'sample-casa-moderna', sourceUrl: urlFor('sample-casa-moderna', 'lighting-floor-lamp') },
   { slug: 'lighting-bedside-lamp', name: 'Bedside table lamp', category: 'lighting', widthCm: 25, depthCm: 25, heightCm: 45, priceCents: 2900, styleTags: ['nordic'], roomTypeTags: ['bedroom'], source: 'sample-nordic-home', sourceUrl: urlFor('sample-nordic-home', 'lighting-bedside-lamp') },
+]
+
+/**
+ * US-17a: every sample retailer has shops in a few seeded cities, spread so that the nearest
+ * store changes with the room's city. Coordinates are near the city centre, not real addresses.
+ */
+export const SEED_STORES: SeedStore[] = [
+  { slug: 'nordic-home-porto', name: 'Nordic Home Porto', source: 'sample-nordic-home', address: 'Rua das Amostras 12', citySlug: 'porto', latitude: 41.1621, longitude: -8.6219 },
+  { slug: 'nordic-home-lisboa', name: 'Nordic Home Lisboa', source: 'sample-nordic-home', address: 'Avenida Exemplo 140', citySlug: 'lisboa', latitude: 38.7369, longitude: -9.1427 },
+  { slug: 'nordic-home-faro', name: 'Nordic Home Faro', source: 'sample-nordic-home', address: 'Rua do Teste 3', citySlug: 'faro', latitude: 37.0215, longitude: -7.9355 },
+  { slug: 'casa-moderna-braga', name: 'Casa Moderna Braga', source: 'sample-casa-moderna', address: 'Rua Fictícia 45', citySlug: 'braga', latitude: 41.5502, longitude: -8.4201 },
+  { slug: 'casa-moderna-coimbra', name: 'Casa Moderna Coimbra', source: 'sample-casa-moderna', address: 'Avenida da Demonstração 8', citySlug: 'coimbra', latitude: 40.2110, longitude: -8.4292 },
+  { slug: 'casa-moderna-lisboa', name: 'Casa Moderna Lisboa', source: 'sample-casa-moderna', address: 'Rua Imaginária 220', citySlug: 'lisboa', latitude: 38.7480, longitude: -9.1550 },
+  { slug: 'casa-moderna-aveiro', name: 'Casa Moderna Aveiro', source: 'sample-casa-moderna', address: 'Rua do Protótipo 17', citySlug: 'aveiro', latitude: 40.6380, longitude: -8.6450 },
+  { slug: 'atelier-classico-porto', name: 'Atelier Clássico Porto', source: 'sample-atelier-classico', address: 'Rua de Exemplo 77', citySlug: 'porto', latitude: 41.1496, longitude: -8.6109 },
+  { slug: 'atelier-classico-coimbra', name: 'Atelier Clássico Coimbra', source: 'sample-atelier-classico', address: 'Largo da Amostra 5', citySlug: 'coimbra', latitude: 40.2085, longitude: -8.4196 },
 ]
