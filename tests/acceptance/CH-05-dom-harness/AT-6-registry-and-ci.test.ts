@@ -1,5 +1,4 @@
-import { execFileSync } from 'node:child_process'
-import { join, relative } from 'node:path'
+import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
@@ -9,6 +8,7 @@ import { checkCoverage } from '../../../tools/acceptance/coverage'
 import type { Overrides } from '../../../tools/acceptance/coverage'
 import type { Registry } from '../../../tools/acceptance/registry'
 import { listFiles, read, ROOT } from '../files'
+import { vitestList } from '../vitest'
 
 // AT-6 checks behaviour, not wording: the file list is the one acceptance:check
 // uses, and the projects are what Vitest itself resolves (`vitest list`), so a
@@ -24,25 +24,6 @@ const NOW_AUTOMATED = ['US-01/AT-4', 'US-03/AT-1', 'US-03/AT-4']
 
 const toPosix = (path: string) => path.replaceAll('\\', '/')
 const isDomTest = (file: string) => file.endsWith('.dom.test.tsx')
-
-/** The test files Vitest resolves for the given projects (all projects when none). */
-function vitestList(projects: readonly string[] = []): Array<{ file: string; project: string }> {
-  const output = execFileSync(
-    process.execPath,
-    [
-      join(ROOT, 'node_modules/vitest/vitest.mjs'),
-      'list',
-      '--filesOnly',
-      '--json',
-      ...projects.flatMap((project) => ['--project', project]),
-    ],
-    { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
-  )
-  return (JSON.parse(output) as Array<{ file: string; projectName: string }>).map((entry) => ({
-    file: toPosix(relative(ROOT, entry.file)),
-    project: entry.projectName,
-  }))
-}
 
 /** The `--project` names passed by the CI step with `id: acceptance`. */
 function ciAcceptanceProjects(): string[] {
