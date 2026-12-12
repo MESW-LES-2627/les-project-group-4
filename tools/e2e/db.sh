@@ -5,24 +5,29 @@
 # layouts and drafts) is never named here. Run it directly with `npm run e2e:db`;
 # Playwright also runs it once per suite from its global setup.
 #
-# Locally the Postgres from docker-compose.yaml is reused and the database is
-# created through the container, so no psql client is needed on the host. In CI
-# the postgres service already creates `furnimi_e2e` (POSTGRES_DB), so the
-# createdb step is skipped.
+# Locally the default URL is the Postgres from docker-compose.yaml, so the
+# database is created and reset through the container and no psql client is
+# needed on the host. CI's service already creates `furnimi_e2e` (POSTGRES_DB).
+# When E2E_DATABASE_URL names another Postgres, the script uses psql instead, so
+# the reset and the app always point at the same database.
 
 set -euo pipefail
 
-E2E_DATABASE_URL="${E2E_DATABASE_URL:-postgresql://furnimi:furnimi@localhost:5432/furnimi_e2e}"
+DEFAULT_E2E_DATABASE_URL='postgresql://furnimi:furnimi@localhost:5432/furnimi_e2e'
+E2E_DATABASE_URL="${E2E_DATABASE_URL:-$DEFAULT_E2E_DATABASE_URL}"
 
-case "$E2E_DATABASE_URL" in
-  *furnimi_e2e*) ;;
+# Require an exact .../furnimi_e2e path. A query string such as ?schema=public
+# is allowed, but `furnimi_e2e_old` must not pass.
+url_without_query="${E2E_DATABASE_URL%%\?*}"
+case "$url_without_query" in
+  */furnimi_e2e) ;;
   *)
     echo "Refusing to reset \"$E2E_DATABASE_URL\": the e2e database must be named furnimi_e2e." >&2
     exit 1
     ;;
 esac
 
-if [ -z "${CI:-}" ]; then
+if [ -z "${CI:-}" ] && [ "$E2E_DATABASE_URL" = "$DEFAULT_E2E_DATABASE_URL" ]; then
   docker compose up -d --wait
 
   existing="$(
@@ -37,7 +42,21 @@ if [ -z "${CI:-}" ]; then
     docker compose exec -T db psql -U furnimi -d furnimi_e2e "$@"
   }
 else
-  # The CI service is already healthy and POSTGRES_DB created the database.
+  # CI's service or an explicit URL: not the local container, so use psql.
+  command -v psql >/dev/null 2>&1 || {
+    echo "psql is required when E2E_DATABASE_URL is not the local Docker database." >&2
+    exit 1
+  }
+
+  maintenance_url="${url_without_query%/*}/postgres"
+  existing="$(
+    psql "$maintenance_url" -tAc \
+      "SELECT 1 FROM pg_database WHERE datname = 'furnimi_e2e'"
+  )"
+  if [ "$existing" != "1" ]; then
+    psql "$maintenance_url" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE furnimi_e2e;'
+  fi
+
   run_sql() {
     psql "$E2E_DATABASE_URL" "$@"
   }

@@ -13,7 +13,8 @@ describe(
 
       expect(script).toContain('furnimi_e2e')
       expect(script).toContain('Refusing to reset')
-      expect(script).toContain('case "$E2E_DATABASE_URL" in')
+      expect(script).toContain('case "$url_without_query" in')
+      expect(script).toContain('*/furnimi_e2e)')
       // The only database path in the script ends in _e2e; `furnimi` is the user.
       expect(script).not.toMatch(/\/furnimi(?:['"]|\s|$)/)
     })
@@ -24,6 +25,14 @@ describe(
       expect(script).toContain('docker compose up -d --wait')
       expect(script).toContain('createdb -U furnimi furnimi_e2e')
       expect(script).toContain('if [ -z "${CI:-}" ]')
+    })
+
+    it('uses the same URL for the reset when it is not the local container', () => {
+      const script = read(SCRIPT)
+
+      expect(script).toContain('psql "$E2E_DATABASE_URL"')
+      expect(script).toContain('CREATE DATABASE furnimi_e2e')
+      expect(script).toContain('psql is required when E2E_DATABASE_URL')
     })
 
     it('migrates, truncates rooms and seeds the catalog', () => {
