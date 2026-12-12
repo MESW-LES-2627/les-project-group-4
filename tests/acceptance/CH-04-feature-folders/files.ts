@@ -11,7 +11,7 @@ export {
   SRC,
 } from '../files'
 
-export const FEATURES = ['catalog', 'locations', 'plan', 'rooms'] as const
+export const FEATURES = ['catalog', 'locations', 'plan', 'rooms', 'stores'] as const
 export type Feature = (typeof FEATURES)[number]
 
 /** The feature a path belongs to, or null when it is outside `src/features`. */
