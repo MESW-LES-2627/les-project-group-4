@@ -72,6 +72,25 @@ jobs:
             echo "drift=warn" >> "$GITHUB_OUTPUT"
           fi
 
+  # Dead relative links in the docs. Add to `ci` once #122 is merged (see docs/iterations/4/ci.md).
+  docs:
+    name: Markdown links
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check relative links
+        uses: lycheeverse/lychee-action@v2.9.0
+        with:
+          # Remove the after.png exclude in the closeout PR.
+          args: >-
+            --offline
+            --no-progress
+            --exclude-path node_modules
+            --exclude 'board/after\.png'
+            './**/*.md'
+          fail: true
+
   static:
     name: Static checks
     needs: changes
