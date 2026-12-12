@@ -16,9 +16,9 @@ describe(
       expect(ci).toContain("name: Acceptance tests (US/AT)");
     });
 
-    it("makes the aggregate CI check wait for both", () => {
+    it("makes the aggregate CI check wait for the required jobs", () => {
       expect(ci).toContain(
-        "needs: [changes, static, unit, build, traceability, acceptance, database]",
+        "needs: [changes, static, unit, build, traceability, acceptance, database, e2e]",
       );
     });
 
@@ -28,8 +28,9 @@ describe(
       expect(ci).toContain("BUILD: ${{ needs.build.result }}");
       expect(ci).toContain("TRACEABILITY: ${{ needs.traceability.result }}");
       expect(ci).toContain("ACCEPTANCE: ${{ needs.acceptance.result }}");
+      expect(ci).toContain("E2E: ${{ needs.e2e.result }}");
       expect(ci).toContain(
-        'for result in "$CHANGES" "$STATIC" "$UNIT" "$BUILD" "$TRACEABILITY" "$ACCEPTANCE" "$DATABASE"; do',
+        'for result in "$CHANGES" "$STATIC" "$UNIT" "$BUILD" "$TRACEABILITY" "$ACCEPTANCE" "$DATABASE" "$E2E"; do',
       );
     });
   },
