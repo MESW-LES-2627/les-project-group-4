@@ -17,7 +17,10 @@ export interface CreateRoomRequest {
   longitude?: number
 }
 
-/** US-04: body sent to PATCH /api/rooms/[id]. Same rules as create, without the location. */
+/**
+ * US-04/US-04b: body sent to PATCH /api/rooms/[id]. Same rules as create; the budget and the
+ * location are optional (left out = keep, null = clear).
+ */
 export interface UpdateRoomRequest {
   name: string
   widthCm: number
