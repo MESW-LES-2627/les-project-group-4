@@ -63,10 +63,10 @@ Fill the `Linked PR(s)` column at the closeout, the way Iterations 2 and 3 did.
 
 | Issue | Title | Estimate | Milestone | Why |
 | ----- | ----- | -------: | --------- | --- |
-| #96 | US-19: Update a saved layout | 5 | Iteration 5 | Should; O4 is already complete |
-| #118 | CH-08a: Set up SonarQube Cloud and a coverage-aware advisory analysis job | 8 | Iteration 5 | Quality tooling, not an MVP outcome |
-| #119 | CH-08b: Turn the SonarQube Cloud quality gate into a required CI check | 5 | Iteration 5 | Depends on CH-08a |
-| #120 | CH-08: SonarQube Cloud code-quality gate | — | Iteration 5 | Parent container |
+| #96 | US-19: Update a saved layout | 5 | not delivered (post-MVP backlog) | Should; O4 is already complete |
+| #118 | CH-08a: Set up SonarQube Cloud and a coverage-aware advisory analysis job | 8 | not delivered (post-MVP backlog) | Quality tooling, not an MVP outcome |
+| #119 | CH-08b: Turn the SonarQube Cloud quality gate into a required CI check | 5 | not delivered (post-MVP backlog) | Depends on CH-08a |
+| #120 | CH-08: SonarQube Cloud code-quality gate | — | not delivered (post-MVP backlog) | Parent container |
 
 #117 is not in this table: it is a parent in `Ready` alongside #115 and #116 and
 carries no estimate, so the 42-point total is unchanged. When #115 and #116

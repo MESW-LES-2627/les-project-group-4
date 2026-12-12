@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="504" viewBox="0 0 1200 504" font-family="Helvetica, Arial, sans-serif">
+<title>FurniMi Product Vision Board</title>
+<rect width="1200" height="504" fill="#ffffff"/>
+<rect x="12" y="12" width="1176" height="96" rx="10" fill="#eef4ff" stroke="#3b5bdb" stroke-width="2"/>
+<text x="30" y="42" font-size="15" font-weight="bold" fill="#3b5bdb" letter-spacing="1">VISION</text>
+<text x="600.0" y="78" font-size="20" font-weight="bold" fill="#1a1a1a" text-anchor="middle">Plan a room before you buy: every piece fits, the total stays on budget,</text>
+<text x="600.0" y="100" font-size="20" font-weight="bold" fill="#1a1a1a" text-anchor="middle">and you know where to get it.</text>
+<rect x="12.0" y="118" width="286.5" height="374" rx="10" fill="#fafafa" stroke="#2b8a3e" stroke-width="2"/>
+<text x="28.0" y="148" font-size="15" font-weight="bold" fill="#2b8a3e" letter-spacing="1">TARGET GROUP</text>
+<text x="28.0" y="176" font-size="13" fill="#1a1a1a" xml:space="preserve">• Primary: people furnishing a new</text>
+<text x="28.0" y="194" font-size="13" fill="#1a1a1a" xml:space="preserve">  home or rearranging a room</text>
+<text x="28.0" y="212" font-size="13" fill="#1a1a1a" xml:space="preserve">  (renters, students, first-time</text>
+<text x="28.0" y="230" font-size="13" fill="#1a1a1a" xml:space="preserve">  buyers) who choose and buy the</text>
+<text x="28.0" y="248" font-size="13" fill="#1a1a1a" xml:space="preserve">  furniture themselves.</text>
+<text x="28.0" y="284" font-size="13" fill="#1a1a1a" xml:space="preserve">• Secondary: furniture retailers</text>
+<text x="28.0" y="302" font-size="13" fill="#1a1a1a" xml:space="preserve">  that want shoppers to buy with</text>
+<text x="28.0" y="320" font-size="13" fill="#1a1a1a" xml:space="preserve">  confidence (in the MVP, three</text>
+<text x="28.0" y="338" font-size="13" fill="#1a1a1a" xml:space="preserve">  fictional sample retailers).</text>
+<rect x="308.5" y="118" width="286.5" height="374" rx="10" fill="#fafafa" stroke="#e67700" stroke-width="2"/>
+<text x="324.5" y="148" font-size="15" font-weight="bold" fill="#e67700" letter-spacing="1">NEEDS</text>
+<text x="324.5" y="176" font-size="13" fill="#1a1a1a" xml:space="preserve">• Know before buying that an item</text>
+<text x="324.5" y="194" font-size="13" fill="#1a1a1a" xml:space="preserve">  fits the room, in real</text>
+<text x="324.5" y="212" font-size="13" fill="#1a1a1a" xml:space="preserve">  centimetres.</text>
+<text x="324.5" y="248" font-size="13" fill="#1a1a1a" xml:space="preserve">• See the running total against a</text>
+<text x="324.5" y="266" font-size="13" fill="#1a1a1a" xml:space="preserve">  budget.</text>
+<text x="324.5" y="302" font-size="13" fill="#1a1a1a" xml:space="preserve">• Find which nearby store stocks an</text>
+<text x="324.5" y="320" font-size="13" fill="#1a1a1a" xml:space="preserve">  item.</text>
+<text x="324.5" y="356" font-size="13" fill="#1a1a1a" xml:space="preserve">• Describe the room in a sentence</text>
+<text x="324.5" y="374" font-size="13" fill="#1a1a1a" xml:space="preserve">  instead of setting many filters.</text>
+<text x="324.5" y="410" font-size="13" fill="#1a1a1a" xml:space="preserve">• Keep several layouts of a room and</text>
+<text x="324.5" y="428" font-size="13" fill="#1a1a1a" xml:space="preserve">  come back to them.</text>
+<rect x="605.0" y="118" width="286.5" height="374" rx="10" fill="#fafafa" stroke="#1971c2" stroke-width="2"/>
+<text x="621.0" y="148" font-size="15" font-weight="bold" fill="#1971c2" letter-spacing="1">PRODUCT</text>
+<text x="621.0" y="176" font-size="13" fill="#1a1a1a" xml:space="preserve">• Web app with a 2D top-down plan of</text>
+<text x="621.0" y="194" font-size="13" fill="#1a1a1a" xml:space="preserve">  the room at true scale.</text>
+<text x="621.0" y="230" font-size="13" fill="#1a1a1a" xml:space="preserve">• Furniture catalog filtered by</text>
+<text x="621.0" y="248" font-size="13" fill="#1a1a1a" xml:space="preserve">  category, price and style.</text>
+<text x="621.0" y="284" font-size="13" fill="#1a1a1a" xml:space="preserve">• Drag and rotate, with collisions</text>
+<text x="621.0" y="302" font-size="13" fill="#1a1a1a" xml:space="preserve">  highlighted.</text>
+<text x="621.0" y="338" font-size="13" fill="#1a1a1a" xml:space="preserve">• Budget and running total.</text>
+<text x="621.0" y="374" font-size="13" fill="#1a1a1a" xml:space="preserve">• Saved layouts.</text>
+<text x="621.0" y="410" font-size="13" fill="#1a1a1a" xml:space="preserve">• Nearby stores, sorted by distance.</text>
+<text x="621.0" y="446" font-size="13" fill="#1a1a1a" xml:space="preserve">• A sentence becomes catalog</text>
+<text x="621.0" y="464" font-size="13" fill="#1a1a1a" xml:space="preserve">  filters.</text>
+<rect x="901.5" y="118" width="286.5" height="374" rx="10" fill="#fafafa" stroke="#862e9c" stroke-width="2"/>
+<text x="917.5" y="148" font-size="15" font-weight="bold" fill="#862e9c" letter-spacing="1">BUSINESS GOALS</text>
+<text x="917.5" y="176" font-size="13" fill="#1a1a1a" xml:space="preserve">• Be the planning step before a</text>
+<text x="917.5" y="194" font-size="13" fill="#1a1a1a" xml:space="preserve">  furniture purchase: plan in</text>
+<text x="917.5" y="212" font-size="13" fill="#1a1a1a" xml:space="preserve">  FurniMi, buy at a partner</text>
+<text x="917.5" y="230" font-size="13" fill="#1a1a1a" xml:space="preserve">  retailer.</text>
+<text x="917.5" y="266" font-size="13" fill="#1a1a1a" xml:space="preserve">• Earn from retailers, not shoppers:</text>
+<text x="917.5" y="284" font-size="13" fill="#1a1a1a" xml:space="preserve">  referral commission and paid store</text>
+<text x="917.5" y="302" font-size="13" fill="#1a1a1a" xml:space="preserve">  listings (post-MVP).</text>
+<text x="917.5" y="338" font-size="13" fill="#1a1a1a" xml:space="preserve">• Fewer &quot;it doesn&#x27;t fit&quot; returns for</text>
+<text x="917.5" y="356" font-size="13" fill="#1a1a1a" xml:space="preserve">  retailers.</text>
+<text x="917.5" y="392" font-size="13" fill="#1a1a1a" xml:space="preserve">• MVP: the whole journey works end</text>
+<text x="917.5" y="410" font-size="13" fill="#1a1a1a" xml:space="preserve">  to end on sample data, with tests</text>
+<text x="917.5" y="428" font-size="13" fill="#1a1a1a" xml:space="preserve">  per outcome. No revenue claimed.</text>
+</svg>
