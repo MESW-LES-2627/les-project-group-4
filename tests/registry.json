@@ -429,6 +429,36 @@
         }
       ]
     },
+    "US-04b": {
+      "issue": 125,
+      "title": "Edit a room's location",
+      "ats": [
+        {
+          "id": "AT-1",
+          "title": "Set a city"
+        },
+        {
+          "id": "AT-2",
+          "title": "Current location"
+        },
+        {
+          "id": "AT-3",
+          "title": "Replace"
+        },
+        {
+          "id": "AT-4",
+          "title": "Remove"
+        },
+        {
+          "id": "AT-5",
+          "title": "Keep"
+        },
+        {
+          "id": "AT-6",
+          "title": "Validation"
+        }
+      ]
+    },
     "US-05": {
       "issue": 27,
       "title": "Delete a room",
@@ -1130,6 +1160,66 @@
         {
           "id": "AT-4",
           "title": "Seeded data"
+        },
+        {
+          "id": "AT-5",
+          "title": "No live claims"
+        },
+        {
+          "id": "AT-6",
+          "title": "Empty"
+        }
+      ]
+    },
+    "US-17a": {
+      "issue": 123,
+      "title": "Stores model, seed and API",
+      "ats": [
+        {
+          "id": "AT-1",
+          "title": "Stores for the items"
+        },
+        {
+          "id": "AT-2",
+          "title": "Distance order"
+        },
+        {
+          "id": "AT-3",
+          "title": "No location"
+        },
+        {
+          "id": "AT-4",
+          "title": "Empty"
+        },
+        {
+          "id": "AT-5",
+          "title": "Errors"
+        },
+        {
+          "id": "AT-6",
+          "title": "Sample stores"
+        }
+      ]
+    },
+    "US-17b": {
+      "issue": 124,
+      "title": "Stores panel in the room",
+      "ats": [
+        {
+          "id": "AT-1",
+          "title": "Stores"
+        },
+        {
+          "id": "AT-2",
+          "title": "Distance"
+        },
+        {
+          "id": "AT-3",
+          "title": "No location"
+        },
+        {
+          "id": "AT-4",
+          "title": "Sample data"
         },
         {
           "id": "AT-5",
