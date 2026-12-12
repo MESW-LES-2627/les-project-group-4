@@ -57,9 +57,14 @@ export async function deleteRoom(id: number): Promise<boolean> {
 
 /**
  * US-04: saves the new name and dimensions; US-12b: and the budget when the body has one (null
- * removes it). The updated room, or null if it does not exist.
+ * removes it); US-04b: and the location when the body has one (all three columns, so a city
+ * and coordinates never mix). The updated room, or null if it does not exist.
  */
 export async function updateRoom(id: number, input: UpdateRoomInput): Promise<Room | null> {
-  const { count } = await getDb().room.updateMany({ where: { id }, data: input })
+  const { location, ...fields } = input
+  const { count } = await getDb().room.updateMany({
+    where: { id },
+    data: { ...fields, ...location },
+  })
   return count > 0 ? findRoomById(id) : null
 }

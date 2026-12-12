@@ -2,16 +2,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { DELETE, GET, PATCH } from './route'
 
-const { findRoom, deleteRooms, updateRooms } = vi.hoisted(() => ({
+const { findRoom, deleteRooms, updateRooms, findCity } = vi.hoisted(() => ({
   findRoom: vi.fn(),
   deleteRooms: vi.fn(),
   updateRooms: vi.fn(),
+  findCity: vi.fn(),
 }))
 
 // Replace the real Prisma client with a fake: no database is needed.
 vi.mock('@/lib/db', () => ({
   getDb: () => ({
     room: { findUnique: findRoom, deleteMany: deleteRooms, updateMany: updateRooms },
+    city: { findUnique: findCity },
   }),
 }))
 
@@ -32,6 +34,7 @@ beforeEach(() => {
   findRoom.mockReset()
   deleteRooms.mockReset()
   updateRooms.mockReset()
+  findCity.mockReset()
   vi.restoreAllMocks() // undo any vi.spyOn from the previous test (e.g. console.error)
 })
 
@@ -119,15 +122,63 @@ describe('PATCH /api/rooms/[id]', () => {
     expect(await response.json()).toEqual({ errors: { body: 'must be valid JSON' } })
   })
 
-  it('ignores fields it does not edit, such as the location', async () => {
+  it('ignores fields it does not edit, such as the id', async () => {
     updateRooms.mockResolvedValue({ count: 1 })
     findRoom.mockResolvedValue({ id: 3 })
 
-    await patch('3', JSON.stringify({ name: 'Bedroom', widthCm: 300, lengthCm: 400, cityId: 1 }))
+    await patch('3', JSON.stringify({ name: 'Bedroom', widthCm: 300, lengthCm: 400, id: 9 }))
 
     expect(updateRooms).toHaveBeenCalledWith({
       where: { id: 3 },
       data: { name: 'Bedroom', widthCm: 300, lengthCm: 400 },
+    })
+  })
+
+  describe('location (US-04b)', () => {
+    const fields = { name: 'Bedroom', widthCm: 300, lengthCm: 400 }
+
+    beforeEach(() => {
+      updateRooms.mockResolvedValue({ count: 1 })
+      findRoom.mockResolvedValue({ id: 3 })
+      findCity.mockResolvedValue({ id: 1 })
+    })
+
+    it('writes a city and clears the coordinates', async () => {
+      await patch('3', JSON.stringify({ ...fields, cityId: 1 }))
+
+      expect(updateRooms).toHaveBeenCalledWith({
+        where: { id: 3 },
+        data: { ...fields, cityId: 1, latitude: null, longitude: null },
+      })
+    })
+
+    it('writes rounded coordinates and clears the city', async () => {
+      await patch('3', JSON.stringify({ ...fields, latitude: 41.15794, longitude: -8.62912 }))
+
+      expect(updateRooms).toHaveBeenCalledWith({
+        where: { id: 3 },
+        data: { ...fields, cityId: null, latitude: 41.158, longitude: -8.629 },
+      })
+      expect(findCity).not.toHaveBeenCalled()
+    })
+
+    it('removes the location when all three are null', async () => {
+      await patch('3', JSON.stringify({ ...fields, cityId: null, latitude: null, longitude: null }))
+
+      expect(updateRooms).toHaveBeenCalledWith({
+        where: { id: 3 },
+        data: { ...fields, cityId: null, latitude: null, longitude: null },
+      })
+    })
+
+    it('returns 400 for an unknown city without saving', async () => {
+      findCity.mockResolvedValue(null)
+
+      const response = await patch('3', JSON.stringify({ ...fields, cityId: 99 }))
+
+      expect(response.status).toBe(400)
+      expect(await response.json()).toEqual({ errors: { cityId: 'does not exist' } })
+      expect(updateRooms).not.toHaveBeenCalled()
     })
   })
 

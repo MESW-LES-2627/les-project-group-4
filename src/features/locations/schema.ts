@@ -36,6 +36,57 @@ export const locationFields = {
   longitude: longitudeSchema.optional(),
 }
 
+// US-04b: the same fields for an edit, where null also means "no location".
+export const locationUpdateFields = {
+  cityId: idSchema.nullable().optional(),
+  latitude: latitudeSchema.nullable().optional(),
+  longitude: longitudeSchema.nullable().optional(),
+}
+
+/** US-04b: an edit's location fields, as sent (null removes, left out keeps). */
+export interface LocationUpdateInput {
+  cityId?: number | null
+  latitude?: number | null
+  longitude?: number | null
+}
+
+/** US-04b: the location columns an edit writes. All three, so a city and coordinates never mix. */
+export interface LocationUpdate {
+  cityId: number | null
+  latitude: number | null
+  longitude: number | null
+}
+
+/**
+ * US-04b: checkLocation for an edit. A null field counts as not sent, so "latitude without a
+ * longitude" and "a city and coordinates together" are rejected the same way as on create.
+ */
+export function checkLocationUpdate(location: LocationUpdateInput, ctx: z.RefinementCtx) {
+  checkLocation(
+    {
+      cityId: location.cityId ?? undefined,
+      latitude: location.latitude ?? undefined,
+      longitude: location.longitude ?? undefined,
+    },
+    ctx,
+  )
+}
+
+/**
+ * US-04b: what an edit does to the stored location. None of the three fields sent: keep it
+ * (undefined, nothing is written, AT-5). Any of them sent: the location is replaced by exactly
+ * what was sent, and the fields left out or null become null, so a new city clears the old
+ * coordinates and the other way round (AT-3), and three nulls remove it (AT-4).
+ * Call it after checkLocationUpdate, so the result is a city, a pair of coordinates or nothing.
+ */
+export function toLocationUpdate(location: LocationUpdateInput): LocationUpdate | undefined {
+  const { cityId, latitude, longitude } = location
+  if (cityId === undefined && latitude === undefined && longitude === undefined) {
+    return undefined
+  }
+  return { cityId: cityId ?? null, latitude: latitude ?? null, longitude: longitude ?? null }
+}
+
 /** US-15: a `cityId`, or `latitude` + `longitude` together, never both (the DB checks it too). */
 export function checkLocation(
   location: { cityId?: number; latitude?: number; longitude?: number },

@@ -1,4 +1,4 @@
-import type { RoomLocationInput } from '../schema'
+import type { LocationUpdate, RoomLocationInput } from '../schema'
 import type { City, Coordinates, LocatedRoom } from '../types'
 
 /** What the UI shows for coordinates that have no city (AT-2: no reverse geocoding). */
@@ -67,3 +67,21 @@ export function toLocationInput(room: LocatedRoom): RoomLocationInput {
 }
 
 
+
+/**
+ * US-04b: a location from the location field as the fields of an edit request. The kind that
+ * was not chosen is null, and "No location" is all null, so the edit replaces or removes the
+ * stored location instead of mixing a city with coordinates.
+ */
+export function toLocationUpdateRequest(location: RoomLocationInput): LocationUpdate {
+  return {
+    cityId: location.cityId ?? null,
+    latitude: location.latitude ?? null,
+    longitude: location.longitude ?? null,
+  }
+}
+
+/** US-04b: true when two locations from the location field are the same place. */
+export function isSameLocation(a: RoomLocationInput, b: RoomLocationInput): boolean {
+  return a.cityId === b.cityId && a.latitude === b.latitude && a.longitude === b.longitude
+}

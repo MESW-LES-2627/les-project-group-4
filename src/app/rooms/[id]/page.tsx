@@ -6,6 +6,8 @@ import { ArrowLeft } from 'lucide-react'
 import { RoomDetails } from '@/features/rooms/components/RoomDetails'
 import { findItems } from '@/features/catalog/server/items'
 import { listItemsQuerySchema } from '@/features/catalog/schema'
+import { findCities } from '@/features/locations/server/cities'
+import type { City } from '@/features/locations/types'
 import { roomIdSchema } from '@/features/rooms/schema'
 import { findLayoutsWithItems } from '@/features/rooms/server/layouts'
 import { findRoomById } from '@/features/rooms/server/rooms'
@@ -15,10 +17,24 @@ export const metadata: Metadata = {
 }
 
 /**
+ * US-04b: the city list for the edit dialog, or null if it cannot be loaded. The room page
+ * still works; the location field then says so (same as the create-room page).
+ */
+async function loadCities(): Promise<City[] | null> {
+  try {
+    return await findCities()
+  } catch (error) {
+    console.error('Failed to load cities', error)
+    return null
+  }
+}
+
+/**
  * US-03: loads one room on the server. A malformed id and a missing room both show not-found.tsx;
  * loading.tsx and error.tsx cover the other states.
  * US-09: also loads the catalog, filtered by ?category=, for the room's add panel.
  * US-14b: also loads the room's saved layouts.
+ * US-04b: also loads the cities, for the location in the edit dialog.
  */
 export default async function RoomPage({
   params,
@@ -39,9 +55,10 @@ export default async function RoomPage({
     notFound()
   }
 
-  const [room, catalogItems] = await Promise.all([
+  const [room, catalogItems, cities] = await Promise.all([
     findRoomById(parsed.data),
     findItems(catalogQuery.data),
+    loadCities(),
   ])
   if (room === null) {
     notFound()
@@ -66,6 +83,7 @@ export default async function RoomPage({
           catalogItems={catalogItems}
           category={catalogQuery.data.category}
           layouts={layouts}
+          cities={cities}
         />
       </section>
     </main>

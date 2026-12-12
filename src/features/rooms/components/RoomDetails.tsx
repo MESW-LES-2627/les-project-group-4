@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 
 import type { LayoutWithItems, Room } from '@/features/rooms/types'
 import type { CatalogItem } from '@/features/catalog/types'
+import type { City } from '@/features/locations/types'
 import { RoomCatalog } from '@/features/catalog/components/RoomCatalog'
 import { DeleteRoom } from '@/features/rooms/components/DeleteRoom'
 import { EditRoom } from '@/features/rooms/components/EditRoom'
@@ -26,17 +27,21 @@ import { COORDINATE_DECIMALS } from '@/features/locations/schema'
  * US-09: the placed items, the plan and the catalog form a three-panel editor.
  * US-13b / US-14b: the layouts bar underneath saves the current plan and lists
  * the room's saved layouts.
+ * US-04b: `cities` feeds the location field of the edit dialog (null when they could not be
+ * loaded). Tests that do not edit the location can leave it out.
  */
 export function RoomDetails({
   room,
   catalogItems,
   category,
   layouts,
+  cities = [],
 }: {
   room: Room
   catalogItems: CatalogItem[]
   category: ItemCategory | undefined
   layouts: readonly LayoutWithItems[]
+  cities?: City[] | null
 }) {
   const summary = `${room.widthCm} × ${room.lengthCm} cm · ${formatArea(room)}`
   const label = formatRoomLocation(room)
@@ -69,7 +74,12 @@ export function RoomDetails({
           ) : null}
         </div>
         <div className="flex flex-wrap items-start gap-2">
-          <EditRoom room={room} placedItems={placedItems} savedLayouts={savedLayouts} />
+          <EditRoom
+            room={room}
+            cities={cities}
+            placedItems={placedItems}
+            savedLayouts={savedLayouts}
+          />
           <DeleteRoom room={room} layoutCount={savedLayouts.length} />
         </div>
       </header>
