@@ -1,5 +1,4 @@
-import { execFileSync } from 'node:child_process'
-import { join, relative } from 'node:path'
+import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
@@ -8,37 +7,23 @@ import { BASELINE_PROJECTS } from '../../../tools/acceptance/baseline'
 import { checkCoverage } from '../../../tools/acceptance/coverage'
 import type { Overrides } from '../../../tools/acceptance/coverage'
 import type { Registry } from '../../../tools/acceptance/registry'
-import { read, ROOT } from '../files'
+import { listFiles, read, ROOT } from '../files'
+import { vitestList } from '../vitest'
 
 // AT-6 checks behaviour, not wording: the file list is the one acceptance:check
 // uses, and the projects are what Vitest itself resolves (`vitest list`), so a
 // reformatted config or workflow still passes and a real regression fails.
 // That the components project runs in jsdom is checked by AT-1 ("runs in jsdom").
+//
+// CH-07a adds a real browser suite under tests/e2e. This gate still proves the
+// `components` project is the only Vitest project that runs a DOM test; it does
+// not ban a browser runner, it only keeps that runner out of Vitest's projects.
 
 // The three ATs that were `manual` only because there was no DOM harness.
 const NOW_AUTOMATED = ['US-01/AT-4', 'US-03/AT-1', 'US-03/AT-4']
 
 const toPosix = (path: string) => path.replaceAll('\\', '/')
 const isDomTest = (file: string) => file.endsWith('.dom.test.tsx')
-
-/** The test files Vitest resolves for the given projects (all projects when none). */
-function vitestList(projects: readonly string[] = []): Array<{ file: string; project: string }> {
-  const output = execFileSync(
-    process.execPath,
-    [
-      join(ROOT, 'node_modules/vitest/vitest.mjs'),
-      'list',
-      '--filesOnly',
-      '--json',
-      ...projects.flatMap((project) => ['--project', project]),
-    ],
-    { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
-  )
-  return (JSON.parse(output) as Array<{ file: string; projectName: string }>).map((entry) => ({
-    file: toPosix(relative(ROOT, entry.file)),
-    project: entry.projectName,
-  }))
-}
 
 /** The `--project` names passed by the CI step with `id: acceptance`. */
 function ciAcceptanceProjects(): string[] {
@@ -56,8 +41,13 @@ function ciAcceptanceProjects(): string[] {
 
 const sorted = (files: Array<{ file: string }>) => files.map((entry) => entry.file).sort()
 
+/** The Playwright specs, which Vitest must never resolve as tests. */
+function e2eSpecs(): string[] {
+  return listFiles(join(ROOT, 'tests/e2e')).filter((file) => file.endsWith('.spec.ts'))
+}
+
 describe(
-  'AT-6 — Registry and no new CI job: component tests count, the overrides are gone, no browser',
+  'AT-6 — Registry and CI wiring: component tests count, the overrides are gone, no duplicated project',
   { tags: ['acceptance', 'CH-05', 'AT-6'] },
   () => {
     it('removes the three "no component test harness yet" overrides', () => {
@@ -115,12 +105,11 @@ describe(
       expect(sorted(vitestList(BASELINE_PROJECTS))).toEqual(expected)
     })
 
-    it('adds no browser runner: no Playwright, Puppeteer or Vitest browser mode', () => {
-      const pkg = JSON.parse(read('package.json')) as Record<string, Record<string, string> | undefined>
-      const dependencies = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })
+    it('keeps the browser E2E specs outside the Vitest projects', () => {
+      const vitestFiles = new Set(vitestList().map((entry) => entry.file))
+      const specs = e2eSpecs()
 
-      expect(dependencies.filter((name) => /playwright|puppeteer|@vitest\/browser/.test(name))).toEqual([])
-      expect(read('.github/workflows/ci.yml')).not.toMatch(/playwright|puppeteer/i)
+      for (const spec of specs) expect(vitestFiles).not.toContain(spec)
     })
   },
 )
