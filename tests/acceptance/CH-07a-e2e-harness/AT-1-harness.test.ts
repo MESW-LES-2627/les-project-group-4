@@ -45,6 +45,11 @@ describe(
       expect(config).toContain('webServer')
     })
 
+    it('gives the e2e server its own Next build directory', () => {
+      expect(read('next.config.ts')).toContain('NEXT_DIST_DIR')
+      expect(read(CONFIG)).toContain("NEXT_DIST_DIR: '.next-e2e'")
+    })
+
     it('exposes the npm scripts the docs and CI use', () => {
       const pkg = JSON.parse(read('package.json')) as {
         scripts?: Record<string, string>

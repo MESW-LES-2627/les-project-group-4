@@ -37,6 +37,7 @@ describe(
       expect(ignore).toContain('/playwright-report/')
       expect(ignore).toContain('/test-results/')
       expect(ignore).toContain('/blob-report/')
+      expect(ignore).toContain('/.next-e2e/')
     })
   },
 )

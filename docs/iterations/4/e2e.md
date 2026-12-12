@@ -45,9 +45,11 @@ Run it by hand (for example after a migration) with:
 npm run e2e:db
 ```
 
-The script refuses any URL whose database is not named `furnimi_e2e`, so it
-cannot truncate `furnimi`. Set `E2E_DATABASE_URL` to point at another Postgres
-instance; the reset script and the app both read it.
+The script refuses any URL whose database is not named exactly `furnimi_e2e`, so
+it cannot truncate `furnimi`. By default the local reset goes through the Docker
+container. Set `E2E_DATABASE_URL` to run against another Postgres instance: the
+script then uses `psql` (and creates the database when missing), so the app and
+the reset always target the same database.
 
 ## Running
 
@@ -60,10 +62,11 @@ npm run test:e2e:ui                               # interactive UI mode
 ```
 
 [`playwright.config.ts`](../../../playwright.config.ts) starts the app on
-**3100** so it never disturbs `npm run dev` on 3000. Locally it runs `next dev`;
-in CI it builds once and runs `next start`. `reuseExistingServer` is on outside
-CI, so a server already listening on 3100 is reused: stop it if it points at the
-dev database.
+**3100** and builds into `.next-e2e`, so the suite can run while `npm run dev`
+holds `.next/dev` on 3000 (Next 16 refuses a second dev server in the same
+directory, even on another port). Locally it runs `next dev`; in CI it builds
+once and runs `next start`. `reuseExistingServer` is on outside CI, so a server
+already listening on 3100 is reused: stop it if it points at the dev database.
 
 ## Reading a failure
 

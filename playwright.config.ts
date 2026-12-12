@@ -38,6 +38,10 @@ export default defineConfig({
     url: 'http://localhost:3100/',
     timeout: 180_000,
     reuseExistingServer: !isCi,
-    env: { DATABASE_URL: E2E_DATABASE_URL },
+    env: {
+      DATABASE_URL: E2E_DATABASE_URL,
+      // A separate build directory avoids the `.next/dev` lock held by `npm run dev`.
+      NEXT_DIST_DIR: '.next-e2e',
+    },
   },
 })
