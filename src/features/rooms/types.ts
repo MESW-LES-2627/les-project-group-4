@@ -17,7 +17,10 @@ export interface CreateRoomRequest {
   longitude?: number
 }
 
-/** US-04: body sent to PATCH /api/rooms/[id]. Same rules as create, without the location. */
+/**
+ * US-04/US-04b: body sent to PATCH /api/rooms/[id]. Same rules as create; the budget and the
+ * location are optional (left out = keep, null = clear).
+ */
 export interface UpdateRoomRequest {
   name: string
   widthCm: number
@@ -27,6 +30,14 @@ export interface UpdateRoomRequest {
    * kept (the edit form always sends it).
    */
   budgetCents?: number | null
+  /**
+   * US-04b: the new location: a cityId, or latitude + longitude, and null for the others (all
+   * null removes it). Left out, the stored location is kept (the edit form sends it only when
+   * it changed).
+   */
+  cityId?: number | null
+  latitude?: number | null
+  longitude?: number | null
 }
 
 /** Body returned by POST /api/rooms with 201 Created, GET /api/rooms and GET /api/rooms/[id]. */
