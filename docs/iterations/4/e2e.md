@@ -6,9 +6,11 @@ The last layer of the suite: a real Chromium opens the real app, talks to the
 route handlers over HTTP and writes to a real Postgres. The unit, acceptance and
 component projects still own the fast feedback; this suite owns the few flows
 where the browser, the server and the database all matter. CH-07a
-([#115](https://github.com/MESW-LES-2627/les-project-group-4/issues/115)) adds
-the harness; the specs stay outside `acceptance:check` until CH-07b teaches the
-scanner to read them.
+([#115](https://github.com/MESW-LES-2627/les-project-group-4/issues/115)) added
+the harness. CH-07b
+([#116](https://github.com/MESW-LES-2627/les-project-group-4/issues/116)) teaches
+`acceptance:check` to read these specs, so their `US`/`AT` tags count like the
+Vitest files.
 
 | Project | Command | Environment |
 | --- | --- | --- |
@@ -68,6 +70,23 @@ directory, even on another port). Locally it runs `next dev`; in CI it builds
 once and runs `next start`. `reuseExistingServer` is on outside CI, so a server
 already listening on 3100 is reused: stop it if it points at the dev database.
 
+## Tags and traceability
+
+Every spec carries exactly one story tag and one AT tag in Playwright's own
+array:
+
+```ts
+test('creates a room', { tag: ['@US-01', '@AT-5'] }, async ({ page }) => {
+  // ...
+})
+```
+
+The `@` is required by Playwright and stripped by the scanner before it matches
+the registry. `npm run acceptance:check` scans `tests/e2e/**/*.spec.ts` as well as
+the Vitest files; a spec with no tag, two story tags or an unknown tag fails the
+check. The full convention, the failure cases, the lifecycle evidence and the
+jsdom boundary are in [e2e-traceability.md](e2e-traceability.md).
+
 ## Reading a failure
 
 A failed test keeps a screenshot and a video in `test-results/`, and the HTML
@@ -100,10 +119,19 @@ fails. It is part of the required `CI` aggregate.
 tests/e2e/
   env.ts                  # the e2e database URL
   global-setup.ts         # resets furnimi_e2e before the suite
-  helpers.ts              # unique room names, a pg client for CH-07b
+  helpers.ts              # unique room names, API room creation, a pg client
   smoke.spec.ts           # redirect and health
   US-01-create-room/
     AT-5-full-flow.spec.ts
+  US-04-edit-room/
+    AT-3-persisted.spec.ts
+  US-05-delete-room/
+    AT-4-deleted.spec.ts
+    AT-5-cascade.spec.ts
+  US-09-add-item/
+    AT-1-add.spec.ts
+  US-13b-save-layout-form/
+    AT-5-current-items.spec.ts
 ```
 
 Specs use accessible selectors (`getByLabel`, `getByRole`) and add a
