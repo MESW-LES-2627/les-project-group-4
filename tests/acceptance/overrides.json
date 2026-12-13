@@ -1,8 +1,4 @@
 {
-  "US-01/AT-5": {
-    "status": "manual",
-    "note": "full UI to database flow; no browser E2E runner yet"
-  },
   "US-06/AT-1": {
     "status": "covered-by",
     "by": "US-06a",
@@ -294,9 +290,5 @@
   "CH-06/AT-5": {
     "status": "manual",
     "note": "docs review: docs/iterations/3/testing.md"
-  },
-  "US-05/AT-5": {
-    "status": "manual",
-    "note": "the cascade is done by PostgreSQL foreign keys; no database in the test run. Checked by hand (delete a room with saved layouts, then the layout and layout_item rows are gone); the migrations are guarded by src/features/rooms/server/cascade.test.ts"
   }
 }
