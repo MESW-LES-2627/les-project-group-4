@@ -53,11 +53,11 @@ are in [`docs/iterations/3/testing.md`](../3/testing.md); the projects are confi
 
 | Layer | Runs | What it is responsible for | In CI |
 | --- | --- | --- | --- |
-| Unit (Vitest `unit`, Node) | `src/**/*.test.{ts,tsx}`, next to the code | Pure logic that can break: `src/features/*/model/**` (plan geometry, collisions, totals, budget, filters, locations, distance), the Zod schemas, `src/lib/**`, and every route handler in `src/app/api/**` with Prisma mocked | **Unit tests** job, blocking, with the coverage ratchet |
+| Unit (Vitest `unit`, Node) | `src/**/*.test.{ts,tsx}`, next to the code | Pure logic that can break: `src/features/*/model/**` (plan geometry, collisions, totals, budget, filters, locations, distance), the Zod schemas, `src/lib/**`, and the route handlers in `src/app/api/**` with Prisma mocked (`health/route.ts` is covered by the CH-01 acceptance test instead) | **Unit tests** job, blocking, with the coverage ratchet |
 | Acceptance (Vitest `acceptance`, Node) | `tests/acceptance/<story>/AT-n-*.test.ts` | Each story's ATs through its API and data flow, tagged `US-xx`/`AT-n`, with Prisma replaced by an in-memory fake | **Acceptance tests (US/AT)** job; **Acceptance traceability** fails if an AT of a started story has no test |
 | Components (Vitest `components`, jsdom) | `tests/acceptance/<story>/AT-n-*.dom.test.tsx` | Each story's UI: what it renders in each state, validation messages and user actions, with `fetch` and the router stubbed | **Acceptance tests (US/AT)** job |
 | Database | `prisma/migrations/**`, `prisma/seed.ts` | Every migration applies to an empty Postgres, the schema matches `schema.prisma`, and the seed runs twice (idempotent) | **Migrations and seed on a fresh database** job |
-| End to end (Playwright, Chromium) | `tests/e2e/**/*.spec.ts` | The real app in a browser, over HTTP, against a real Postgres (`furnimi_e2e`): smoke and the create-room flow first, then the room lifecycle (CH-07a [#115], CH-07b [#116]) | **E2E (Playwright)** job, once CH-07a ([#122]) is merged |
+| End to end (Playwright, Chromium) | `tests/e2e/**/*.spec.ts` | The real app in a browser, over HTTP, against a real Postgres (`furnimi_e2e`): smoke and the create-room flow (CH-07a [#115]); the room lifecycle comes with CH-07b ([#116], in flight) | **E2E (Playwright)** job |
 
 ### Not tested, and why
 
@@ -85,4 +85,3 @@ are in [`docs/iterations/3/testing.md`](../3/testing.md); the projects are confi
 
 [#115]: https://github.com/MESW-LES-2627/les-project-group-4/issues/115
 [#116]: https://github.com/MESW-LES-2627/les-project-group-4/issues/116
-[#122]: https://github.com/MESW-LES-2627/les-project-group-4/pull/122

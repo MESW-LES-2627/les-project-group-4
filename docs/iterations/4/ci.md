@@ -12,15 +12,16 @@ what Iteration 4 added.
 ### Markdown links
 
 A `docs` job ("Markdown links") runs [lychee](https://github.com/lycheeverse/lychee)
-in offline mode over every `*.md` file in the repository. It checks relative
-links and anchors only, so it needs no network and does not fail on external
-sites being down. A broken link to a moved or renamed doc fails the run.
+in offline mode over every `*.md` file in the repository. It checks that relative
+links point to files that exist (not the `#section` part), so it needs no network
+and does not fail on external sites being down. A broken link to a moved or
+renamed doc fails the run.
 
 - It runs on every push and pull request, including docs-only changes, which
   skip the code jobs.
-- It is not yet part of the `ci` required check. That list is changed by CH-07a
-  ([#122]), and CH-03b AT-5 asserts its exact text, so the job joins it in a
-  follow-up once #122 is merged.
+- It is not yet part of the `ci` required check. CH-03b AT-5 asserts that list's
+  exact text, and CH-07a ([#122]) was changing it at the same time, so the job
+  joins it in a follow-up PR that updates both.
 - `board/after.png` is excluded because the Iteration 4 closeout snapshot is
   only added at closeout. Remove that exclude in the closeout PR.
 

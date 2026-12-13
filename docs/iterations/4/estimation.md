@@ -48,7 +48,7 @@ board (8 Dec, planning) and the target for the after board (18 Dec, closeout).
 | --- | ---: | --- | --- |
 | [#118](https://github.com/MESW-LES-2627/les-project-group-4/issues/118) CH-08a | 8 | Sonar is quality tooling, not an MVP outcome. One infrastructure track (CH-07) is enough for this iteration. | not delivered (post-MVP backlog) |
 | [#119](https://github.com/MESW-LES-2627/les-project-group-4/issues/119) CH-08b | 5 | Depends on CH-08a. | not delivered (post-MVP backlog) |
-| [#96](https://github.com/MESW-LES-2627/les-project-group-4/issues/96) US-19 | 5 | O4 is already complete; update-in-place is a Should. | not delivered (post-MVP backlog), unless pulled in if the Must track is green by 15 Dec |
+| [#96](https://github.com/MESW-LES-2627/les-project-group-4/issues/96) US-19 | 5 | O4 is already complete; update-in-place is a Should. | not delivered (post-MVP backlog) |
 
 `tests/registry.json` is synced. CH-07a/CH-07b and CH-08a/CH-08b are in the
 registry; CH-08a/CH-08b are not started, so `acceptance:check` ignores their ATs.

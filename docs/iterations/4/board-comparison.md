@@ -61,7 +61,7 @@ Fill the `Linked PR(s)` column at the closeout, the way Iterations 2 and 3 did.
 
 ## What is expected to stay in Backlog
 
-| Issue | Title | Estimate | Milestone | Why |
+| Issue | Title | Estimate | Where it goes | Why |
 | ----- | ----- | -------: | --------- | --- |
 | #96 | US-19: Update a saved layout | 5 | not delivered (post-MVP backlog) | Should; O4 is already complete |
 | #118 | CH-08a: Set up SonarQube Cloud and a coverage-aware advisory analysis job | 8 | not delivered (post-MVP backlog) | Quality tooling, not an MVP outcome |
