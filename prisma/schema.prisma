@@ -37,8 +37,8 @@ model Room {
 
 // CH-02 / US-07: catalog. Prices in integer cents (Prisma Decimal does not serialise
 // as a plain JSON number). `slug` is the stable key the seed upserts by.
-// `source` names the retailer that sells the item; in Iteration 4 (US-17) a Store
-// table with the physical shops is added and linked to items BY `source`.
+// `source` names the retailer that sells the item. US-17a: the retailer's physical
+// shops are Store rows with the same `source`; a store stocks every item of its retailer.
 model Item {
   id           Int      @id @default(autoincrement())
   slug         String   @unique @db.VarChar(100)
@@ -70,8 +70,27 @@ model City {
   latitude  Float
   longitude Float
   rooms     Room[]
+  stores    Store[]
 
   @@map("city")
+}
+
+// US-17a: a physical shop of a (sample) retailer. Linked to items by `source` (Item.source):
+// a store stocks every item its retailer sells. There is no per-store stock, price or
+// opening hours on purpose (US-17 AT-5: no live claims). `slug` is the key the seed upserts by.
+model Store {
+  id        Int    @id @default(autoincrement())
+  slug      String @unique @db.VarChar(100)
+  name      String @db.VarChar(255)
+  source    String @db.VarChar(100)
+  address   String @db.VarChar(255)
+  cityId    Int    @map("city_id")
+  city      City   @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  latitude  Float
+  longitude Float
+
+  @@index([source])
+  @@map("store")
 }
 
 // US-13 / US-14: a named layout saved under a room. The name is unique per room

@@ -298,5 +298,35 @@
   "US-05/AT-5": {
     "status": "manual",
     "note": "the cascade is done by PostgreSQL foreign keys; no database in the test run. Checked by hand (delete a room with saved layouts, then the layout and layout_item rows are gone); the migrations are guarded by src/features/rooms/server/cascade.test.ts"
+  },
+  "US-17/AT-1": {
+    "status": "covered-by",
+    "by": "US-17b",
+    "note": "the panel AT is US-17b/AT-1; the API side is US-17a/AT-1"
+  },
+  "US-17/AT-2": {
+    "status": "covered-by",
+    "by": "US-17a",
+    "note": "the API sorts by distance in US-17a/AT-2; the panel shows it in US-17b/AT-2"
+  },
+  "US-17/AT-3": {
+    "status": "covered-by",
+    "by": "US-17b",
+    "note": "the panel AT is US-17b/AT-3; the API answers location null in US-17a/AT-3"
+  },
+  "US-17/AT-4": {
+    "status": "covered-by",
+    "by": "US-17b",
+    "note": "the sample-data label is US-17b/AT-4; the seeded stores are US-17a/AT-6"
+  },
+  "US-17/AT-5": {
+    "status": "covered-by",
+    "by": "US-17b",
+    "note": "the panel AT is US-17b/AT-5; the API and seed carry no stock or price (US-17a/AT-6)"
+  },
+  "US-17/AT-6": {
+    "status": "covered-by",
+    "by": "US-17b",
+    "note": "the panel AT is US-17b/AT-6; the API side is US-17a/AT-4"
   }
 }
