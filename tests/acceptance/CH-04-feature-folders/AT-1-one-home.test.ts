@@ -35,7 +35,7 @@ describe(
   'AT-1 — One home per feature',
   { tags: ['acceptance', 'CH-04', 'AT-1'] },
   () => {
-    it('has the four feature folders', () => {
+    it('has the feature folders', () => {
       for (const feature of FEATURES) {
         expect(isDirectory(`src/features/${feature}`), feature).toBe(true)
       }

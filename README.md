@@ -76,7 +76,7 @@ FurniMi uses one folder per feature. See
 for the dependency rules and where new files belong.
 
 - `src/app/` — Next.js routes, pages and route handlers (composition only)
-- `src/features/` — `rooms`, `locations`, `catalog` and `plan`
+- `src/features/` — `rooms`, `locations`, `catalog`, `plan` and `stores` (US-17)
 - `src/components/` — shared UI: `ui/`, `form/` and `layout/`
 - `src/lib/` — infrastructure: database, env, HTTP, validation and utilities
 - `prisma/` — schema, migrations and `seed-data/`

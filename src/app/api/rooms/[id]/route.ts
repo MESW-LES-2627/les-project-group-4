@@ -1,4 +1,5 @@
 import { ROOM_NOT_FOUND, serverError, validationError } from '@/app/api/response'
+import { cityExists } from '@/features/locations/server/cities'
 import { roomIdSchema, updateRoomSchema } from '@/features/rooms/schema'
 import { deleteRoom, findRoomById, updateRoom } from '@/features/rooms/server/rooms'
 import { toFieldErrors } from '@/lib/validation'
@@ -39,6 +40,8 @@ export async function GET(_request: Request, { params }: Context) {
  * US-04: edits a room's name and dimensions, with the same validation as create.
  * US-12b: and its budget (budgetCents: whole cents above 0, null to remove it, left out to
  * keep it).
+ * US-04b: and its location (cityId, or latitude + longitude; null to remove it, left out to
+ * keep it), with the same rules as POST /api/rooms, including 400 for an unknown city.
  * 200 with the updated room, 400 for a malformed id or invalid body, 404 if it does not exist,
  * 500 if the database fails.
  */
@@ -59,6 +62,12 @@ export async function PATCH(request: Request, { params }: Context) {
   }
 
   try {
+    // US-04b AT-6: an unknown city is the client's mistake (400), like on create.
+    const cityId = parsed.data.location?.cityId
+    if (typeof cityId === 'number' && !(await cityExists(cityId))) {
+      return validationError({ cityId: 'does not exist' })
+    }
+
     const room = await updateRoom(id, parsed.data)
     if (room === null) {
       return Response.json(ROOM_NOT_FOUND, { status: 404 })

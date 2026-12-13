@@ -12,12 +12,15 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import type { City } from '@/features/locations/types'
 import type { PlacedItem } from '@/features/plan/model/layout'
 import { EditRoomForm } from '@/features/rooms/components/EditRoomForm'
 import type { LayoutWithItems, Room } from '@/features/rooms/types'
 
 interface EditRoomProps {
   room: Room
+  /** US-04b: the seeded cities for the location field, or null when they could not be loaded. */
+  cities: City[] | null
   /** The room's current (unsaved) plan, checked against the new dimensions (AT-4). */
   placedItems: readonly PlacedItem[]
   /** The saved layouts the page shows, also checked (AT-4). */
@@ -29,7 +32,7 @@ interface EditRoomProps {
  * focus goes into the form and back to the button. The form is mounted each time the dialog
  * opens, so it always starts from the room's current values (AT-1).
  */
-export function EditRoom({ room, placedItems, savedLayouts }: EditRoomProps) {
+export function EditRoom({ room, cities, placedItems, savedLayouts }: EditRoomProps) {
   const [open, setOpen] = useState(false)
   const [saving, setSaving] = useState(false)
 
@@ -51,11 +54,12 @@ export function EditRoom({ room, placedItems, savedLayouts }: EditRoomProps) {
         <DialogHeader>
           <DialogTitle>Edit room</DialogTitle>
           <DialogDescription>
-            Change the name, the dimensions in centimetres or the budget in euros.
+            Change the name, the dimensions in centimetres, the budget in euros or the location.
           </DialogDescription>
         </DialogHeader>
         <EditRoomForm
           room={room}
+          cities={cities}
           placedItems={placedItems}
           savedLayouts={savedLayouts}
           onSavingChange={setSaving}
