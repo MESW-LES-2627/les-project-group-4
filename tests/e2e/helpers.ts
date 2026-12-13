@@ -1,7 +1,14 @@
-import type { TestInfo } from '@playwright/test'
+import type { APIRequestContext, TestInfo } from '@playwright/test'
 import { Client } from 'pg'
 
 import { E2E_DATABASE_URL } from './env'
+
+export interface CreatedRoom {
+  id: number
+  name: string
+  widthCm: number
+  lengthCm: number
+}
 
 /**
  * A room name unique to this run and worker. Parallel workers share the e2e
@@ -9,6 +16,31 @@ import { E2E_DATABASE_URL } from './env'
  */
 export function roomName(testInfo: TestInfo): string {
   return `e2e ${testInfo.project.name} ${testInfo.workerIndex} ${Date.now().toString(36)}`
+}
+
+/**
+ * CH-07b: creates a room through the real API so a lifecycle spec can start
+ * from a known row without repeating the create-room form.
+ */
+export async function createRoom(
+  request: APIRequestContext,
+  testInfo: TestInfo,
+  overrides: Partial<Pick<CreatedRoom, 'name' | 'widthCm' | 'lengthCm'>> = {},
+): Promise<CreatedRoom> {
+  const body = {
+    name: overrides.name ?? roomName(testInfo),
+    widthCm: overrides.widthCm ?? 320,
+    lengthCm: overrides.lengthCm ?? 450,
+  }
+
+  const response = await request.post('/api/rooms', { data: body })
+  if (!response.ok()) {
+    throw new Error(
+      `Could not create the e2e room: ${response.status()} ${await response.text()}`,
+    )
+  }
+
+  return (await response.json()) as CreatedRoom
 }
 
 /**
