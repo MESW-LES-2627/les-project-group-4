@@ -18,7 +18,7 @@ describe(
 
     it("makes the aggregate CI check wait for the required jobs", () => {
       expect(ci).toContain(
-        "needs: [changes, static, unit, build, traceability, acceptance, database, e2e]",
+        "needs: [changes, static, unit, build, traceability, acceptance, database, e2e, docs]",
       );
     });
 
@@ -29,8 +29,9 @@ describe(
       expect(ci).toContain("TRACEABILITY: ${{ needs.traceability.result }}");
       expect(ci).toContain("ACCEPTANCE: ${{ needs.acceptance.result }}");
       expect(ci).toContain("E2E: ${{ needs.e2e.result }}");
+      expect(ci).toContain("DOCS: ${{ needs.docs.result }}");
       expect(ci).toContain(
-        'for result in "$CHANGES" "$STATIC" "$UNIT" "$BUILD" "$TRACEABILITY" "$ACCEPTANCE" "$DATABASE" "$E2E"; do',
+        'for result in "$CHANGES" "$STATIC" "$UNIT" "$BUILD" "$TRACEABILITY" "$ACCEPTANCE" "$DATABASE" "$E2E" "$DOCS"; do',
       );
     });
   },

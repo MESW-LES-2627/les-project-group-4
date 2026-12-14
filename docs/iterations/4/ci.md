@@ -19,9 +19,8 @@ renamed doc fails the run.
 
 - It runs on every push and pull request, including docs-only changes, which
   skip the code jobs.
-- It is not yet part of the `ci` required check. CH-03b AT-5 asserts that list's
-  exact text, and CH-07a ([#122]) was changing it at the same time, so the job
-  joins it in a follow-up PR that updates both.
+- It is part of the `ci` required check, so a broken link blocks the merge.
+  CH-03b AT-5 asserts the check's job list, including `docs`.
 - `board/after.png` is excluded because the Iteration 4 closeout snapshot is
   only added at closeout. Remove that exclude in the closeout PR.
 
@@ -31,4 +30,3 @@ Run it locally (needs [lychee installed](https://lychee.cli.rs/installation/)):
 lychee --offline --exclude-path node_modules --exclude 'board/after\.png' './**/*.md'
 ```
 
-[#122]: https://github.com/MESW-LES-2627/les-project-group-4/pull/122
