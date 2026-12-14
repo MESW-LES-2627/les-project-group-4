@@ -14,9 +14,18 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCi,
   retries: isCi ? 2 : 0,
+  // The JSON report feeds the E2E job summary (`npm run e2e:report`).
   reporter: isCi
-    ? [['github'], ['html', { open: 'never' }]]
-    : [['list'], ['html', { open: 'never' }]],
+    ? [
+        ['github'],
+        ['html', { open: 'never' }],
+        ['json', { outputFile: 'reports/e2e.json' }],
+      ]
+    : [
+        ['list'],
+        ['html', { open: 'never' }],
+        ['json', { outputFile: 'reports/e2e.json' }],
+      ],
   globalSetup: './tests/e2e/global-setup.ts',
   outputDir: 'test-results',
   use: {
