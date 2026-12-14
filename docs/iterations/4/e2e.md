@@ -61,6 +61,7 @@ npm run test:e2e -- tests/e2e/smoke.spec.ts       # one file
 npm run test:e2e -- --headed                      # watch the browser
 npm run test:e2e -- --debug                       # step through the test
 npm run test:e2e:ui                               # interactive UI mode
+npm run e2e:report                                # summary of the last run
 ```
 
 [`playwright.config.ts`](../../../playwright.config.ts) starts the app on
@@ -69,6 +70,13 @@ holds `.next/dev` on 3000 (Next 16 refuses a second dev server in the same
 directory, even on another port). Locally it runs `next dev`; in CI it builds
 once and runs `next start`. `reuseExistingServer` is on outside CI, so a server
 already listening on 3100 is reused: stop it if it points at the dev database.
+
+The config also writes Playwright's JSON report to `reports/e2e.json` (inside the
+git-ignored `reports/` directory). `npm run e2e:report` reads it and prints the
+counts, the spec/AT table and any failures; pass `-- --json <path>` to read a
+different file. When `GITHUB_STEP_SUMMARY` is set the command also appends the
+Markdown summary. It does not run the tests, and a missing report warns and
+exits 0.
 
 ## Tags and traceability
 
@@ -110,8 +118,13 @@ Both `playwright-report/` and `test-results/` are git-ignored.
 
 The `E2E` job in [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml)
 starts a fresh `postgres:16-alpine` service with `POSTGRES_DB: furnimi_e2e`,
-installs Chromium, runs the suite, and uploads the report and traces when it
-fails. It is part of the required `CI` aggregate.
+installs Chromium, runs the suite, writes the job summary with
+`npm run e2e:report -- --json reports/e2e.json`, and uploads the report and
+traces when it fails. The summary step uses `if: always()` so failures stay
+visible: it reports passed/failed/flaky/skipped counts, one row per spec with
+its `US/AT` tag, failure messages, retry counts and a link to the run's
+artefacts. The test step still owns the job result. The E2E job is part of the
+required `CI` aggregate.
 
 ## Layout
 
