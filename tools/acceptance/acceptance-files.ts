@@ -4,7 +4,7 @@
 // would fail too.
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -32,7 +32,9 @@ function readMatching(
   return readdirSync(dir, { recursive: true, encoding: "utf8" })
     .filter((name) => pattern.test(name))
     .map((name) => ({
-      file: join(prefix, name),
+      // `/` paths on every platform, matching tests/acceptance/files.ts and the
+      // reports, so the scanner behaves the same on Windows as on Linux.
+      file: join(prefix, name).split(sep).join("/"),
       source: readFileSync(join(dir, name), "utf8"),
     }));
 }
