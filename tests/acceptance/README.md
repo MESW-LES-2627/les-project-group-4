@@ -171,6 +171,13 @@ Automation status lives in `tests/acceptance/overrides.json`, keyed by
 takes `by`, the story whose tests cover the AT (for sub-stories such as
 `US-06a`).
 
+## Ticking the issues
+
+When a story closes, its ATs in the issue are ticked and linked to the tests
+that prove them: `python3 tools/tick-closed-stories.py` prints the diff of every
+closed story, and `--apply` updates the issues. `covered-by` ATs link to the
+covering story; `manual` and `deferred` ATs stay unticked with their reason.
+
 ## Tags
 
 Every acceptance test is tagged with `acceptance`, the story id and the AT id

@@ -77,6 +77,8 @@ are in [`docs/iterations/3/testing.md`](../3/testing.md); the projects are confi
   final campaign.
 - Every AT of a started story has a tagged test, or an entry in `overrides.json` with a reason (`manual`, `deferred` or
   `covered-by`). `npm run acceptance:check` enforces this in CI.
+- A closed story has every AT ticked with a link to its test, or the override reason next to it
+  ([`tools/tick-closed-stories.py`](../../../tools/tick-closed-stories.py) does this from `tests/acceptance/`).
 - Logic goes in `model/` modules or route handlers, where the unit suite can reach it, not inside components.
 - Coverage thresholds are a ratchet: a PR may raise one, never lower one. A new coverage exclusion is added to
   [`testing.md`](../3/testing.md) in the same PR, with its reason.
