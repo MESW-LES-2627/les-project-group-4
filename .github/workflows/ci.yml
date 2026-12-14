@@ -344,7 +344,13 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: E2E tests
+        id: e2e
         run: npm run test:e2e
+      # Report the results even when the tests failed; the test step keeps
+      # ownership of the job result.
+      - name: E2E summary
+        if: always() && steps.e2e.outcome != 'skipped'
+        run: npm run e2e:report -- --json reports/e2e.json
       # The HTML report and the traces/videos only matter when something failed;
       # keep them for the reviewer without growing the artefact store on green runs.
       - name: Upload the Playwright report
