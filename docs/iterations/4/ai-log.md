@@ -32,7 +32,9 @@ team member before it was merged. Each member records their own.
   which ticks the tasks, DoD and ATs of the closed stories and links each AT to its test
   file, and ran it on 34 issues. I decided that ATs marked
   `manual` or `deferred` in `overrides.json` stay unticked with their reason, instead of
-  ticking everything, so the issues do not claim tests we do not have.
+  ticking everything, so the issues do not claim tests we do not have. After
+  Francisca's review it was ported to TypeScript (`npm run acceptance:tick-closed`), reading
+  the test tags like `acceptance:check`, with its own tests.
 - **Review of #122 (CH-07a, Francisca).** It found that the e2e dev server cannot
   start while `npm run dev` is running (Next 16's dev lock) and drafted the inline
   comments.
