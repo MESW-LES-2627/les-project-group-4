@@ -27,6 +27,7 @@
     "acceptance:check": "tsx tools/acceptance/check.ts",
     "acceptance:report": "tsx tools/acceptance/report-cli.ts",
     "acceptance:baseline": "tsx tools/acceptance/baseline-cli.ts",
+    "acceptance:tick-closed": "tsx tools/acceptance/tick-closed-cli.ts",
     "db:seed": "prisma db seed"
   },
   "dependencies": {
