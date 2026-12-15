@@ -328,17 +328,5 @@
     "status": "covered-by",
     "by": "US-17b",
     "note": "the panel AT is US-17b/AT-6; the API side is US-17a/AT-4"
-  },
-  "CH-09/AT-1": {
-    "status": "manual",
-    "note": "the script edits GitHub issues; checked on the live issues (e.g. #82, #36) after --apply"
-  },
-  "CH-09/AT-2": {
-    "status": "manual",
-    "note": "the script edits GitHub issues; checked on #36 (covered-by) and #41 (manual) after --apply"
-  },
-  "CH-09/AT-3": {
-    "status": "manual",
-    "note": "checked by a dry run on the live issues, which reports 0 issues to update"
   }
 }
