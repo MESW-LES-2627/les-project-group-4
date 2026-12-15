@@ -50,6 +50,11 @@ team member before it was merged. Each member records their own.
   iteration and counted the release as 8 points, which made the commitment look
   like 50 instead of 42. I kept Francisca's capacity text and had the release
   described as DoD work with no estimate.
+- In US-17b it combined the request's cancel and timeout with `AbortSignal.any`,
+  which some browsers we support do not have, so the panel could hang on
+  "Looking for stores…". Francisca caught it in review; the shared `request()`
+  now does it with a plain `AbortController`, with a test without
+  `AbortSignal.any`.
 
 ### What I checked before merging
 

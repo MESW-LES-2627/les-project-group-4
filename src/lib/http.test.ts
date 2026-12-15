@@ -18,13 +18,66 @@ describe('request', () => {
     expect(fetchMock.mock.calls[0]![1]?.signal).toBe(limit)
   })
 
-  it('keeps a signal the caller passed', async () => {
-    const own = new AbortController().signal
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ id: 1 }))
+  it('cancels the request when the caller aborts its signal', async () => {
+    const own = new AbortController()
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(
+      (_url, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(init.signal!.reason))
+        }),
+    )
 
-    await request('/api/rooms/1', { method: 'GET', signal: own })
+    const pending = request('/api/rooms/1', { method: 'GET', signal: own.signal })
+    own.abort()
 
-    expect(fetchMock.mock.calls[0]![1]?.signal).toBe(own)
+    expect(fetchMock.mock.calls[0]![1]?.signal?.aborted).toBe(true)
+    expect(!(await pending).ok).toBe(true)
+  })
+
+  it('still gives up after REQUEST_TIMEOUT_MS when the caller passed a signal', async () => {
+    vi.useFakeTimers()
+    try {
+      vi.spyOn(globalThis, 'fetch').mockImplementation(
+        (_url, init) =>
+          new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener('abort', () => reject(init.signal!.reason))
+          }),
+      )
+
+      const pending = request('/api/rooms/1', {
+        method: 'GET',
+        signal: new AbortController().signal,
+      })
+      await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS)
+
+      expect(await pending).toEqual({
+        ok: false,
+        error: {
+          status: 0,
+          message: 'The server took too long to answer. Please try again.',
+          fieldErrors: {},
+        },
+      })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('works in browsers without AbortSignal.any (Safari < 17.4, Firefox < 124, Chrome < 116)', async () => {
+    const any = Object.getOwnPropertyDescriptor(AbortSignal, 'any')
+    Object.defineProperty(AbortSignal, 'any', { value: undefined, configurable: true })
+    try {
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ id: 1 }))
+
+      const result = await request('/api/rooms/1', {
+        method: 'GET',
+        signal: new AbortController().signal,
+      })
+
+      expect(result).toEqual({ ok: true, data: { id: 1 } })
+    } finally {
+      if (any !== undefined) Object.defineProperty(AbortSignal, 'any', any)
+    }
   })
 
   it('reports a timeout as its own error, without throwing', async () => {

@@ -11,6 +11,9 @@ import type { NearbyStoresResponse } from '../types'
 /** How long the placed items must stay the same before the stores are asked for. */
 export const NEARBY_STORES_DEBOUNCE_MS = 300
 
+/** Shown when the stores could not be asked for at all (an unexpected error in the browser). */
+export const STORES_FAILED_MESSAGE = 'Could not load the stores. Please try again.'
+
 /** What the stores panel shows (US-17b). */
 export type NearbyStoresState =
   | { kind: 'no-items' }
@@ -53,10 +56,18 @@ export function useNearbyStores(
     const controller = new AbortController()
     const timer = setTimeout(() => {
       const itemIds = itemKey.split(',').map(Number)
-      void getNearbyStores(roomId, itemIds, controller.signal).then((result) => {
-        // Cleaned up meanwhile: the items, the location or the page changed.
-        if (!controller.signal.aborted) setAnswer({ key: requestKey, result })
-      })
+      // Anything that throws, even before the request starts, ends in the error state with
+      // "Try again" instead of leaving the panel on "Looking for stores…".
+      void Promise.resolve()
+        .then(() => getNearbyStores(roomId, itemIds, controller.signal))
+        .catch((): ApiResult<NearbyStoresResponse> => ({
+          ok: false,
+          error: { status: 0, message: STORES_FAILED_MESSAGE, fieldErrors: {} },
+        }))
+        .then((result) => {
+          // Cleaned up meanwhile: the items, the location or the page changed.
+          if (!controller.signal.aborted) setAnswer({ key: requestKey, result })
+        })
     }, NEARBY_STORES_DEBOUNCE_MS)
 
     return () => {
