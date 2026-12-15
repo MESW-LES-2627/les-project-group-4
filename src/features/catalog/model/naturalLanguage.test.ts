@@ -244,6 +244,35 @@ describe('parseFilterSentence: price', () => {
     expect(parse('nordic 500')).toEqual({ ok: true, query: { style: ['nordic'] }, ignored: ['500'] })
   })
 
+  it('"sofa under 1k": a number glued to letters is not guessed as 1 €, it is reported', () => {
+    expect(parse('sofa under 1k')).toEqual({ ok: true, query: { category: 'sofa' }, ignored: ['under', '1k'] })
+  })
+
+  it('"under 2 thousand": a number followed by k or thousand is not guessed as 2 €', () => {
+    expect(parse('under 2 thousand')).toEqual({ ok: false, reason: 'not-understood' })
+    expect(parse('nordic under 2 k')).toEqual({ ok: true, query: { style: ['nordic'] }, ignored: ['under', '2', 'k'] })
+    expect(parse('nordic under €2 thousand euros')).toEqual({
+      ok: true,
+      query: { style: ['nordic'] },
+      ignored: ['under', '€', '2', 'thousand', 'euros'],
+    })
+  })
+
+  it.each(['under 1.5k', 'under 2 million', 'between 300 and 1k', '300-2k'])(
+    '%j has an unclear price: nothing is guessed',
+    (text) => {
+      expect(parse(text)).toEqual({ ok: false, reason: 'not-understood' })
+    },
+  )
+
+  it('a currency word glued to the number is still a price', () => {
+    expect(queryOf('under 500eur')).toEqual({ maxPriceCents: 50000 })
+  })
+
+  it('other letters glued to a number are reported, not read', () => {
+    expect(parse('nordic 2x')).toEqual({ ok: true, query: { style: ['nordic'] }, ignored: ['2x'] })
+  })
+
   it('the same bound twice is kept', () => {
     expect(queryOf('under 500, max 500')).toEqual({ maxPriceCents: 50000 })
   })
@@ -301,6 +330,28 @@ describe('parseFilterSentence: negation', () => {
 
   it('negates only the next filter', () => {
     expect(queryOf('not modern but nordic')).toEqual({ style: ['nordic'] })
+  })
+
+  it.each([
+    ['not nordic or modern', ['not', 'nordic', 'or', 'modern']],
+    ['neither nordic nor modern', ['neither', 'nordic', 'nor', 'modern']],
+    ['no sofa or bed', ['no', 'sofa', 'or', 'bed']],
+    ['not under 300 or over 500', ['not', 'under', '300', 'or', 'over', '500']],
+  ])('%j negates the whole or-list: none of it is applied', (text, ignored) => {
+    expect(parse(`${text} industrial`)).toEqual({ ok: true, query: { style: ['industrial'] }, ignored })
+  })
+
+  it('"not nordic or modern" alone leaves no filter: not understood, nothing applied', () => {
+    expect(parse('not nordic or modern')).toEqual({ ok: false, reason: 'not-understood' })
+    expect(parse('neither nordic nor modern')).toEqual({ ok: false, reason: 'not-understood' })
+  })
+
+  it('a negated or-list ends at the first word that is not a filter', () => {
+    expect(parse('not nordic or blue modern')).toEqual({
+      ok: true,
+      query: { style: ['modern'] },
+      ignored: ['not', 'nordic', 'blue'],
+    })
   })
 })
 

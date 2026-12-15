@@ -86,9 +86,21 @@ const MIN_PHRASES = [
  * Words that negate what follows ("not nordic", "don't want nordic"): the negated words are not
  * used. "t" is what is left of "n't" once the apostrophe is a separator.
  */
-const NEGATIONS = new Set(['not', 'no', 'without', 'except', 'excluding', 'non', 't'])
+const NEGATIONS = new Set(['not', 'no', 'without', 'except', 'excluding', 'non', 't', 'neither'])
+
+/** "not nordic or modern", "neither nordic nor modern": the negation covers the whole list. */
+const NEGATED_LIST_JOINERS = new Set(['or', 'nor'])
 
 const CURRENCY = new Set(['€', 'eur', 'euro', 'euros'])
+
+/**
+ * Words that multiply the number before them ("2 thousand", "2 k"). The price form has no such
+ * notation, so a price written with one is reported as not used instead of read as 2 €.
+ */
+const MULTIPLIERS = new Set(['k', 'thousand', 'thousands', 'million', 'millions'])
+
+/** A plain number, as the price form reads it ("500", "499,99"); "1k" or "2x" is not one. */
+const PLAIN_NUMBER = /^\d+(?:[.,]\d+)*$/
 
 /** Words that carry no filter: skipped without being reported as ignored. */
 const FILLER = new Set([
@@ -125,13 +137,20 @@ type Unit =
 
 /**
  * Lower case, numbers ("499,99" and "1 000" stay one token), letters (any alphabet) and the symbols
- * € < > <= >=. A dash between two prices ("300-500", "€300 – €500") reads as "to"; any other
- * punctuation is a separator, so "living-room" is "living room".
+ * € < > <= >=. A number glued to letters stays one token ("1k", "2x"), so it is never read as a
+ * plain price; only a currency word is split off ("500eur" is "500 eur"). A dash between two prices
+ * ("300-500", "€300 – €500") reads as "to"; any other punctuation is a separator, so "living-room"
+ * is "living room".
  */
 function tokenize(text: string): string[] {
   // "1 000" (a space, or the no-break spaces of a pt-PT price, between thousands) is 1000.
   const joined = text.replace(/(\d)[ \u00a0\u202f](?=\d{3}(?!\d))/g, '$1')
-  const raw = joined.toLowerCase().match(/\d+(?:[.,]\d+)*|\p{L}+|[<>]=?|[€\-–]/gu) ?? []
+  const raw = (joined.toLowerCase().match(/\d+(?:[.,]\d+)*\p{L}*|\p{L}+|[<>]=?|[€\-–]/gu) ?? []).flatMap(
+    (token) => {
+      const glued = /^(\d+(?:[.,]\d+)*)(\p{L}+)$/u.exec(token)
+      return glued !== null && CURRENCY.has(glued[2]!) ? [glued[1]!, glued[2]!] : [token]
+    },
+  )
   const isNumberAt = (index: number, step: 1 | -1) => {
     let i = index + step
     while (i >= 0 && i < raw.length && CURRENCY.has(raw[i]!)) i += step
@@ -181,17 +200,24 @@ function matchPhrase(tokens: string[], start: number, phrases: string[]): number
 
 /**
  * A price at `start`, with any currency around it ("€500", "500 euros"). Null when there is no
- * number there; `cents` null when the number is not a valid price ("1,000", too large).
+ * number there; `cents` null when the number is not a valid price ("1,000", too large) or is not
+ * plain ("1k", "2 thousand"): what was meant is unclear, so it is not guessed (AT-4).
  */
 function readPrice(tokens: string[], start: number): { cents: number | null; end: number } | null {
   let i = start
   while (i < tokens.length && CURRENCY.has(tokens[i]!)) i++
   const token = tokens[i]
   if (token === undefined || !/^\d/.test(token)) return null
-  const cents = parsePriceInput(token)
+  const parsed = PLAIN_NUMBER.test(token) ? parsePriceInput(token) : null
+  let plain = true
   i++
   while (i < tokens.length && CURRENCY.has(tokens[i]!)) i++
-  return { cents: typeof cents === 'number' ? cents : null, end: i }
+  if (i < tokens.length && MULTIPLIERS.has(tokens[i]!)) {
+    plain = false
+    i++
+    while (i < tokens.length && CURRENCY.has(tokens[i]!)) i++
+  }
+  return { cents: plain && typeof parsed === 'number' ? parsed : null, end: i }
 }
 
 /**
@@ -288,6 +314,13 @@ export function parseFilterSentence(text: string, vocabulary: FilterVocabulary):
         if (token !== 't') ignored.push(token)
         ignored.push(...negated.words)
         i = negated.end
+        // "not nordic or modern" means neither: the rest of an or-list is not used either.
+        while (i < tokens.length && NEGATED_LIST_JOINERS.has(tokens[i]!)) {
+          const listed = readUnit(i + 1)
+          if (listed === null) break
+          ignored.push(tokens[i]!, ...listed.words)
+          i = listed.end
+        }
         continue
       }
     }
