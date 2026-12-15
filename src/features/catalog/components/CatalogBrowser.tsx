@@ -6,6 +6,7 @@ import type { CatalogItem } from '@/features/catalog/types'
 import { AddToLayoutButton } from '@/features/catalog/components/AddToLayoutButton'
 import { CatalogList } from '@/features/catalog/components/CatalogList'
 import { CategoryFilter } from '@/features/catalog/components/CategoryFilter'
+import { NaturalLanguageFilter } from '@/features/catalog/components/NaturalLanguageFilter'
 import { PriceRangeFilter } from '@/features/catalog/components/PriceRangeFilter'
 import { Button } from '@/components/ui/button'
 import {
@@ -37,6 +38,7 @@ interface CatalogBrowserProps {
  * tags are toggle chips and "Clear filters" is in the panel header. The server renders the
  * first list from the URL; each filter change updates the URL (replaceState, no server round
  * trip) and reloads the list from GET /api/items, keeping only the latest response.
+ * US-16: a sentence box at the top of the panel sets the filters from a typed sentence.
  */
 export function CatalogBrowser({
   initialQuery,
@@ -61,6 +63,8 @@ export function CatalogBrowser({
     message: string
   } | null>(initialPriceError)
   const { items, isLoading, error, load } = useCatalogItems(initialItems)
+  // US-16: a new key empties the sentence box when every filter is cleared.
+  const [sentenceKey, setSentenceKey] = useState(0)
 
   function apply(next: ListItemsQuery) {
     setQuery(next)
@@ -93,10 +97,22 @@ export function CatalogBrowser({
     ? { ...query, minPriceCents: typed.minPriceCents, maxPriceCents: typed.maxPriceCents }
     : query
 
+  /**
+   * US-16: the filters from a sentence replace the current ones ("the filters become", AT-1).
+   * The price fields show the sentence's range, so the panel matches what is applied.
+   */
+  function applySentence(next: ListItemsQuery) {
+    setMinText(priceFieldText(next.minPriceCents))
+    setMaxText(priceFieldText(next.maxPriceCents))
+    setPriceError(null)
+    apply(next)
+  }
+
   function clear() {
     setMinText('')
     setMaxText('')
     setPriceError(null)
+    setSentenceKey((key) => key + 1)
     apply({})
   }
 
@@ -118,6 +134,8 @@ export function CatalogBrowser({
             </Button>
           )}
         </div>
+
+        <NaturalLanguageFilter key={sentenceKey} vocabulary={tagOptions} onApply={applySentence} />
 
         <div className="grid gap-2">
           <span className="text-sm font-medium text-foreground">Category</span>
