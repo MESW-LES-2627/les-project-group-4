@@ -10,7 +10,7 @@ team member before it was merged. Each member records their own.
 
 | Tool | Who | What it was used for |
 | --- | --- | --- |
-| Claude (Claude Code) | João | US-17 split (#123, #124), US-17a stores API (#127), US-17b stores panel (#124), US-04b edit the room location (#126), the docs fixes from the teachers' feedback, and help reviewing #122. |
+| Claude (Claude Code) | João | US-17 split (#123, #124), US-17a stores API (#127), US-17b stores panel (#124), US-04b edit the room location (#126), the docs fixes from the teachers' feedback, ticking the ATs of the closed stories (CH-09), and help reviewing #122. |
 | Claude (Claude Code) | Nicolas | US-16 natural-language filter (#132) and help reviewing #129 and #134. |
 
 ## João (Claude Code)
@@ -37,6 +37,13 @@ team member before it was merged. Each member records their own.
   for drafts of the Product Vision Board, stakeholders and non-goals in
   `vision.md`, the testing policy in the DoD, the Iteration 4 plan wording for the
   post-MVP items, and the offline Markdown link check in CI.
+- **Ticking the closed stories (CH-09).** Claude wrote `tools/tick-closed-stories.py`,
+  which ticks the tasks, DoD and ATs of the closed stories and links each AT to its test
+  file, and ran it on 34 issues. I decided that ATs marked
+  `manual` or `deferred` in `overrides.json` stay unticked with their reason, instead of
+  ticking everything, so the issues do not claim tests we do not have. After
+  Francisca's review it was ported to TypeScript (`npm run acceptance:tick-closed`), reading
+  the test tags like `acceptance:check`, with its own tests.
 - **Review of #122 (CH-07a, Francisca).** It found that the e2e dev server cannot
   start while `npm run dev` is running (Next 16's dev lock) and drafted the inline
   comments.
@@ -51,6 +58,11 @@ team member before it was merged. Each member records their own.
   iteration and counted the release as 8 points, which made the commitment look
   like 50 instead of 42. I kept Francisca's capacity text and had the release
   described as DoD work with no estimate.
+- An earlier version of the tick script ran from a branch that was behind `develop`
+  and left US-12b AT-1/AT-2 unticked although the tests existed. The script now reads
+  the tests from the working tree and links to the `origin/develop` commit, and must
+  be run on an up-to-date `develop`. Its first version also asked `gh issue list` for
+  a field it does not have (`stateReason`) and failed; it now reads the REST API.
 - In US-17b it combined the request's cancel and timeout with `AbortSignal.any`,
   which some browsers we support do not have, so the panel could hang on
   "Looking for stores…". Francisca caught it in review; the shared `request()`

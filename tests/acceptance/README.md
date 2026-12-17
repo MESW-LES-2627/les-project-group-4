@@ -180,6 +180,19 @@ Automation status lives in `tests/acceptance/overrides.json`, keyed by
 takes `by`, the story whose tests cover the AT (for sub-stories such as
 `US-06a`).
 
+## Ticking the issues
+
+When a story closes, its ATs in the issue are ticked and linked to the tests
+that prove them: `npm run acceptance:tick-closed` prints the changed lines of
+every closed story, and `npm run acceptance:tick-closed -- --apply` updates the
+issues. Like `acceptance:check`, it reads the `US`/`AT` tags inside the test
+files, so a file tagged with two ATs links both. A `covered-by` AT links to the
+covering story, even when a folder name matches; `manual` and `deferred` ATs
+keep their box as it is, with the current reason. ATs that were already ticked
+get their link too, and a re-run replaces an old link or reason instead of
+adding a second one. The rules are tested in `tools/acceptance/tick-closed.test.ts`
+and `CH-09-tick-closed-stories/`.
+
 ## Tags
 
 Every Vitest acceptance test is tagged with `acceptance`, the story id and the
