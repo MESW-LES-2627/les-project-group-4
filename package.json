@@ -21,6 +21,7 @@
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:install": "playwright install chromium",
     "e2e:db": "bash tools/e2e/db.sh",
+    "e2e:report": "tsx tools/e2e/report-cli.ts",
     "test:coverage": "vitest run --project unit --coverage",
     "coverage:report": "tsx tools/coverage/report-cli.ts",
     "acceptance:sync": "tsx tools/acceptance/sync.ts",

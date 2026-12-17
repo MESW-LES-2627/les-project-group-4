@@ -82,6 +82,45 @@ describe("scanTags", () => {
       /AT-1, AT-2/,
     );
   });
+
+  it("reads a Playwright tag array and strips the @ prefix", () => {
+    const source = `test('creates a room', { tag: ['@US-15', '@AT-1'] }, async () => {})`;
+
+    expect(scanTags("tests/e2e/US-15/AT-1.spec.ts", source)).toEqual({
+      pairs: [
+        {
+          story: "US-15",
+          at: "AT-1",
+          file: "tests/e2e/US-15/AT-1.spec.ts",
+          line: 1,
+        },
+      ],
+      problems: [],
+    });
+  });
+
+  it("handles a Playwright tag array spread over several lines", () => {
+    const source = [
+      "test('creates a room', {",
+      "  tag: [",
+      "    '@US-15',",
+      "    '@AT-1',",
+      "  ],",
+      "}, async () => {})",
+    ].join("\n");
+
+    expect(scanTags("file.spec.ts", source).pairs).toEqual([
+      { story: "US-15", at: "AT-1", file: "file.spec.ts", line: 2 },
+    ]);
+  });
+
+  it("reports two Playwright story tags instead of guessing", () => {
+    const source = `test('x', { tag: ['@US-15', '@CH-02', '@AT-1'] }, () => {})`;
+
+    expect(scanTags("file.spec.ts", source).problems[0]?.message).toMatch(
+      /US-15, CH-02, AT-1/,
+    );
+  });
 });
 
 describe("checkCoverage", () => {
@@ -125,6 +164,43 @@ describe("checkCoverage", () => {
     expect(report.untagged).toEqual([
       "tests/acceptance/US-15/no-tags.test.ts",
       "tests/acceptance/US-15/only-acceptance.test.ts",
+    ]);
+  });
+
+  it("reports a Playwright spec with no story or AT tag as untagged", () => {
+    const report = checkCoverage(
+      registry,
+      [
+        {
+          file: "tests/e2e/smoke.spec.ts",
+          source: "test('x', { tag: ['@smoke'] }, () => {})",
+        },
+      ],
+      {},
+    );
+
+    expect(report.untagged).toEqual(["tests/e2e/smoke.spec.ts"]);
+  });
+
+  it("flags an unknown Playwright tag with its file and line", () => {
+    const report = checkCoverage(
+      registry,
+      [
+        {
+          file: "tests/e2e/unknown.spec.ts",
+          source: "\ntest('x', { tag: ['@US-99', '@AT-1'] }, () => {})",
+        },
+      ],
+      {},
+    );
+
+    expect(report.unknown).toHaveLength(1);
+    expect(report.problems).toEqual([
+      {
+        file: "tests/e2e/unknown.spec.ts",
+        line: 2,
+        message: "unknown tag US-99/AT-1",
+      },
     ]);
   });
 

@@ -37,10 +37,11 @@ export const REQUEST_TIMEOUT_MS = 15_000
 export async function request<T>(path: string, init: RequestInit): Promise<ApiResult<T>> {
   let response: Response
   let body: unknown
+  const limit = withTimeout(init.signal ?? undefined)
   try {
     response = await fetch(path, {
       ...init,
-      signal: init.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      signal: limit.signal,
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
@@ -48,15 +49,44 @@ export async function request<T>(path: string, init: RequestInit): Promise<ApiRe
     })
     body = await readJsonSafely(response)
   } catch (error) {
-    // No complete HTTP response arrived: offline, DNS, or the timeout above.
+    // No complete HTTP response arrived: offline, DNS, the caller aborted, or the timeout above.
     const message = isTimeout(error) ? TIMEOUT_MESSAGE : NETWORK_ERROR_MESSAGE
     return { ok: false, error: { status: 0, message, fieldErrors: {} } }
+  } finally {
+    limit.done()
   }
 
   if (response.ok) {
     return { ok: true, data: body as T }
   }
   return { ok: false, error: toApiError(response.status, body) }
+}
+
+/**
+ * The signal for one request: it aborts after REQUEST_TIMEOUT_MS, and also when the caller's
+ * own signal aborts (a newer request replaced this one). Built from a plain AbortController
+ * rather than AbortSignal.any(), which some browsers we support do not have (Safari before
+ * 17.4, Firefox before 124, Chrome/Edge before 116). `done` stops the timer and the listener.
+ */
+function withTimeout(signal: AbortSignal | undefined): { signal: AbortSignal; done: () => void } {
+  if (signal === undefined) {
+    return { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS), done: () => {} }
+  }
+  const controller = new AbortController()
+  const followCaller = () => controller.abort(signal.reason)
+  if (signal.aborted) followCaller()
+  else signal.addEventListener('abort', followCaller, { once: true })
+  const timer = setTimeout(
+    () => controller.abort(new DOMException('The operation timed out.', 'TimeoutError')),
+    REQUEST_TIMEOUT_MS,
+  )
+  return {
+    signal: controller.signal,
+    done: () => {
+      clearTimeout(timer)
+      signal.removeEventListener('abort', followCaller)
+    },
+  }
 }
 
 /** AbortSignal.timeout() rejects fetch (or reading the body) with a "TimeoutError". */
