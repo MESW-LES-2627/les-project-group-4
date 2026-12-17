@@ -5,9 +5,9 @@ import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { SentenceFallback } from '@/features/catalog/components/SentenceFallback'
 import {
   parseFilterSentence,
-  SENTENCE_NOT_UNDERSTOOD,
   type FilterVocabulary,
 } from '@/features/catalog/model/naturalLanguage'
 import type { ListItemsQuery } from '@/features/catalog/schema'
@@ -17,8 +17,9 @@ type Outcome = { kind: 'applied'; ignored: string[] } | { kind: 'not-understood'
 /**
  * US-16: a sentence box ("Nordic bedroom under €500"). Submitting it turns the sentence into
  * catalog filters with parseFilterSentence and hands them to `onApply`; that is all it can do
- * (AT-5). A sentence that gives no filter changes nothing and says so (AT-4; US-18 adds the
- * full fallback). Words that were not used are listed, so nothing looks understood that was not.
+ * (AT-5). A sentence that gives no filter changes nothing and says so through US-18's
+ * SentenceFallback. Words that were not used are listed, so nothing looks understood that was
+ * not.
  */
 export function NaturalLanguageFilter({
   vocabulary,
@@ -66,11 +67,7 @@ export function NaturalLanguageFilter({
           Apply
         </Button>
       </div>
-      {outcome?.kind === 'not-understood' && (
-        <p id={messageId} role="alert" className="text-sm text-destructive">
-          {SENTENCE_NOT_UNDERSTOOD}
-        </p>
-      )}
+      {outcome?.kind === 'not-understood' && <SentenceFallback id={messageId} />}
       {outcome?.kind === 'applied' && outcome.ignored.length > 0 && (
         <p id={messageId} role="status" className="text-sm text-muted-foreground">
           Not used: {outcome.ignored.join(', ')}.
