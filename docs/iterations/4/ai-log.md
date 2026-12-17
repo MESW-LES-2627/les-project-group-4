@@ -10,7 +10,7 @@ team member before it was merged. Each member records their own.
 
 | Tool | Who | What it was used for |
 | --- | --- | --- |
-| Claude (Claude Code) | João | US-17 split (#123, #124), US-17a stores API (#127), US-04b edit the room location (#126), the docs fixes from the teachers' feedback, and help reviewing #122. |
+| Claude (Claude Code) | João | US-17 split (#123, #124), US-17a stores API (#127), US-17b stores panel (#124), US-04b edit the room location (#126), the docs fixes from the teachers' feedback, and help reviewing #122. |
 | Claude (Claude Code) | Nicolas | US-16 natural-language filter (#132) and help reviewing #129 and #134. |
 
 ## João (Claude Code)
@@ -25,6 +25,14 @@ team member before it was merged. Each member records their own.
 - **US-04b (#126).** While planning US-17b I noticed a room created without a
   location could never get one. Claude added the location to the Edit room dialog
   and to `PATCH /api/rooms/[id]`, with route, schema and component tests.
+- **US-17b (#124).** First version of the "Where to buy" panel on the room page:
+  the client for the stores API, a hook that only asks again when the set of
+  placed items or the room location changes (not on drag), the panel states
+  (no items, no location with a "Set location" button that opens Edit room,
+  loading, error, no store) and the AT-1…AT-6 component tests. After trying it
+  I asked for a filter by item: selecting an item on the plan, in the list or in a
+  store row now shows only the stores that have it, and each row says how many
+  of the items it has, with the names behind "Show items".
 - **Docs fixes from the teachers' feedback.** After reading the feedback I asked
   for drafts of the Product Vision Board, stakeholders and non-goals in
   `vision.md`, the testing policy in the DoD, the Iteration 4 plan wording for the
@@ -43,6 +51,11 @@ team member before it was merged. Each member records their own.
   iteration and counted the release as 8 points, which made the commitment look
   like 50 instead of 42. I kept Francisca's capacity text and had the release
   described as DoD work with no estimate.
+- In US-17b it combined the request's cancel and timeout with `AbortSignal.any`,
+  which some browsers we support do not have, so the panel could hang on
+  "Looking for stores…". Francisca caught it in review; the shared `request()`
+  now does it with a plain `AbortController`, with a test without
+  `AbortSignal.any`.
 
 ### What I checked before merging
 
