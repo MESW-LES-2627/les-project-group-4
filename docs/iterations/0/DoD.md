@@ -24,7 +24,7 @@ Nothing here replaces the acceptance criteria of a story; it is what applies _on
 
 6. **Unit tests are measured.** `npm run test:coverage` clears every threshold, and a change may raise one but never lower it. What is and
    is not unit-tested is in the [testing policy](#testing-policy) below, and the numbers are in
-   [`docs/iterations/3/testing.md`](../3/testing.md).
+   [`docs/iterations/4/testing.md`](../4/testing.md).
 
 7. **The change carries its tests.** A change in behaviour comes with the tests that prove it, in the same PR, following the
    [testing policy](#testing-policy).
@@ -45,8 +45,9 @@ Nothing here replaces the acceptance criteria of a story; it is what applies _on
 
 ## Testing policy
 
-What is tested, at which layer, and what is deliberately not. The numbers, the coverage ratchet and every coverage exclusion
-are in [`docs/iterations/3/testing.md`](../3/testing.md); the projects are configured in
+What is tested, at which layer, and what is deliberately not. The policy, the coverage ratchet and every coverage exclusion
+are in [`docs/iterations/3/testing.md`](../3/testing.md); the numbers at the Iteration 4 close and the E2E layer are in
+[`docs/iterations/4/testing.md`](../4/testing.md); the projects are configured in
 [`vitest.config.mts`](../../../vitest.config.mts).
 
 ### Tested, by layer
