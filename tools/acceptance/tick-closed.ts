@@ -34,7 +34,10 @@ export function storyFolders(story: string, tests: TestsByAt): string[] {
   return [...folders].sort();
 }
 
-const AT_LINE = /^(\s*)- \[( |x)\] (\*\*AT-(\d+)\b.*)$/;
+// A ticked box can be written `[x]` or `[X]` (GitHub accepts both); the box is kept as written.
+const AT_LINE = /^(\s*)- \[( |x|X)\] (\*\*AT-(\d+)\b.*)$/;
+
+type Box = " " | "x" | "X";
 const OPEN_BOX = /^(\s*)- \[ \] /;
 
 /**
@@ -112,27 +115,30 @@ const link = (base: string, path: string) =>
 function atLine(
   line: string,
   indent: string,
-  box: " " | "x",
+  box: Box,
   text: string,
   status: AtStatus,
   base: string,
 ): string {
   const plain = stripNote(text);
+  const ticked = box !== " ";
+  // A tick is written as the issue already had it (`x` or `X`), or `x` for a new one.
+  const tick = ticked ? box : "x";
   switch (status.kind) {
     case "tested": {
-      if (box === "x" && sameList(linkedPaths(text), status.files)) return line;
+      if (ticked && sameList(linkedPaths(text), status.files)) return line;
       const links = status.files.map((file) => link(base, file)).join(", ");
-      return `${indent}- [x] ${plain} Test: ${links}`;
+      return `${indent}- [${tick}] ${plain} Test: ${links}`;
     }
     case "covered-by": {
       const folder = status.folders[0];
-      if (box === "x" && text.includes(` Covered by ${status.by}`)) {
+      if (ticked && text.includes(` Covered by ${status.by}`)) {
         const kept = linkedPaths(text);
         const same = folder === undefined ? kept.length === 0 : sameList(kept, [folder]);
         if (same && text.endsWith(`: ${status.note}`)) return line;
       }
       const where = folder === undefined ? "" : ` (${link(base, folder)})`;
-      return `${indent}- [x] ${plain} Covered by ${status.by}${where}: ${status.note}`;
+      return `${indent}- [${tick}] ${plain} Covered by ${status.by}${where}: ${status.note}`;
     }
     case "manual":
     case "deferred":
@@ -168,7 +174,7 @@ export function tickBody(
       const status = atStatus(story, `AT-${n}`, tests, overrides);
       if (status.kind === "manual" || status.kind === "deferred") notes.push(`AT-${n} ${status.kind}`);
       if (status.kind === "none") notes.push(`AT-${n} has no test or override`);
-      return atLine(line, indent, box as " " | "x", text, status, base);
+      return atLine(line, indent, box as Box, text, status, base);
     }
     return line.replace(OPEN_BOX, "$1- [x] ");
   });

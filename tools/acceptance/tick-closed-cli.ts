@@ -57,7 +57,7 @@ let changed = 0;
 const unticked: string[] = [];
 for (const issue of issues) {
   const story = storyKey(issue.title);
-  if (story === null || issue.body === null || !/- \[[ x]\] /.test(issue.body)) continue;
+  if (story === null || issue.body === null || !/- \[[ xX]\] /.test(issue.body)) continue;
 
   const { body, notes } = tickBody(story, issue.body, tests, overrides, base);
   unticked.push(...notes.map((note) => `#${issue.number} ${story} ${note}`));

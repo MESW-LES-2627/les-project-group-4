@@ -80,6 +80,29 @@ describe("tickBody", () => {
     expect(tickBody("US-04", second, tests, edited, BASE).body).toBe(second);
   });
 
+  it("treats a capital X as ticked: adds the link and keeps the X as written", () => {
+    const { body } = tickBody("US-04", at(1, "X"), tests, overrides, BASE);
+
+    expect(body).toBe(
+      `- [X] **AT-1 — Title 1:** Given something, then it works. Test: [\`AT-1-prefilled.dom.test.tsx\`](${BASE}/tests/acceptance/US-04-edit-room/AT-1-prefilled.dom.test.tsx)`,
+    );
+    expect(tickBody("US-04", body, tests, overrides, BASE).body).toBe(body);
+  });
+
+  it("gives a manual AT ticked with a capital X its reason and reports it", () => {
+    const { body, notes } = tickBody("US-04", at(4, "X"), tests, overrides, BASE);
+
+    expect(body).toBe("- [X] **AT-4 — Title 4:** Given something, then it works. _(manual: checked in the browser)_");
+    expect(notes).toEqual(["AT-4 manual"]);
+  });
+
+  it("reports an AT ticked with a capital X that has no test or override", () => {
+    const { body, notes } = tickBody("US-04", at(9, "X"), tests, overrides, BASE);
+
+    expect(body).toBe(at(9, "X"));
+    expect(notes).toEqual(["AT-9 has no test or override"]);
+  });
+
   it("keeps a manual AT's box as it is and reports it", () => {
     const { body, notes } = tickBody("US-04", at(4, "x"), tests, overrides, BASE);
 
