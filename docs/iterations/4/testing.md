@@ -37,19 +37,19 @@ npm run acceptance:check                  # US/AT traceability (includes E2E spe
 
 ## Current numbers
 
-Measured at the Iteration 4 close, after #131 (CH-09) and #133 (US-17b) are
+Measured at the Iteration 4 close, with #131 (CH-09) and #133 (US-17b)
 merged:
 
 | Project | Files | Tests |
 | --- | ---: | ---: |
-| `unit` | 55 | 844 |
+| `unit` | 55 | 848 |
 | `acceptance` | 138 | 583 |
-| `components` | 51 | 150 |
-| **Vitest total** | **244** | **1,577** |
+| `components` | 51 | 166 |
+| **Vitest total** | **244** | **1,597** |
 | `e2e` (Chromium) | 7 specs | 8 |
 
 Iteration 3 closed at 185 files / 1,205 Vitest tests; Iteration 4 adds 59
-files and 372 tests. The E2E layer has 7 specs covering smoke and the room
+files and 392 tests. The E2E layer has 7 specs covering smoke and the room
 lifecycle; their tags and the evidence each spec provides are listed in
 [e2e-traceability.md](e2e-traceability.md).
 

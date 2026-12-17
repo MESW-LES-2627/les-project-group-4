@@ -9,7 +9,7 @@ complete. It also added the Playwright E2E suite to the test layers (CH-07a,
 CH-07b), the room location in Edit room (US-04b), and the tool that ticks and
 links the closed stories' acceptance tests (CH-09).
 
-All three Must stories were delivered; no Must story was cut. The post-MVP
+All four Must stories (the three committed plus US-04b) were delivered; no Must story was cut. The post-MVP
 items (CH-08a/CH-08b, US-19 and the manual AT cleanup) stay public as not
 delivered.
 
@@ -46,7 +46,7 @@ cards.
 | Change we promised | What happened |
 | --- | --- |
 | **Make the board and the commitment the same number.** The `Ready` estimate total is the commitment; a card that is not committed leaves the milestone with a public cut in `stories.md`. | **Partly.** At planning, `Ready` was exactly 42 and matched `estimation.md`, and no uncommitted card sat in `Ready`. Mid-iteration broke the second half: #125 (Must, 3) and #130 (Should, 2) were added to the milestone and the board without updating `estimation.md`, and the US-17 split added #123 and #124 while #39 kept its 13-point estimate. The board total grew from 296 to 311; clearing the parent estimate leaves 298, the sum of the leaf cards. |
-| **Treat a refactor as a test-inventory change.** Record the unit file/test count before and after, and require a restored suite or an explicit note for every file that loses one. | **Held; no refactor.** No bulk move this iteration. CH-07b extended the acceptance scanner to Playwright specs and added lifecycle specs; no suite disappeared. The Vitest suite grew from **185 files / 1,205 tests** to **244 files / 1,577 tests**, plus **7 E2E specs / 8 tests** in Chromium. Coverage did not fall. |
+| **Treat a refactor as a test-inventory change.** Record the unit file/test count before and after, and require a restored suite or an explicit note for every file that loses one. | **Held; no refactor.** No bulk move this iteration. CH-07b extended the acceptance scanner to Playwright specs and added lifecycle specs; no suite disappeared. The Vitest suite grew from **185 files / 1,205 tests** to **244 files / 1,597 tests**, plus **7 E2E specs / 8 tests** in Chromium. Coverage did not fall. |
 | **Retire the manual AT when the harness lands.** The PR that adds the component test removes the override, and no note points at a closed issue. | **Partly.** CH-07b retired `US-01/AT-5` and `US-05/AT-5`; manual/deferred ATs went from **35 to 33**. The older CH-05 overrides (US-07, US-09b, US-13b/US-14b, US-09a/AT-6) were not cleaned up and are listed as post-MVP. Some notes still point at CH-05 (#66). |
 | **Split a Must story at refinement, not in the last week.** A story that needs an `a`/`b` split gets it when it is estimated. | **Partly.** CH-07a/CH-07b were split at planning. US-17 was split on 12 Dec, day 5, not at refinement; it was better timed than US-11 in Iteration 3, but US-17b still closed last. |
 | **Put every Must in the commitment or cut it publicly.** A Must that is not in the point total cannot stay in the milestone. | **Not done.** US-04b (#125) was created on 12 Dec as a Must, added to the Iteration 4 milestone, and shipped in #126, but it was never added to the 42-point commitment in `estimation.md`. No Must was cut, so the outcome was honest; the process rule was not followed. |
@@ -93,7 +93,7 @@ cards.
   DoD and tested ATs of 34 closed issues, linking each AT to its test and
   leaving `manual`/`deferred` ones unticked with their reason.
 - **The suite grew faster than the product.** Iteration 3 closed at 185 files /
-  1,205 tests. Iteration 4 closes at **244 files / 1,577 Vitest tests** plus
+  1,205 tests. Iteration 4 closes at **244 files / 1,597 Vitest tests** plus
   **7 Playwright specs / 8 browser tests**, with coverage up in every layer.
 
 ## What went badly
@@ -101,8 +101,8 @@ cards.
 - **The work was back-loaded again.** The plan landed on 8 Dec (#121), but the
   first code PR was #122 on 12 Dec. Then #126, #127 and #128 merged on 13 Dec,
   #129 on 14 Dec, #132 on 15 Dec and #134 on 17 Dec; US-17b (#133) and CH-09
-  (#131) were the last cards and were still waiting to merge at the close of
-  17 Dec. The 11 Dec checkpoints (US-17 API, US-16 parser) slipped to 13 and 15
+  (#131) were the last cards and merged on 17 Dec. The 11 Dec checkpoints
+  (US-17 API, US-16 parser) slipped to 13 and 15
   Dec; no Must flow was demonstrable on `develop` at the 12 Dec mid-iteration
   demo.
 - **Two cards entered the iteration without a public cut or an estimate
