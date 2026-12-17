@@ -26,7 +26,7 @@ npm test -- --project unit          # only the unit tests
 
 The `acceptance` project contains every story that has started: US-01, US-03, US-04/04b, US-05,
 US-06/06a/06b, US-07, US-08/08b/08c, US-09/09a/09b, US-12/12b, US-13/13a/13b,
-US-14/14a/14b, US-15, US-16, US-17/17a, US-18, CH-01, CH-02, CH-03a and CH-03b. `--project acceptance`
+US-14/14a/14b, US-15, US-16, US-17/17a/17b, US-18, CH-01, CH-02, CH-03a and CH-03b. `--project acceptance`
 runs only those tests.
 
 ## Component tests (CH-05)
@@ -179,6 +179,19 @@ Automation status lives in `tests/acceptance/overrides.json`, keyed by
 `US-15/AT-3`, with `manual`, `deferred` or `covered-by`. `covered-by` also
 takes `by`, the story whose tests cover the AT (for sub-stories such as
 `US-06a`).
+
+## Ticking the issues
+
+When a story closes, its ATs in the issue are ticked and linked to the tests
+that prove them: `npm run acceptance:tick-closed` prints the changed lines of
+every closed story, and `npm run acceptance:tick-closed -- --apply` updates the
+issues. Like `acceptance:check`, it reads the `US`/`AT` tags inside the test
+files, so a file tagged with two ATs links both. A `covered-by` AT links to the
+covering story, even when a folder name matches; `manual` and `deferred` ATs
+keep their box as it is, with the current reason. ATs that were already ticked
+get their link too, and a re-run replaces an old link or reason instead of
+adding a second one. The rules are tested in `tools/acceptance/tick-closed.test.ts`
+and `CH-09-tick-closed-stories/`.
 
 ## Tags
 

@@ -72,7 +72,7 @@ jobs:
             echo "drift=warn" >> "$GITHUB_OUTPUT"
           fi
 
-  # Dead relative links in the docs. Add to `ci` once #122 is merged (see docs/iterations/4/ci.md).
+  # Dead relative links in the docs (see docs/iterations/4/ci.md).
   docs:
     name: Markdown links
     runs-on: ubuntu-latest
@@ -368,7 +368,7 @@ jobs:
   ci:
     name: CI
     if: always()
-    needs: [changes, static, unit, build, traceability, acceptance, database, e2e]
+    needs: [changes, static, unit, build, traceability, acceptance, database, e2e, docs]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -382,9 +382,10 @@ jobs:
           ACCEPTANCE: ${{ needs.acceptance.result }}
           DATABASE: ${{ needs.database.result }}
           E2E: ${{ needs.e2e.result }}
+          DOCS: ${{ needs.docs.result }}
         run: |
           set -euo pipefail
-          for result in "$CHANGES" "$STATIC" "$UNIT" "$BUILD" "$TRACEABILITY" "$ACCEPTANCE" "$DATABASE" "$E2E"; do
+          for result in "$CHANGES" "$STATIC" "$UNIT" "$BUILD" "$TRACEABILITY" "$ACCEPTANCE" "$DATABASE" "$E2E" "$DOCS"; do
             case "$result" in
               success|skipped) ;;
               *)

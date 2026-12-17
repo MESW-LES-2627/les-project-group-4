@@ -75,8 +75,23 @@ describe(
       expect(result).toEqual({ ok: true, data: [] })
       expect(fetchMock).toHaveBeenCalledWith(
         '/api/items?style=nordic&style=modern',
-        expect.objectContaining({ method: 'GET', signal: controller.signal }),
+        expect.objectContaining({ method: 'GET' }),
       )
+
+      // request() adds its timeout to the caller's signal, so aborting it still aborts the fetch.
+      const hanging = vi.fn(
+        (_url: string, init: RequestInit) =>
+          new Promise<Response>((_resolve, reject) =>
+            init.signal?.addEventListener('abort', () => reject(init.signal!.reason)),
+          ),
+      )
+      vi.stubGlobal('fetch', hanging)
+      const next = new AbortController()
+      const pending = listItems({}, next.signal)
+      next.abort()
+
+      expect(hanging.mock.calls[0]![1].signal!.aborted).toBe(true)
+      expect((await pending).ok).toBe(false)
     })
   },
 )

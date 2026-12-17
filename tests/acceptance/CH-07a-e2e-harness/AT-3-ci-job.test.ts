@@ -47,7 +47,7 @@ describe(
 
     it('is a required part of the aggregate CI check', () => {
       expect(aggregator).toContain(
-        'needs: [changes, static, unit, build, traceability, acceptance, database, e2e]',
+        'needs: [changes, static, unit, build, traceability, acceptance, database, e2e, docs]',
       )
       expect(aggregator).toContain('E2E: ${{ needs.e2e.result }}')
       expect(aggregator).toContain('"$E2E"')
