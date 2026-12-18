@@ -105,16 +105,29 @@ O3 is complete. Explicitly not done in Iter 3, and where they went:
 
 ## Iteration 4 - Public cut
 
-Committed in Iteration 4 (42 points):
+Delivered in Iteration 4:
 
-- US-16 and US-18 (O5, natural-language filters and the honest fallback).
-- US-17 (O2, nearby stores for the selected items).
-- CH-07a/CH-07b (Playwright E2E harness, traceability and lifecycle coverage).
+- US-16 (#38) and US-18 (#45), O5 natural-language filters and the honest
+  fallback; a sentence maps to catalog filters only.
+- US-17a (#123) and US-17b (#124), completing O2 with the stores API and the
+  "Where to buy" panel. US-04b (#125, added during the iteration) adds the room
+  location to Edit room so the panel can ask for one.
+- CH-07a (#115) and CH-07b (#116), the Playwright E2E harness, isolated
+  `furnimi_e2e` database, CI job, traceability and room-lifecycle coverage.
+- CH-09 (#130, added during the iteration), the tool and rule that tick and
+  link the closed stories' acceptance tests.
 
-Explicitly not in Iteration 4, and where they went:
+O2 and O5 are complete, and with them all MVP outcomes O1–O5. No Must story was
+cut. The 42 committed points were delivered, with US-04b (3) and CH-09 (2)
+added outside the original commitment.
 
-- CH-08a/CH-08b (SonarQube Cloud setup and the blocking gate) → not delivered (post-MVP backlog).
-- US-19 (update a saved layout) → not delivered (post-MVP backlog).
+Explicitly not delivered in Iteration 4, and where they went:
+
+- CH-08a/CH-08b (#118, #119) and their parent CH-08 (#120), SonarQube Cloud
+  setup and the blocking quality gate → not delivered (post-MVP backlog).
+- US-19 (#96), update a saved layout → not delivered (post-MVP backlog).
+- Manual AT cleanup (US-07, US-09a/AT-6, US-09b, US-13b and US-14b overrides)
+  → not delivered (post-MVP backlog).
 
 The release and hardening (walkthrough, final cut, `CLAIM.md`, retro,
 `develop → main`, final tag) are part of Iteration 4.
