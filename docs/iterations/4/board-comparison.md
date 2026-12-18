@@ -3,12 +3,12 @@
 > FurniMi · LES - Team D · FEUP 2026/27
 
 Two snapshots of the Iteration 4 project board: [before.png](board/before.png)
-(taken on 8 Dec, at planning) and the after snapshot (iteration closeout,
-18 Dec; save it as `board/after.png` and replace the placeholder below).
+(taken on 8 Dec, at planning) and [after.png](board/after.png) (iteration
+closeout, 18 Dec).
 
 | Before                                                  | After                                                 |
 | :-----------------------------------------------------: | :---------------------------------------------------: |
-| ![Before the iteration](board/before.png)               | *After snapshot at closeout (18 Dec)*                 |
+| ![Before the iteration](board/before.png)               | ![After the iteration](board/after.png)                |
 
 ## Column totals
 
