@@ -21,6 +21,7 @@ Iteration 0 is a readiness review. An ugly claim does not cap the mark if the sl
 | Definition of Done | [DoD.md](../0/DoD.md) |
 |  |  |
 | This tag (`iter-4`) | [releases/tag/iter-4](https://github.com/MESW-LES-2627/les-project-group-4/releases/tag/iter-4) |
+| Compare with `iter-3` | [compare/iter-3...iter-4](https://github.com/MESW-LES-2627/les-project-group-4/compare/iter-3...iter-4) |
 |  |  |
 | Production | [furnimi-production.vercel.app](https://furnimi-production.vercel.app/) |
 | Staging | [furnimi-staging.vercel.app](https://furnimi-staging.vercel.app/) |
@@ -30,3 +31,8 @@ Iteration 0 is a readiness review. An ugly claim does not cap the mark if the sl
 | Stories in this increment | [Iteration 4 user stories (3)](https://github.com/MESW-LES-2627/les-project-group-4/issues?q=is%3Aissue%20milestone%3A%22Iteration%204%22%20label%3AUS%20no%3Aparent-issue) |
 | Retrospective | [retro.md](retro.md) |
 | AI log | [ai-log.md](ai-log.md) |
+|  |  |
+| Board before vs after | [board-comparison.md](board-comparison.md) |
+| E2E suite | [e2e.md](e2e.md) · [e2e-traceability.md](e2e-traceability.md) |
+| Testing at the close | [testing.md](testing.md) |
+| CI changes | [ci.md](ci.md) |
