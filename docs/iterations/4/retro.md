@@ -137,6 +137,11 @@ cards.
   the iteration 4 public cut listed it (5 points), but US-07, US-09b, US-13b,
   US-14b and US-09a/AT-6 still have `manual` overrides, several with notes that
   mention the closed CH-05 (#66).
+- **The non-author walkthrough was not recorded.** The DoD asks a non-author to
+  run the end-to-end flow before the tag, but neither the release PR nor the
+  docs named who ran it or what they verified. It is now a gate on the release
+  PR checklist; record the runner and the flows they checked before tagging
+  `iter-4`.
 
 ## What we would change in Iteration 5
 
@@ -147,6 +152,7 @@ cards.
 | **Get one Must flow onto `develop` before the middle of the iteration and demo it.** Do not let the first code PR wait until day 5. | A Must flow is demoable on `develop` at the mid-iteration checkpoint; the merge dates of the Must PRs are spread across both weeks. |
 | **Test the user's sentences and environments, not only the code paths.** Add the review's edge cases as failing tests before fixing; run the browser and supported-browser checks, not only jsdom defaults. | A review fix on a parser or browser API lands with a test that fails without it (for example a "1k" sentence and `AbortSignal.any` undefined); no 100%-covered feature is accepted without an AT-level sentence or state test. |
 | **Close the loop on issues and the board before the release PR.** Open a closure check as part of the closeout, not after it. | Every closed story has its ATs ticked and linked, every linked PR closes its issue, and the board's `Done` column matches the milestone before `develop → main`. |
+| **Make the non-author walkthrough a release gate.** Put it on the release PR checklist, name the runner and record what they checked. | Before `iter-4` is tagged, the release PR records a non-author running the end-to-end flow from the candidate build, and the retro links that record. |
 
 ## Carried into the post-MVP backlog
 

@@ -28,7 +28,7 @@ Iteration 0 is a readiness review. An ugly claim does not cap the mark if the sl
 |  |  |
 | CI/CD Pipeline | [CI](https://github.com/MESW-LES-2627/les-project-group-4/actions/workflows/ci.yml) · [Deploy](https://github.com/MESW-LES-2627/les-project-group-4/actions/workflows/deploy.yml) |
 |  |  |
-| Stories in this increment | [Iteration 4 user stories (3)](https://github.com/MESW-LES-2627/les-project-group-4/issues?q=is%3Aissue%20milestone%3A%22Iteration%204%22%20label%3AUS%20no%3Aparent-issue) |
+| Stories in this increment | [Iteration 4 user stories (3)](https://github.com/MESW-LES-2627/les-project-group-4/issues?q=is%3Aissue%20milestone%3A%22Iteration%204%22%20label%3AUS%20no%3Aparent-issue) · [US-04b (#125)](https://github.com/MESW-LES-2627/les-project-group-4/issues/125) |
 | Retrospective | [retro.md](retro.md) |
 | AI log | [ai-log.md](ai-log.md) |
 |  |  |
