@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 
 import type { LayoutWithItems, Room } from '@/features/rooms/types'
 import type { CatalogItem } from '@/features/catalog/types'
+import type { City } from '@/features/locations/types'
 import { RoomCatalog } from '@/features/catalog/components/RoomCatalog'
 import { DeleteRoom } from '@/features/rooms/components/DeleteRoom'
 import { EditRoom } from '@/features/rooms/components/EditRoom'
@@ -13,6 +14,7 @@ import { SavedLayouts } from '@/features/rooms/components/saved-layouts/SavedLay
 import { ClearPlacedItems } from '@/features/plan/components/ClearPlacedItems'
 import { PlacedItemsList } from '@/features/plan/components/PlacedItemsList'
 import { RoomPlan } from '@/features/rooms/components/RoomPlan'
+import { NearbyStores } from '@/features/stores/components/NearbyStores'
 import { useDraftLayouts } from '@/features/plan/hooks/useDraftLayouts'
 import { useRoomLayouts } from '@/features/rooms/hooks/useRoomLayouts'
 import type { ItemCategory } from '@/features/catalog/model/catalog'
@@ -26,17 +28,24 @@ import { COORDINATE_DECIMALS } from '@/features/locations/schema'
  * US-09: the placed items, the plan and the catalog form a three-panel editor.
  * US-13b / US-14b: the layouts bar underneath saves the current plan and lists
  * the room's saved layouts.
+ * US-17b: between them, "Where to buy" lists the stores that stock the placed items; its
+ * "Set location" opens the edit dialog, so the dialog's open state lives here. The item selected
+ * on the plan also narrows the panel to the stores that have it.
+ * US-04b: `cities` feeds the location field of the edit dialog (null when they could not be
+ * loaded). Tests that do not edit the location can leave it out.
  */
 export function RoomDetails({
   room,
   catalogItems,
   category,
   layouts,
+  cities = [],
 }: {
   room: Room
   catalogItems: CatalogItem[]
   category: ItemCategory | undefined
   layouts: readonly LayoutWithItems[]
+  cities?: City[] | null
 }) {
   const summary = `${room.widthCm} × ${room.lengthCm} cm · ${formatArea(room)}`
   const label = formatRoomLocation(room)
@@ -48,6 +57,7 @@ export function RoomDetails({
   const placedItemsHeadingRef = useRef<HTMLHeadingElement>(null)
   // The saved layouts as shown on this page, so the list, the edit and the delete warnings agree.
   const { visible: savedLayouts, markSaved, markDeleted } = useRoomLayouts(layouts)
+  const [editOpen, setEditOpen] = useState(false)
 
   return (
     <div className="grid gap-6">
@@ -69,7 +79,14 @@ export function RoomDetails({
           ) : null}
         </div>
         <div className="flex flex-wrap items-start gap-2">
-          <EditRoom room={room} placedItems={placedItems} savedLayouts={savedLayouts} />
+          <EditRoom
+            room={room}
+            cities={cities}
+            placedItems={placedItems}
+            savedLayouts={savedLayouts}
+            open={editOpen}
+            onOpenChange={setEditOpen}
+          />
           <DeleteRoom room={room} layoutCount={savedLayouts.length} />
         </div>
       </header>
@@ -136,6 +153,15 @@ export function RoomDetails({
           category={category}
         />
       </div>
+
+      {/* Where to buy: the stores that stock the items on the plan. */}
+      <NearbyStores
+        room={room}
+        placedItems={placedItems}
+        onSetLocation={() => setEditOpen(true)}
+        selectedItemId={selectedId}
+        onSelectItem={setSelectedId}
+      />
 
       {/* Layouts: the current plan can be saved, and its saved versions live here. */}
       <div className="mt-6">

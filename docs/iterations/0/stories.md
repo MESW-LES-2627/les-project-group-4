@@ -98,10 +98,39 @@ Delivered in Iteration 3:
 
 O3 is complete. Explicitly not done in Iter 3, and where they went:
 
-- US-19 (#96), update a saved layout → Iter 4 backlog
+- US-19 (#96), update a saved layout → not delivered (post-MVP backlog)
 - US-17 (#39), nearest stores     → Iter 4
 - US-16 (#38) and US-18 (#45), natural-language filters → Iter 4
-- The old manual ATs (US-09b, US-13b/US-14b, US-07) → Iter 4
+- The old manual ATs (US-09b, US-13b/US-14b, US-07) → not delivered (post-MVP backlog)
+
+## Iteration 4 - Public cut
+
+Delivered in Iteration 4:
+
+- US-16 (#38) and US-18 (#45), O5 natural-language filters and the honest
+  fallback; a sentence maps to catalog filters only.
+- US-17a (#123) and US-17b (#124), completing O2 with the stores API and the
+  "Where to buy" panel. US-04b (#125, added during the iteration) adds the room
+  location to Edit room so the panel can ask for one.
+- CH-07a (#115) and CH-07b (#116), the Playwright E2E harness, isolated
+  `furnimi_e2e` database, CI job, traceability and room-lifecycle coverage.
+- CH-09 (#130, added during the iteration), the tool and rule that tick and
+  link the closed stories' acceptance tests.
+
+O2 and O5 are complete, and with them all MVP outcomes O1–O5. No Must story was
+cut. The 42 committed points were delivered, with US-04b (3) and CH-09 (2)
+added outside the original commitment.
+
+Explicitly not delivered in Iteration 4, and where they went:
+
+- CH-08a/CH-08b (#118, #119) and their parent CH-08 (#120), SonarQube Cloud
+  setup and the blocking quality gate → not delivered (post-MVP backlog).
+- US-19 (#96), update a saved layout → not delivered (post-MVP backlog).
+- Manual AT cleanup (US-07, US-09a/AT-6, US-09b, US-13b and US-14b overrides)
+  → not delivered (post-MVP backlog).
+
+The release and hardening (walkthrough, final cut, `CLAIM.md`, retro,
+`develop → main`, final tag) are part of Iteration 4.
 
 ## Full backlog
 
@@ -124,6 +153,7 @@ O3 is complete. Explicitly not done in Iter 3, and where they went:
 | US-16 | As a user, I can type "Nordic bedroom under €500" and get filters.  | O5      | Must     | 4    |
 | US-17 | As a user, I can see the stores nearest to my room's location that stock an item. | O2      | Must   | 4    |
 | US-18 | As a user, if my sentence can't be understood, I'm told and can still filter manually. | O5      | Must     | 4    |
+| US-19 | As a user, I can update a saved layout I previously opened.         | O4      | Should   | —    |
 
 ## Iteration 0 slice
 

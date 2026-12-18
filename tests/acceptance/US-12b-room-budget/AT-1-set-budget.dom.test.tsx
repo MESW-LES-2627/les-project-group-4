@@ -140,7 +140,9 @@ describe(
       await openEditForm(user)
 
       expect(
-        screen.getByText('Change the name, the dimensions in centimetres or the budget in euros.'),
+        screen.getByText(
+          'Change the name, the dimensions in centimetres, the budget in euros or the location.',
+        ),
       ).toBeInTheDocument()
     })
   },

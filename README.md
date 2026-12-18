@@ -16,6 +16,7 @@ plan you can drag around.
 
 ## Documentation
 
+- [CLAIM iter 4](docs/iterations/4/CLAIM.md)
 - [CLAIM iter 3](docs/iterations/3/CLAIM.md)
 - [CLAIM iter 2](docs/iterations/2/CLAIM.md)
 - [CLAIM iter 1](docs/iterations/1/CLAIM.md)
@@ -76,7 +77,7 @@ FurniMi uses one folder per feature. See
 for the dependency rules and where new files belong.
 
 - `src/app/` — Next.js routes, pages and route handlers (composition only)
-- `src/features/` — `rooms`, `locations`, `catalog` and `plan`
+- `src/features/` — `rooms`, `locations`, `catalog`, `plan` and `stores` (US-17)
 - `src/components/` — shared UI: `ui/`, `form/` and `layout/`
 - `src/lib/` — infrastructure: database, env, HTTP, validation and utilities
 - `prisma/` — schema, migrations and `seed-data/`

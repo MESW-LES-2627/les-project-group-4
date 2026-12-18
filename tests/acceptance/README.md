@@ -24,9 +24,9 @@ npm test -- --project components    # only the component tests (jsdom)
 npm test -- --project unit          # only the unit tests
 ```
 
-The `acceptance` project contains every story that has started: US-01, US-03, US-04, US-05,
+The `acceptance` project contains every story that has started: US-01, US-03, US-04/04b, US-05,
 US-06/06a/06b, US-07, US-08/08b/08c, US-09/09a/09b, US-12/12b, US-13/13a/13b,
-US-14/14a/14b, US-15, CH-01, CH-02, CH-03a and CH-03b. `--project acceptance`
+US-14/14a/14b, US-15, US-16, US-17/17a/17b, US-18, CH-01, CH-02, CH-03a and CH-03b. `--project acceptance`
 runs only those tests.
 
 ## Component tests (CH-05)
@@ -60,9 +60,18 @@ Which kind of test to write:
 
 jsdom has no WebGL, so a component test that renders a page with the plan
 replaces `RoomPlan` with `vi.mock` (see `US-03-view-room-details/fixtures.tsx`).
-No browser is downloaded: CI runs the component tests in the existing
-acceptance job (`--project acceptance --project components`), so they appear in
-the per-story report.
+These tests do not download a browser: CI runs the component tests in the
+existing acceptance job (`--project acceptance --project components`), so they
+appear in the per-story report.
+
+The browser flows live in [`tests/e2e/`](../e2e/README.md) and run with
+Playwright (`npm run test:e2e`), outside Vitest. They are still part of the
+US/AT traceability: `npm run acceptance:check` scans
+`tests/e2e/**/*.spec.ts` too. The `components` project stays in jsdom because it
+only needs a DOM to render React components; Playwright owns the flows where the
+real server and PostgreSQL matter. See
+[the E2E traceability doc](../../docs/iterations/4/e2e-traceability.md) for the
+tag convention and the jsdom boundary.
 
 ## Report and regressions
 
@@ -114,12 +123,12 @@ npm run acceptance:check -- --pr 67       # resolve the PR's linked issues via g
 ```
 
 `--strict` is still accepted for compatibility; strict is the default. The check
-reads the `tags` arrays from the test sources, so the tag list must be
-a literal array in the test call (not built at runtime). It verifies that every
-acceptance test file carries at least one `US`/`AT` tag, that each tag exists in
-the registry, that no started story has an uncovered automated AT, and that
-`tests/registry.json` still matches the issues. ATs listed in `overrides.json`
-are exempt from the coverage rule.
+reads the Vitest `tags` arrays and the Playwright `tag` arrays from the test
+sources, so the tag list must be a literal array in the test call (not built at
+runtime). It verifies that every scanned test file carries at least one `US`/`AT`
+tag, that each tag exists in the registry, that no started story has an uncovered
+automated AT, and that `tests/registry.json` still matches the issues. ATs listed
+in `overrides.json` are exempt from the coverage rule.
 
 A story is "started" when it has at least one tagged test or an override. The
 ATs of stories nobody has started yet are reported and ignored by the gate, so
@@ -171,14 +180,29 @@ Automation status lives in `tests/acceptance/overrides.json`, keyed by
 takes `by`, the story whose tests cover the AT (for sub-stories such as
 `US-06a`).
 
+## Ticking the issues
+
+When a story closes, its ATs in the issue are ticked and linked to the tests
+that prove them: `npm run acceptance:tick-closed` prints the changed lines of
+every closed story, and `npm run acceptance:tick-closed -- --apply` updates the
+issues. Like `acceptance:check`, it reads the `US`/`AT` tags inside the test
+files, so a file tagged with two ATs links both. A `covered-by` AT links to the
+covering story, even when a folder name matches; `manual` and `deferred` ATs
+keep their box as it is, with the current reason. ATs that were already ticked
+get their link too, and a re-run replaces an old link or reason instead of
+adding a second one. The rules are tested in `tools/acceptance/tick-closed.test.ts`
+and `CH-09-tick-closed-stories/`.
+
 ## Tags
 
-Every acceptance test is tagged with `acceptance`, the story id and the AT id
-(`US-15`, `AT-3`). AT ids are only unique inside a story, so the key is always
-`US-15/AT-3` — never `AT-3` alone. Tag the `describe` when the whole block
-verifies one AT: Vitest inherits the tags down to its tests.
+Every Vitest acceptance test is tagged with `acceptance`, the story id and the
+AT id (`US-15`, `AT-3`). Playwright specs use `tag: ['@US-15', '@AT-3']`; the
+scanner strips the `@`, and the same one-story/one-AT rule applies. AT ids are
+only unique inside a story, so the key is always `US-15/AT-3` — never `AT-3`
+alone. Tag the `describe` when the whole block verifies one AT: Vitest inherits
+the tags down to its tests.
 
-The valid tags are generated from `tests/registry.json` and declared in
+The valid Vitest tags are generated from `tests/registry.json` and declared in
 `vitest.config.mts`, so Vitest rejects an undefined tag during `npm test` as
-well. `npm run acceptance:check` also fails an acceptance test file that has no
-`US`/`AT` tags at all.
+well. `npm run acceptance:check` also fails an acceptance or E2E test file that
+has no `US`/`AT` tags at all.

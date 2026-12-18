@@ -4,21 +4,37 @@
 // would fail too.
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const ACCEPTANCE_DIR = join(ROOT, "tests/acceptance");
+const E2E_DIR = join(ROOT, "tests/e2e");
 
-/** Every `*.test.ts(x)` under tests/acceptance, with its source, sorted by path. */
+/**
+ * Every `*.test.ts(x)` under tests/acceptance and every Playwright `*.spec.ts`
+ * under tests/e2e, with its source, sorted by path.
+ */
 export function acceptanceFilesForCheck(): Array<{ file: string; source: string }> {
-  if (!existsSync(ACCEPTANCE_DIR)) return [];
+  return [
+    ...readMatching(ACCEPTANCE_DIR, "tests/acceptance", /\.test\.(ts|tsx)$/),
+    ...readMatching(E2E_DIR, "tests/e2e", /\.spec\.ts$/),
+  ].sort((a, b) => a.file.localeCompare(b.file));
+}
 
-  return readdirSync(ACCEPTANCE_DIR, { recursive: true, encoding: "utf8" })
-    .filter((name) => /\.test\.(ts|tsx)$/.test(name))
-    .sort()
+function readMatching(
+  dir: string,
+  prefix: string,
+  pattern: RegExp,
+): Array<{ file: string; source: string }> {
+  if (!existsSync(dir)) return [];
+
+  return readdirSync(dir, { recursive: true, encoding: "utf8" })
+    .filter((name) => pattern.test(name))
     .map((name) => ({
-      file: join("tests/acceptance", name),
-      source: readFileSync(join(ACCEPTANCE_DIR, name), "utf8"),
+      // `/` paths on every platform, matching tests/acceptance/files.ts and the
+      // reports, so the scanner behaves the same on Windows as on Linux.
+      file: join(prefix, name).split(sep).join("/"),
+      source: readFileSync(join(dir, name), "utf8"),
     }));
 }

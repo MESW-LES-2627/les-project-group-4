@@ -17,8 +17,10 @@ const ALLOWED_FEATURE_IMPORTS: Record<Feature, Feature[]> = {
   // Locations and plan are the bottom of the feature graph.
   locations: [],
   plan: [],
-  // Rooms is the top-level feature and may compose the other three.
-  rooms: ['catalog', 'locations', 'plan'],
+  // Rooms is the top-level feature and may compose the others (US-17b: the stores panel).
+  rooms: ['catalog', 'locations', 'plan', 'stores'],
+  // US-17a: nearby stores measure the distance from the room's location.
+  stores: ['locations'],
 }
 
 describe(

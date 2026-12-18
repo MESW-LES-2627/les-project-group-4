@@ -5,7 +5,9 @@
 
 import type { Registry } from "./registry";
 
-const TAG_ARRAY = /tags:\s*\[([^\]]*)\]/g;
+// Vitest uses `tags: [...]`; Playwright uses `tag: [...]`, with an `@` prefix
+// required on every Playwright tag.
+const TAG_ARRAY = /\btags?:\s*\[([^\]]*)\]/g;
 const STORY_TAG = /^(?:US|CH)-\d+[a-z]?$/;
 const AT_TAG = /^AT-\d+$/;
 
@@ -61,9 +63,9 @@ export interface CheckReport {
 }
 
 /**
- * A test opts in with `tags: ['acceptance', 'US-15', 'AT-3']`. Exactly one
- * story tag and one AT tag per array; anything else is reported instead of
- * guessed.
+ * A test opts in with `tags: ['acceptance', 'US-15', 'AT-3']` (Vitest) or
+ * `tag: ['@US-15', '@AT-3']` (Playwright). Exactly one story tag and one AT
+ * tag per array; anything else is reported instead of guessed.
  */
 export function scanTags(
   file: string,
@@ -76,7 +78,12 @@ export function scanTags(
     const line = lineAt(source, match.index ?? 0);
     const tags = match[1]
       .split(",")
-      .map((tag) => tag.trim().replace(/^['"`]|['"`]$/g, ""))
+      .map((tag) =>
+        tag
+          .trim()
+          .replace(/^['"`]|['"`]$/g, "")
+          .replace(/^@/, ""),
+      )
       .filter(Boolean);
 
     const stories = tags.filter((tag) => STORY_TAG.test(tag));

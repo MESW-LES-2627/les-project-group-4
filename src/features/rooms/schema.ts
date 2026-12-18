@@ -1,6 +1,14 @@
 import { z } from 'zod'
 
-import { checkLocation, locationFields } from '@/features/locations/schema'
+import {
+  checkLocation,
+  checkLocationUpdate,
+  locationFields,
+  locationUpdateFields,
+  toLocationUpdate,
+  type LocationUpdate,
+  type LocationUpdateInput,
+} from '@/features/locations/schema'
 import { MAX_INT } from '@/lib/validation'
 
 /** The longest room name the form and the API accept. */
@@ -51,14 +59,26 @@ const budgetCents = z
 
 /**
  * US-04: the body of PATCH /api/rooms/[id]. The edit form always sends the name and both
- * dimensions, with the same rules as create (AT-2). The location is not edited here.
+ * dimensions, with the same rules as create (AT-2).
  * US-12b AT-1: plus the budget. null removes it; leaving it out keeps the stored one, so a
  * client that does not know the budget cannot wipe it.
+ * US-04b: plus the location, with the US-15 rules and the same "left out keeps it" rule. The
+ * parsed `location` is what to write (see toLocationUpdate), or undefined to keep it; the
+ * route still checks that the city exists.
  */
-export const updateRoomSchema = z.object(
-  { ...roomFields, budgetCents: budgetCents.optional() },
-  { error: 'must be a JSON object' },
-)
+export const updateRoomSchema = z
+  .object(
+    { ...roomFields, budgetCents: budgetCents.optional(), ...locationUpdateFields },
+    { error: 'must be a JSON object' },
+  )
+  .superRefine(checkLocationUpdate)
+  .transform(
+    (input): Omit<typeof input, keyof LocationUpdateInput> & { location?: LocationUpdate } => {
+      const { cityId, latitude, longitude, ...fields } = input
+      const location = toLocationUpdate({ cityId, latitude, longitude })
+      return location === undefined ? fields : { ...fields, location }
+    },
+  )
 
 export type UpdateRoomInput = z.infer<typeof updateRoomSchema>
 
