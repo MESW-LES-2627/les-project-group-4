@@ -104,8 +104,10 @@ directory.
   acceptance tests for each half and the overrides that map US-17's ATs to them.
 - **US-17a (#127).** First versions of the Store model, migration and seed, the
   distance function, `GET /api/rooms/[id]/stores` and the unit and acceptance tests.
-- **US-04b (#126).** While planning US-17b I noticed a room created without a
-  location could never get one. Claude added the location to the Edit room dialog
+- **US-04b (#125, PR #126).** While planning US-17b I noticed a room created without a
+  location could never get one: US-04 (#26) edits the name and dimensions, but the
+  location was left out. So US-04b is a follow-up of US-04, the same way US-13b
+  (Nicolas) was a follow-up of US-13 in Iteration 2. Claude added the location to the Edit room dialog
   and to `PATCH /api/rooms/[id]`, with route, schema and component tests.
 - **US-17b (#124, PR #133).** First version of the "Where to buy" panel on the room page:
   the client for the stores API, a hook that only asks again when the set of
