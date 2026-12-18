@@ -41,12 +41,10 @@ renamed doc fails the run.
   skip the code jobs.
 - It is part of the `ci` required check, so a broken link blocks the merge.
   CH-03b AT-5 asserts the check's job list, including `docs`.
-- `board/after.png` is excluded because the Iteration 4 closeout snapshot is
-  only added at closeout. Remove that exclude in the closeout PR.
 
 Run it locally (needs [lychee installed](https://lychee.cli.rs/installation/)):
 
 ```bash
-lychee --offline --exclude-path node_modules --exclude 'board/after\.png' './**/*.md'
+lychee --offline --exclude-path node_modules './**/*.md'
 ```
 

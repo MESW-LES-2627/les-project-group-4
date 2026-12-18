@@ -82,12 +82,10 @@ jobs:
       - name: Check relative links
         uses: lycheeverse/lychee-action@v2.9.0
         with:
-          # Remove the after.png exclude in the closeout PR.
           args: >-
             --offline
             --no-progress
             --exclude-path node_modules
-            --exclude 'board/after\.png'
             './**/*.md'
           fail: true
 
