@@ -140,23 +140,22 @@ const FEATURES = [
 
 const STEPS = [
   {
-    title: 'Enter your room',
+    title: 'Measure the room',
     description:
-      "Add the room's real width and length, then optionally set a budget for the plan.",
+      "Add the room's width and length in centimetres. Set a budget if you want a ceiling for the plan.",
   },
   {
-    title: 'Arrange furniture to scale',
+    title: 'Build the layout',
     description:
-      'Browse the catalog, add items to the true-scale plan and drag or rotate them until the layout works.',
+      'Add pieces from the catalog, then drag and rotate them on the plan until the room works.',
   },
   {
-    title: 'Check the fit and the total',
+    title: 'Check and save',
     description:
-      'Confirm that everything fits, review the running total against your budget and save the layouts worth keeping.',
+      'Review the fit and the running total, then save the layouts you want to keep.',
   },
 ] as const
 
-/** CH-10: a static landing page that presents FurniMi before entering the app. */
 export default function HomePage() {
   const total = formatPriceCents(PREVIEW_TOTAL_CENTS)
   const budget = formatPriceCents(PREVIEW_BUDGET_CENTS)
@@ -336,27 +335,30 @@ export default function HomePage() {
         </section>
 
         <section aria-labelledby="landing-how-heading" className="border-t border-border">
-          <div className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-14 sm:px-8 sm:py-16">
-            <div className="grid gap-2">
+          <div className="mx-auto grid w-full max-w-5xl gap-10 px-4 py-16 sm:px-8 sm:py-20 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-16">
+            <div className="grid content-start gap-2">
               <h2
                 id="landing-how-heading"
-                className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+                className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
               >
                 How it works
               </h2>
-              <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Three steps from an empty room to a plan you can check before buying.
+              <p className="max-w-sm text-sm leading-relaxed text-muted-foreground sm:text-base">
+                Three moves from an empty room to a plan you can check.
               </p>
             </div>
 
-            <ol className="grid gap-4 md:grid-cols-3">
+            <ol className="grid gap-6 sm:grid-cols-3 sm:gap-5">
               {STEPS.map(({ title, description }, index) => (
                 <li
                   key={title}
-                  className="grid content-start gap-2 rounded-xl border border-border bg-card p-5"
+                  className="grid content-start gap-2 border-l-2 border-border pl-5 sm:border-t-2 sm:border-l-0 sm:pt-5 sm:pl-0 sm:pr-4"
                 >
-                  <span className="text-xs font-semibold tracking-[0.14em] text-brand uppercase">
-                    Step {index + 1}
+                  <span
+                    className="text-4xl font-semibold tracking-tight text-brand/70"
+                    aria-hidden="true"
+                  >
+                    {String(index + 1).padStart(2, '0')}
                   </span>
                   <h3 className="font-semibold text-foreground">{title}</h3>
                   <p className="text-sm leading-relaxed text-muted-foreground">
