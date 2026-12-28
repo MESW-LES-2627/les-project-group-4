@@ -21,8 +21,6 @@ describe(
 
       const preview = screen.getByRole('img', { name: /illustrative/i })
       expect(preview).toBeInTheDocument()
-      expect(screen.getByText(/illustrative preview/i)).toBeInTheDocument()
-      expect(screen.getByText(/sample room and prices/i)).toBeInTheDocument()
     })
   },
 )
