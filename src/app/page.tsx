@@ -156,6 +156,10 @@ const STEPS = [
   },
 ] as const
 
+const FOOTER_LINK_CLASS =
+  'transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+
+/** CH-10: a static landing page that presents FurniMi before entering the app. */
 export default function HomePage() {
   const total = formatPriceCents(PREVIEW_TOTAL_CENTS)
   const budget = formatPriceCents(PREVIEW_BUDGET_CENTS)
@@ -370,38 +374,54 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section
-          aria-labelledby="landing-cta-heading"
-          className="border-t border-border bg-brand-soft/60"
-        >
-          <div className="mx-auto flex w-full max-w-5xl flex-col items-start gap-5 px-4 py-14 sm:px-8 sm:py-16">
+        <section aria-labelledby="landing-cta-heading" className="bg-brand text-brand-ink">
+          <div className="mx-auto flex w-full max-w-5xl flex-col items-start gap-6 px-4 py-14 sm:px-8 sm:py-16 md:flex-row md:items-center md:justify-between">
             <div className="grid gap-2">
               <h2
                 id="landing-cta-heading"
-                className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+                className="max-w-xl text-3xl font-bold tracking-tight sm:text-4xl"
               >
-                Start planning your room
+                Start with your room&apos;s dimensions.
               </h2>
-              <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Create a room, try a few layouts and see the total before you buy.
+              <p className="max-w-lg text-sm leading-relaxed sm:text-base">
+                Create a room, try a layout and check the total before you decide.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button asChild size="lg" className="h-11 px-5 text-[15px]">
-                <Link href="/rooms/new">Start your room</Link>
-              </Button>
-              <Button asChild variant="outline" size="lg" className="h-11 px-5 text-[15px]">
-                <Link href="/catalog">Explore the catalog</Link>
-              </Button>
-            </div>
+            <Button
+              asChild
+              variant="secondary"
+              size="lg"
+              className="h-11 shrink-0 px-5 text-[15px]"
+            >
+              <Link href="/rooms/new">Create a room</Link>
+            </Button>
           </div>
         </section>
       </main>
 
       <footer className="border-t border-border bg-card">
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-2 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p>FurniMi — plan your room before you buy.</p>
-          <p>Catalog items, prices and nearby stores are sample data.</p>
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <p className="flex items-center text-base font-bold tracking-tight text-foreground">
+            FurniMi
+            <span
+              className="ml-1 inline-block size-1.5 -translate-y-1.5 rounded-xs bg-brand"
+              aria-hidden="true"
+            />
+          </p>
+          <nav
+            aria-label="Footer"
+            className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground"
+          >
+            <Link href="/rooms" className={FOOTER_LINK_CLASS}>
+              My rooms
+            </Link>
+            <Link href="/rooms/new" className={FOOTER_LINK_CLASS}>
+              New room
+            </Link>
+            <Link href="/catalog" className={FOOTER_LINK_CLASS}>
+              Catalog
+            </Link>
+          </nav>
         </div>
       </footer>
     </div>

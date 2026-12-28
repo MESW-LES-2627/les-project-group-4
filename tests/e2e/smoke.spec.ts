@@ -12,17 +12,18 @@ test.describe(
 
       expect(new URL(page.url()).pathname).toBe('/')
       // Staying on / is not enough: the landing page must actually render, not 500.
+      const hero = page.getByRole('region', { name: 'Plan your room before you buy.' })
       await expect(
-        page.getByRole('heading', {
+        hero.getByRole('heading', {
           level: 1,
           name: 'Plan your room before you buy.',
         }),
       ).toBeVisible()
-      await expect(page.getByRole('link', { name: 'Create a room' })).toHaveAttribute(
+      await expect(hero.getByRole('link', { name: 'Create a room' })).toHaveAttribute(
         'href',
         '/rooms/new',
       )
-      await expect(page.getByRole('link', { name: 'Browse catalog' })).toHaveAttribute(
+      await expect(hero.getByRole('link', { name: 'Browse catalog' })).toHaveAttribute(
         'href',
         '/catalog',
       )

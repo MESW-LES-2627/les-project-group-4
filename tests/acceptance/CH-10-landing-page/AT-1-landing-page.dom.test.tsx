@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { renderLanding } from './fixtures'
@@ -10,18 +10,21 @@ describe(
     it('shows the promise as the h1 and links to the room form and catalog', () => {
       renderLanding()
 
+      const hero = screen.getByRole('region', {
+        name: 'Plan your room before you buy.',
+      })
       expect(
-        screen.getByRole('heading', {
+        within(hero).getByRole('heading', {
           level: 1,
           name: 'Plan your room before you buy.',
         }),
       ).toBeVisible()
 
-      const createRoom = screen.getByRole('link', { name: 'Create a room' })
+      const createRoom = within(hero).getByRole('link', { name: 'Create a room' })
       expect(createRoom).toHaveAttribute('href', '/rooms/new')
       expect(createRoom).toBeVisible()
 
-      const browseCatalog = screen.getByRole('link', { name: 'Browse catalog' })
+      const browseCatalog = within(hero).getByRole('link', { name: 'Browse catalog' })
       expect(browseCatalog).toHaveAttribute('href', '/catalog')
       expect(browseCatalog).toBeVisible()
     })

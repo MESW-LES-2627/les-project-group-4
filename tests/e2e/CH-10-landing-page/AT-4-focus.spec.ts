@@ -9,6 +9,7 @@ test(
     const links = page.getByRole('link')
     const count = await links.count()
     expect(count).toBeGreaterThanOrEqual(4)
+    const expectedTexts = (await links.allTextContents()).map((text) => text.trim()).sort()
 
     const focusedTexts: string[] = []
     for (let index = 0; index < count; index += 1) {
@@ -34,14 +35,14 @@ test(
       expect(focused?.focusVisible).toBe(true)
       const visibleFocus =
         focused !== null &&
-        (((focused.outlineStyle !== 'none' && focused.outlineWidth !== '0px') ||
-          focused.boxShadow !== 'none'))
+        ((focused.outlineStyle !== 'none' && focused.outlineWidth !== '0px') ||
+          focused.boxShadow !== 'none')
       expect(visibleFocus).toBe(true)
       focusedTexts.push(focused?.text ?? '')
     }
 
     // There are no other focusable controls on the page, so tabbing count times
-    // must reach every link exactly once.
-    expect(new Set(focusedTexts).size).toBe(count)
+    // must reach every link (header, hero, closing CTA and footer).
+    expect(focusedTexts.slice().sort()).toEqual(expectedTexts)
   },
 )
