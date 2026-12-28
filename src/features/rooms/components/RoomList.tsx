@@ -7,26 +7,81 @@ import { RoomThumbnail } from '@/features/rooms/components/RoomThumbnail'
 import { formatRoomLocation } from '@/features/locations/model/location'
 import { formatArea } from '@/features/rooms/model/roomFormat'
 
+const STEPS = [
+  { title: 'Create a room', description: 'Add its name and real dimensions.' },
+  { title: 'Add furniture', description: 'Place items from the catalog on the plan.' },
+  {
+    title: 'Save layouts & find stores',
+    description: 'Keep arrangements to compare and check nearby stores.',
+  },
+] as const
+
+// A faint floor-plan grid fades into the empty state, echoing the room thumbnails.
+const EMPTY_GRID_STYLE = {
+  backgroundImage: [
+    'linear-gradient(to right, color-mix(in oklch, var(--border), transparent 45%) 1px, transparent 1px)',
+    'linear-gradient(to bottom, color-mix(in oklch, var(--border), transparent 45%) 1px, transparent 1px)',
+  ].join(', '),
+  backgroundSize: '20px 20px, 20px 20px',
+  maskImage: 'linear-gradient(to bottom right, black, transparent 75%)',
+  WebkitMaskImage: 'linear-gradient(to bottom right, black, transparent 75%)',
+}
+
 /** US-02: the saved rooms, newest first, or an empty state when there are none. */
 export function RoomList({ rooms }: { rooms: Room[] }) {
   if (rooms.length === 0) {
     return (
-      <div className="mt-6 grid justify-items-center gap-4 rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center">
-        <span className="grid size-11 place-items-center rounded-full bg-brand-soft text-brand">
-          <DoorOpen className="size-5" aria-hidden="true" />
-        </span>
-        <div className="grid gap-1">
-          <p className="font-medium text-foreground">No rooms yet</p>
-          <p className="max-w-xs text-sm text-muted-foreground">
-            Create your first room and FurniMi will help you plan what fits.
-          </p>
+      <div className="relative mt-6 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={EMPTY_GRID_STYLE}
+        />
+        <div className="relative grid gap-8 px-6 py-8 sm:px-10 sm:py-10 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-center md:gap-12">
+          <div className="grid justify-items-start gap-4">
+            <span className="grid size-12 place-items-center rounded-xl bg-brand-soft text-brand">
+              <DoorOpen className="size-5" aria-hidden="true" />
+            </span>
+            <div className="grid gap-1.5">
+              <h2 className="text-xl font-semibold tracking-tight text-foreground">
+                No rooms yet
+              </h2>
+              <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
+                Create your first room and FurniMi will help you plan what fits.
+              </p>
+            </div>
+            <Button asChild size="lg" className="h-10 px-4">
+              <Link href="/rooms/new">
+                <Plus aria-hidden="true" />
+                Create your first room
+              </Link>
+            </Button>
+          </div>
+          <ol
+            aria-label="How FurniMi works"
+            className="grid gap-4 rounded-xl border border-border bg-background/80 p-4 sm:p-5"
+          >
+            {STEPS.map((step, index) => (
+              <li
+                key={step.title}
+                className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3"
+              >
+                <span
+                  className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-semibold text-brand"
+                  aria-hidden="true"
+                >
+                  {index + 1}
+                </span>
+                <span className="grid gap-0.5 pt-0.5">
+                  <span className="text-sm font-medium text-foreground">{step.title}</span>
+                  <span className="text-xs leading-relaxed text-muted-foreground">
+                    {step.description}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ol>
         </div>
-        <Button asChild>
-          <Link href="/rooms/new">
-            <Plus aria-hidden="true" />
-            Create your first room
-          </Link>
-        </Button>
       </div>
     )
   }
