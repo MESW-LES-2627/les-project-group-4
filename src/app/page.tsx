@@ -9,6 +9,7 @@ import {
   Wallet,
 } from 'lucide-react'
 
+import { LandingFooter } from '@/components/layout/LandingFooter'
 import { Button } from '@/components/ui/button'
 import { formatPriceCents } from '@/lib/utils'
 
@@ -156,9 +157,6 @@ const STEPS = [
   },
 ] as const
 
-const FOOTER_LINK_CLASS =
-  'transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
-
 /** CH-10: a static landing page that presents FurniMi before entering the app. */
 export default function HomePage() {
   const total = formatPriceCents(PREVIEW_TOTAL_CENTS)
@@ -166,7 +164,7 @@ export default function HomePage() {
   const previewLabel = `Illustrative true-scale 2D plan of a 4.2 by 3.1 metre living room with a Nordic 3-seat sofa, round coffee table, reading armchair, compact writing desk, 5-shelf bookcase and arc floor lamp; all items fit. Running total ${total} of a ${budget} budget. Two saved layouts: Evening setup and Guest setup.`
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div id="top" className="flex flex-1 flex-col">
       <main className="flex flex-1 flex-col">
         <section
           aria-labelledby="landing-hero-heading"
@@ -399,31 +397,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-border bg-card">
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p className="flex items-center text-base font-bold tracking-tight text-foreground">
-            FurniMi
-            <span
-              className="ml-1 inline-block size-1.5 -translate-y-1.5 rounded-xs bg-brand"
-              aria-hidden="true"
-            />
-          </p>
-          <nav
-            aria-label="Footer"
-            className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground"
-          >
-            <Link href="/rooms" className={FOOTER_LINK_CLASS}>
-              My rooms
-            </Link>
-            <Link href="/rooms/new" className={FOOTER_LINK_CLASS}>
-              New room
-            </Link>
-            <Link href="/catalog" className={FOOTER_LINK_CLASS}>
-              Catalog
-            </Link>
-          </nav>
-        </div>
-      </footer>
+      <LandingFooter />
     </div>
   )
 }

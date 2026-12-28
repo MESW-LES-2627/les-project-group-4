@@ -8,6 +8,7 @@ const COMPONENT_FILES = new Set([
   'src/components/form/FieldError.tsx',
   'src/components/form/TextField.tsx',
   'src/components/layout/AppHeader.tsx',
+  'src/components/layout/LandingFooter.tsx',
 ])
 
 describe(
