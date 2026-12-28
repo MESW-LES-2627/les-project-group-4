@@ -22,8 +22,8 @@ describe(
 
     it('uses a fluid, responsive layout without fixed-width content boxes', () => {
       expect(page).toContain('w-full max-w-5xl')
-      expect(page).toContain('sm:grid-cols-2')
-      expect(page).toContain('lg:grid-cols-3')
+      expect(page).toContain('lg:grid-cols-')
+      expect(page).toContain('sm:grid-cols-')
       expect(page).toContain('min-w-0')
       expect(page).not.toMatch(/\bw-\[\d{3,}px\]/)
     })

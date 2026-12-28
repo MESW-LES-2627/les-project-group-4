@@ -101,46 +101,40 @@ const formatMetres = (cm: number) => `${Number((cm / 100).toFixed(2))} m`
 
 const FEATURES = [
   {
-    title: 'True-scale 2D plan',
+    title: 'See every piece at true scale',
     description:
-      'See your room from above at real proportions, so you can judge how furniture will actually fit.',
+      'A true-scale 2D plan shows your room at its real proportions, so you can judge how furniture will actually fit.',
     icon: Ruler,
-    sample: false,
   },
   {
-    title: 'Drag and rotate with feedback',
+    title: 'Nudge, rotate, and see what clashes',
     description:
-      'Move and rotate items on the plan. Overlaps and out-of-bounds placements are highlighted as they happen.',
+      'Drag and rotate items on the plan. Overlaps and out-of-bounds placements are flagged as you go.',
     icon: Move,
-    sample: false,
   },
   {
-    title: 'Running total and budget',
+    title: 'Watch the total while you plan',
     description:
-      "Watch the total update with every item and see what is left against the room's budget.",
+      "The running total updates with every item and sits beside the room's budget.",
     icon: Wallet,
-    sample: false,
   },
   {
-    title: 'Saved layouts',
+    title: 'Keep the layouts worth comparing',
     description:
-      'Save more than one arrangement for a room and reopen or delete them when you want to compare.',
+      'Save several layouts for one room, then reopen or delete them when you weigh up options.',
     icon: Bookmark,
-    sample: false,
   },
   {
-    title: 'Nearby sample stores',
+    title: 'Check nearby stores',
     description:
-      "See sample stores near the room's city and which catalog items they carry.",
+      "See nearby stores around the room's city and which catalog items they carry.",
     icon: MapPin,
-    sample: true,
   },
   {
-    title: 'Sentence-based catalog filters',
+    title: 'Ask for what you need in plain words',
     description:
-      'Describe what you need in a sentence and narrow the catalog by item, price, style and room type.',
+      'Use sentence-based filters to describe what you need and narrow the catalog by item, price, style and room type.',
     icon: MessageSquareText,
-    sample: true,
   },
 ] as const
 
@@ -166,7 +160,7 @@ const STEPS = [
 export default function HomePage() {
   const total = formatPriceCents(PREVIEW_TOTAL_CENTS)
   const budget = formatPriceCents(PREVIEW_BUDGET_CENTS)
-  const previewLabel = `Illustrative true-scale 2D plan of a 4.2 by 3.1 metre living room with a sofa, coffee table, armchair, desk and shelf; all items fit. Running total ${total} of a ${budget} budget. Two saved layouts.`
+  const previewLabel = `Illustrative true-scale 2D plan of a 4.2 by 3.1 metre living room with a Nordic 3-seat sofa, round coffee table, reading armchair, compact writing desk, 5-shelf bookcase and arc floor lamp; all items fit. Running total ${total} of a ${budget} budget. Two saved layouts: Evening setup and Guest setup.`
 
   return (
     <div className="flex flex-1 flex-col">
@@ -305,48 +299,39 @@ export default function HomePage() {
           aria-labelledby="landing-features-heading"
           className="border-t border-border bg-card/50"
         >
-          <div className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-14 sm:px-8 sm:py-16">
-            <div className="grid gap-2">
+          <div className="mx-auto grid w-full max-w-5xl gap-10 px-4 py-16 sm:px-8 sm:py-20 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
+            <div className="grid content-start gap-3">
               <h2
                 id="landing-features-heading"
-                className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+                className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
               >
-                Everything you need to plan a room
+                Built for rooms that are already real.
               </h2>
-              <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                From the first measurement to the final total, FurniMi keeps the plan
-                and the price list side by side.
+              <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
+                FurniMi plans at true scale, flags what does not fit, and keeps the
+                price visible while you move furniture around.
+              </p>
+              <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+                Catalog items, prices and nearby stores are sample data.
               </p>
             </div>
 
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {FEATURES.map(({ title, description, icon: Icon, sample }) => (
+            <ul className="grid divide-y divide-border border-y border-border">
+              {FEATURES.map(({ title, description, icon: Icon }) => (
                 <li
                   key={title}
-                  className="grid content-start gap-2.5 rounded-xl border border-border bg-card p-5"
+                  className="grid grid-cols-[auto_minmax(0,1fr)] gap-4 py-5 sm:gap-5"
                 >
-                  <span className="grid size-9 place-items-center rounded-lg bg-brand-soft text-brand">
-                    <Icon className="size-4" aria-hidden="true" />
-                  </span>
-                  <h3 className="font-semibold text-foreground">{title}</h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    {description}
-                  </p>
-                  {sample ? (
-                    <span className="w-fit rounded-full border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-                      Sample data
-                    </span>
-                  ) : null}
+                  <Icon className="mt-1 size-4 text-brand" aria-hidden="true" />
+                  <div className="grid gap-1">
+                    <h3 className="font-semibold text-foreground">{title}</h3>
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      {description}
+                    </p>
+                  </div>
                 </li>
               ))}
             </ul>
-
-            <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <span className="rounded-full border border-border bg-background px-2 py-0.5 font-medium text-foreground">
-                Sample data
-              </span>
-              Catalog items, prices and nearby stores are sample data.
-            </p>
           </div>
         </section>
 

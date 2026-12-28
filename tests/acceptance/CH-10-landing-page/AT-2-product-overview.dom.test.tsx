@@ -4,12 +4,12 @@ import { describe, expect, it } from 'vitest'
 import { renderLanding } from './fixtures'
 
 const CAPABILITIES = [
-  'True-scale 2D plan',
-  'Drag and rotate with feedback',
-  'Running total and budget',
-  'Saved layouts',
-  'Nearby sample stores',
-  'Sentence-based catalog filters',
+  'See every piece at true scale',
+  'Nudge, rotate, and see what clashes',
+  'Watch the total while you plan',
+  'Keep the layouts worth comparing',
+  'Check nearby stores',
+  'Ask for what you need in plain words',
 ]
 
 describe(
@@ -20,7 +20,7 @@ describe(
       renderLanding()
 
       const features = screen.getByRole('region', {
-        name: 'Everything you need to plan a room',
+        name: 'Built for rooms that are already real.',
       })
 
       for (const capability of CAPABILITIES) {
@@ -29,12 +29,15 @@ describe(
         ).toBeInTheDocument()
       }
 
-      expect(features).toHaveTextContent(/overlap|out-of-bounds/i)
-      expect(features).toHaveTextContent(/sentence/i)
-      expect(within(features).getAllByText('Sample data').length).toBeGreaterThanOrEqual(2)
-      expect(
-        within(features).getByText('Catalog items, prices and nearby stores are sample data.'),
-      ).toBeInTheDocument()
+      expect(features).toHaveTextContent(/true-scale 2D plan/i)
+      expect(features).toHaveTextContent(/drag and rotate/i)
+      expect(features).toHaveTextContent(/overlaps and out-of-bounds/i)
+      expect(features).toHaveTextContent(/running total/i)
+      expect(features).toHaveTextContent(/save several layouts/i)
+      expect(features).toHaveTextContent(/sentence-based filters/i)
+      expect(features).toHaveTextContent(
+        'Catalog items, prices and nearby stores are sample data.',
+      )
     })
   },
 )
