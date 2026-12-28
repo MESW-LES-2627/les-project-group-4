@@ -413,18 +413,14 @@
       "ats": [
         {
           "id": "AT-1",
-          "title": "Brand icon"
-        },
-        {
-          "id": "AT-2",
           "title": "Metadata"
         },
         {
-          "id": "AT-3",
+          "id": "AT-2",
           "title": "Social preview"
         },
         {
-          "id": "AT-4",
+          "id": "AT-3",
           "title": "Not found"
         }
       ]
