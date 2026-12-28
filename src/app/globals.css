@@ -74,6 +74,10 @@
     --radius-input: 10px;
     --radius-card: 12px;
 
+    /* Motion tokens: stronger curves than the CSS defaults */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
     /* shadcn/ui variables mapped to FurniMi tokens */
     --background: var(--paper);
     --foreground: var(--ink);
@@ -125,5 +129,40 @@
         line-height: 1.6;
         -webkit-font-smoothing: antialiased;
         text-rendering: optimizeLegibility;
+    }
+}
+
+@keyframes landing-enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* The landing content is visible by default; motion only adds an entrance. */
+.landing-enter {
+    opacity: 1;
+}
+
+.landing-enter-delay-1 {
+    --enter-delay: 80ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .landing-enter {
+        animation: landing-enter 600ms var(--ease-out) both;
+        animation-delay: var(--enter-delay, 0ms);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landing-enter {
+        animation: none;
+        animation-delay: 0ms;
     }
 }
