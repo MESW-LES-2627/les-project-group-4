@@ -8,9 +8,9 @@ import { Button } from '@/components/ui/button'
 /** Shown when the /rooms page fails to load the rooms (e.g. the database is down). */
 export default function RoomsError({ retry }: { error: unknown; retry: () => void }) {
   return (
-    <main className="flex flex-1 px-4 py-8 sm:px-8 sm:py-12">
+    <main className="flex flex-1 py-8 sm:py-12">
       <section
-        className="mx-auto grid w-full max-w-2xl content-start gap-6"
+        className="mx-auto grid w-full max-w-5xl content-start gap-6 px-4 sm:px-8"
         aria-labelledby="rooms-heading"
       >
         <h1 id="rooms-heading" className="text-2xl font-bold tracking-tight text-foreground">

@@ -16,9 +16,9 @@ export default async function RoomsPage() {
   const rooms = await findRooms()
 
   return (
-    <main className="flex flex-1 px-4 py-8 sm:px-8 sm:py-12">
+    <main className="flex flex-1 py-8 sm:py-12">
       <section
-        className="mx-auto grid w-full max-w-4xl content-start"
+        className="mx-auto grid w-full max-w-5xl content-start px-4 sm:px-8"
         aria-labelledby="rooms-heading"
       >
         <RoomsHeader count={rooms.length} />

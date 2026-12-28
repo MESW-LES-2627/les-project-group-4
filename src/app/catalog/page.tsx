@@ -44,9 +44,9 @@ export default async function CatalogPage({
   ])
 
   return (
-    <main className="flex flex-1 px-4 py-8 sm:px-8 sm:py-12">
+    <main className="flex flex-1 py-8 sm:py-12">
       <section
-        className="mx-auto grid w-full max-w-5xl content-start gap-6"
+        className="mx-auto grid w-full max-w-5xl content-start gap-6 px-4 sm:px-8"
         aria-labelledby="catalog-heading"
       >
         <div className="grid gap-2">

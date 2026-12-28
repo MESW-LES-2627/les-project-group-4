@@ -9,8 +9,8 @@ import { Button } from '@/components/ui/button'
 /** Shown when /rooms/[id] fails to load the room (replaces the list's error.tsx here). */
 export default function RoomError({ retry }: { error: unknown; retry: () => void }) {
   return (
-    <main className="flex flex-1 px-4 py-8 sm:px-8 sm:py-12">
-      <section className="mx-auto grid w-full max-w-2xl content-start justify-items-start gap-4">
+    <main className="flex flex-1 py-8 sm:py-12">
+      <section className="mx-auto grid w-full max-w-5xl content-start justify-items-start gap-4 px-4 sm:px-8">
         <Alert variant="destructive">
           <TriangleAlert aria-hidden="true" />
           <AlertTitle>

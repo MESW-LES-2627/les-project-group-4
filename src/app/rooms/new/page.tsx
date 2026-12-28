@@ -29,9 +29,9 @@ export default async function NewRoomPage() {
   const cities = await loadCities()
 
   return (
-    <main className="flex flex-1 px-4 py-8 sm:px-8 sm:py-12">
+    <main className="flex flex-1 py-8 sm:py-12">
       <section
-        className="m-auto w-full max-w-lg"
+        className="m-auto w-full max-w-5xl px-4 sm:px-8"
         aria-labelledby="create-room-heading"
       >
         <Card className="gap-0 py-6">

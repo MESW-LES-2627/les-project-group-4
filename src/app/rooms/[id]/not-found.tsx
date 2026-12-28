@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button'
 /** Shown by /rooms/[id] when the id is malformed or no room has it. */
 export default function RoomNotFound() {
   return (
-    <main className="flex flex-1 px-4 py-8 sm:px-8 sm:py-12">
-      <section className="mx-auto grid w-full max-w-2xl content-start justify-items-start gap-4">
+    <main className="flex flex-1 py-8 sm:py-12">
+      <section className="mx-auto grid w-full max-w-5xl content-start justify-items-start gap-4 px-4 sm:px-8">
         <Alert>
           <TriangleAlert aria-hidden="true" />
           <AlertTitle>
