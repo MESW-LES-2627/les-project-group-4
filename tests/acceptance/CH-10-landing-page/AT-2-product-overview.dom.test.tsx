@@ -39,5 +39,12 @@ describe(
         'Catalog items, prices and nearby stores are sample data.',
       )
     })
+
+    it('shows the all-items-fit state in the illustrative preview', () => {
+      renderLanding()
+
+      const preview = screen.getByRole('img', { name: /illustrative/i })
+      expect(preview).toHaveTextContent(/all items fit/i)
+    })
   },
 )
