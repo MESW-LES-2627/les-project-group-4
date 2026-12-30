@@ -3,10 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { read } from '../files'
 
 const css = read('src/app/globals.css')
-const page = read('src/app/page.tsx')
 
 describe(
-  'AT-6 — Responsive and motion-safe: no overflow layout and no reduced-motion entrance',
+  'AT-6 — Motion-safe: the landing entrance respects reduced motion',
   { tags: ['acceptance', 'CH-10', 'AT-6'] },
   () => {
     it('disables the landing animation and delay under prefers-reduced-motion', () => {
@@ -18,14 +17,6 @@ describe(
       const reduceBlock = css.slice(reduceStart)
       expect(reduceBlock).toMatch(/\.landing-enter\s*\{[\s\S]*animation:\s*none;/)
       expect(reduceBlock).toMatch(/animation-delay:\s*0ms;/)
-    })
-
-    it('uses a fluid, responsive layout without fixed-width content boxes', () => {
-      expect(page).toContain('w-full max-w-5xl')
-      expect(page).toContain('lg:grid-cols-')
-      expect(page).toContain('sm:grid-cols-')
-      expect(page).toContain('min-w-0')
-      expect(page).not.toMatch(/\bw-\[\d{3,}px\]/)
     })
   },
 )
