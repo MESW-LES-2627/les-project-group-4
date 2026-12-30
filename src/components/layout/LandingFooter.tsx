@@ -106,7 +106,7 @@ export function LandingFooter() {
 
         <div className="flex flex-col gap-3 border-t border-border py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:gap-6">
           <p>
-            © 2026 FurniMi
+            © 2026–27 FurniMi
             <span aria-hidden="true" className="mx-2">
               ·
             </span>
