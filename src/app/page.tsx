@@ -238,7 +238,7 @@ export default function HomePage() {
                             }}
                           />
                           <span
-                            className="absolute z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded border border-slate-300 bg-white/95 px-1.5 py-0.5 text-[10px] font-medium text-slate-700 shadow-sm"
+                            className="absolute z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded border border-border bg-background/95 px-1.5 py-0.5 text-[10px] font-medium text-foreground shadow-sm"
                             style={{ left: `${left}%`, top: `${top}%` }}
                           >
                             {item.name}
