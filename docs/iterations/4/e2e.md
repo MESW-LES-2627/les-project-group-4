@@ -133,7 +133,7 @@ tests/e2e/
   env.ts                  # the e2e database URL
   global-setup.ts         # resets furnimi_e2e before the suite
   helpers.ts              # unique room names, API room creation, a pg client
-  smoke.spec.ts           # redirect and health
+  smoke.spec.ts           # landing page and health
   US-01-create-room/
     AT-5-full-flow.spec.ts
   US-04-edit-room/

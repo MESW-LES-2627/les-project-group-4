@@ -148,7 +148,7 @@ Only UI that is genuinely shared across features:
 
 - `ui/` — shadcn/ui primitives (button, card, input, label, alert);
 - `form/` — generic form fields (`FieldError`, `TextField`);
-- `layout/` — app chrome (`AppHeader`).
+- `layout/` — app chrome (`AppHeader`, `LandingFooter`).
 
 A component used by one feature belongs in that feature's `components/`, even if
 it looks generic. Moving a component here is a commitment to keep it
