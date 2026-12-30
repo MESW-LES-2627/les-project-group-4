@@ -329,6 +329,144 @@
         }
       ]
     },
+    "CH-10": {
+      "issue": 139,
+      "title": "Landing page that presents FurniMi before entering the app",
+      "ats": [
+        {
+          "id": "AT-1",
+          "title": "Landing page at `/`"
+        },
+        {
+          "id": "AT-2",
+          "title": "Product overview"
+        },
+        {
+          "id": "AT-3",
+          "title": "Honest scope"
+        },
+        {
+          "id": "AT-4",
+          "title": "Accessible structure"
+        },
+        {
+          "id": "AT-5",
+          "title": "Navigation"
+        },
+        {
+          "id": "AT-6",
+          "title": "Responsive and motion-safe"
+        }
+      ]
+    },
+    "CH-11": {
+      "issue": 140,
+      "title": "Rename the production Vercel project to furnimi.vercel.app",
+      "ats": [
+        {
+          "id": "AT-1",
+          "title": "Production URL"
+        },
+        {
+          "id": "AT-2",
+          "title": "Health endpoint"
+        },
+        {
+          "id": "AT-3",
+          "title": "Pipeline"
+        },
+        {
+          "id": "AT-4",
+          "title": "Old URL"
+        },
+        {
+          "id": "AT-5",
+          "title": "Documentation"
+        }
+      ]
+    },
+    "CH-12": {
+      "issue": 141,
+      "title": "Expand the sample seed with a realistic catalogue and stores",
+      "ats": [
+        {
+          "id": "AT-1",
+          "title": "Expanded catalogue"
+        },
+        {
+          "id": "AT-2",
+          "title": "Stores and cities"
+        },
+        {
+          "id": "AT-3",
+          "title": "Compatibility"
+        },
+        {
+          "id": "AT-4",
+          "title": "Idempotent seed"
+        }
+      ]
+    },
+    "CH-13": {
+      "issue": 142,
+      "title": "Polish branding, metadata, social preview and fallback pages",
+      "ats": [
+        {
+          "id": "AT-1",
+          "title": "Metadata"
+        },
+        {
+          "id": "AT-2",
+          "title": "Social preview"
+        },
+        {
+          "id": "AT-3",
+          "title": "Not found"
+        }
+      ]
+    },
+    "CH-14": {
+      "issue": 143,
+      "title": "Frontend polish pass — cards, empty state, focus, motion and interaction states",
+      "ats": [
+        {
+          "id": "AT-1",
+          "title": "Catalog card polish"
+        },
+        {
+          "id": "AT-2",
+          "title": "Empty state guidance"
+        },
+        {
+          "id": "AT-3",
+          "title": "Existing flows unchanged"
+        },
+        {
+          "id": "AT-4",
+          "title": "Interaction states"
+        },
+        {
+          "id": "AT-5",
+          "title": "Saved-layout focus"
+        },
+        {
+          "id": "AT-6",
+          "title": "Dialog motion"
+        },
+        {
+          "id": "AT-7",
+          "title": "Reduced motion"
+        },
+        {
+          "id": "AT-8",
+          "title": "Header navigation"
+        },
+        {
+          "id": "AT-9",
+          "title": "Design tokens"
+        }
+      ]
+    },
     "US-01": {
       "issue": 23,
       "title": "Create a room by name and dimensions",

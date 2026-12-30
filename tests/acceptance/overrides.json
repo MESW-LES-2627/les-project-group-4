@@ -291,6 +291,10 @@
     "status": "manual",
     "note": "docs review: docs/iterations/3/testing.md"
   },
+  "CH-12/AT-4": {
+    "status": "manual",
+    "note": "run npm run db:seed twice and compare the row counts; the slug upsert keys are checked by CH-02/AT-1 and CH-12/AT-2"
+  },
   "US-17/AT-1": {
     "status": "covered-by",
     "by": "US-17b",
