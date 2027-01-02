@@ -427,7 +427,7 @@
     },
     "CH-14": {
       "issue": 143,
-      "title": "Polish catalog cards and rooms empty state",
+      "title": "Frontend polish pass — cards, empty state, focus, motion and interaction states",
       "ats": [
         {
           "id": "AT-1",
@@ -440,6 +440,30 @@
         {
           "id": "AT-3",
           "title": "Existing flows unchanged"
+        },
+        {
+          "id": "AT-4",
+          "title": "Interaction states"
+        },
+        {
+          "id": "AT-5",
+          "title": "Saved-layout focus"
+        },
+        {
+          "id": "AT-6",
+          "title": "Dialog motion"
+        },
+        {
+          "id": "AT-7",
+          "title": "Reduced motion"
+        },
+        {
+          "id": "AT-8",
+          "title": "Header navigation"
+        },
+        {
+          "id": "AT-9",
+          "title": "Design tokens"
         }
       ]
     },

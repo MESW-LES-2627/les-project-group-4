@@ -66,8 +66,8 @@ export default async function RoomPage({
   const layouts = await findLayoutsWithItems(room.id)
 
   return (
-    <main className="flex flex-1 px-4 py-8 sm:px-8 sm:py-12">
-      <section className="mx-auto grid w-full max-w-7xl content-start gap-6">
+    <main className="flex flex-1 py-8 sm:py-12">
+      <section className="mx-auto grid w-full max-w-5xl content-start gap-6 px-4 sm:px-8">
         <Link
           href="/rooms"
           className="group inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
